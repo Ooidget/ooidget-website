@@ -36,6 +36,18 @@ Changes to the Editor's Draft of 7 November 2026, since 27 October:
   event: the key reports itself used when a handler took it, where it reported itself unused before, single-line fields
   included. A press that begins an edit before its text is laid out is kept and placed once it is. The suite's scene
   steps may type `text` ([Conformance](/spec/conformance#tests)).
+- Added [Paragraph layout](/spec/layers#paragraph-layout): a text or runs layer with `breaking` (`"greedy"` or
+  `"optimal"`, Knuth and Plass's total fit, with its parameters and their defaults) or `align: "justify"` is broken
+  into lines by the runtime, its runs measured each in its own style (the new `style`, italic or normal), at spaces,
+  tabs and soft hyphens; an optimal breaking that fits nothing within `tolerance` is searched again within
+  `finalTolerance`, TeX's final pass, which sets a word wider than the box on an overfull line, and only then breaks
+  greedily. A wrapped text's lines are `lineHeight × size` apart, `1.35` by default, which settles the line pitch of
+  text a renderer wraps. Two changes to the [multi-line input](/spec/layers#multi-line-input): its lines are its
+  layer's `lineHeight` apart, where they were always `1.35 × size`; and a soft hyphen in its text has no advance, is a
+  break opportunity, and shows a hyphen-minus only where its line breaks, where before it was measured and drawn as the
+  face draws U+00AD. A paragraph's runs op gives its `lines`, and a text or runs op's `align` may be `"justify"`
+  ([Draw list](/spec/draw-list#runs)); the suite's `paragraph` cases give their own widths
+  ([Conformance](/spec/conformance#tests)).
 
 ## 0.1 Editor's Draft, 27 October 2026
 

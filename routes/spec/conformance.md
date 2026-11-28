@@ -43,6 +43,10 @@ expected [draw list](/spec/draw-list) of the frame after them. A runtime passes 
 names is equal in the runtime's draw list, arrays element by element and of the same length, numbers within 10⁻⁴.
 A draw-list case tests the runtime's core without a renderer; it does not test pixels.
 
+A paragraph case (`kind` `paragraph`) gives a [paragraph](/spec/layers#paragraph-layout)'s runs, each with its own
+table of advances in place of a face, the box's width and the breaking's options, and the expected lines. Its answers
+depend on no face, so every runtime that lays out paragraphs passes them as they are, numbers within 10⁻⁴.
+
 A runtime that supports extensions also states each one with its version, and passes that extension's own cases
 ([Conformance of extensions](/spec/extensions#conformance-of-extensions)). It passes its profile's tests with no
 extension modules or plugins loaded.

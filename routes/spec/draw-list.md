@@ -149,8 +149,8 @@ whose `type` it does not know.
 | `fontFile` | string or null | The layer's own font file, an asset the host resolves ([Assets](/spec/host#assets)), or `null`. |
 | `color` | Color | The colour the text is drawn in: the layer's, a `"$key"` replaced by the view's member, or `"#000000"`, the colour [Text](/spec/layers#text) gives by default, when it has none. |
 | `weight` | number | The CSS `font-weight`: the layer's `weight`, else `400`. |
-| `align` | string | `"left"`, `"center"` or `"right"`: the layer's, else `"left"`. |
-| `valign` | string | `"top"`, `"middle"` or `"bottom"`: where the text's line box, or a wrapped text's lines, are placed in `rect` ([Text](/spec/layers#text)). The layer's, `"center"` written as `"middle"`; when it gives none or another value, `"top"` for a text that wraps and `"middle"` otherwise. A `runs` op's is the layer's, else `"middle"`. |
+| `align` | string | `"left"`, `"center"`, `"right"` or `"justify"`: the layer's, else `"left"`. A justified op is a [paragraph](/spec/layers#paragraph-layout)'s runs op, its lines each set to the width by its `delta`. |
+| `valign` | string | `"top"`, `"middle"` or `"bottom"`: where the text's line box, or a wrapped text's lines, are placed in `rect` ([Text](/spec/layers#text)). The layer's, `"center"` written as `"middle"`; when it gives none or another value, `"top"` for a text that wraps and `"middle"` otherwise. A `runs` op's is the layer's, else `"middle"`, and a paragraph's `"top"`. |
 | `wrap` | boolean | Whether the text wraps to the width of `rect`. |
 | `clip` | boolean | Present, and true, when the layer clips its text to its box. |
 | `opacity` | number | The layer's opacity. |
@@ -167,10 +167,14 @@ A `runs` op has the members of a `text` op except `text` and `wrap`, and:
 | Member | Type | Description |
 |---|---|---|
 | `runs` | array | The spans, in order. Each is the layer's members other than `runs`, with the span's own over them, `text` its expression evaluated (as a `text` op's), and `color` the colour it is drawn in, as a `text` op's. |
+| `lines` | array | A [paragraph](/spec/layers#paragraph-layout)'s lines, in order; absent for any other op. Each is `{ start, end, x, baseline, delta, hyphen }`: the UTF-16 positions in the spans' texts, one after another, of its first unit and of the end of its last one drawn; where its first unit's origin is placed, and its baseline, in the units of `rect`; `δ`, what each of its spaces' advances grows by (negative: shrinks by); and whether it ends at a soft hyphen, drawn as a hyphen-minus after its last unit. |
 
 A `runs` op's `align` is `"center"` when the layer gives none, as [Text](/spec/layers#text) has it: the spans' line is
 centred in `rect`. A [multi-line input](/spec/layers#multi-line-input)'s op is its one span, its `text` the lines it
-draws, each followed by the next after a U+000A.
+draws, each followed by the next after a U+000A. A paragraph's op (a text layer's is its one span, in the layer's
+style) has its spans' texts as evaluated and its `lines`, and its `align` is `"left"` when the layer gives none; the
+renderer draws each line's units from `start` to `end` in their spans' styles, from `x` on `baseline`, each space
+widened by `delta`, leaving out its soft hyphens, and then its hyphen.
 
 ### image
 

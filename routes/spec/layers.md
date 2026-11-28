@@ -168,19 +168,134 @@ of its angle; the page writes the outline as a path, the window fills the same p
 | `color` | Color | no | The text colour, a [CSS colour](/spec/effects#colour). Defaults to `#000000`. |
 | `font` | string | no | A CSS `font-family` list [[CSS-FONTS](/spec/references#css-fonts)]. |
 | `weight` | number | no | The CSS `font-weight`, from 1 to 1000. Defaults to `400`. |
-| `align` | string | no | The horizontal alignment within the box, one of `"left"`, `"center"` or `"right"`. Defaults to `"left"`, and to `"center"` for a layer with `runs` that is not a [multi-line input](#multi-line-input). |
+| `style` | string | no | The CSS `font-style`: `"normal"` or `"italic"`. Defaults to `"normal"`. |
+| `align` | string | no | The horizontal alignment within the box, one of `"left"`, `"center"` or `"right"`, or `"justify"` ([Paragraph layout](#paragraph-layout)). Defaults to `"left"`, and to `"center"` for a layer with `runs` that is not laid out in lines (as a [multi-line input](#multi-line-input) or a [paragraph](#paragraph-layout) is). |
 | `valign` | string | no | The vertical alignment, one of `"top"`, `"middle"` or `"bottom"`; `"center"` is read as `"middle"`. Defaults to `"middle"`, and to `"top"` for a layer that wraps. |
 | `wrap` | boolean | no | If true, the text wraps to the width of the box. If absent, the text is a single line. |
+| `breaking` | string | no | `"greedy"` or `"optimal"`: the text is a [paragraph](#paragraph-layout), its lines broken so. Any other value is read as `"greedy"`, as another `align` or `valign` is read as its default. |
+| `lineHeight` | number | no | The distance between a wrapped text's baselines, in ems of its `size`. Defaults to `1.35`. |
 | `runs` | array | no | Styled spans used instead of `text`. Each span is `{ "text": Expression<string>, ...text properties }`. |
 
 The text's line box - the face's ascent and descent at the size, as CSS `line-height: normal` has it for one line - is
 placed at the top of the box, in its middle or at its bottom, as `valign` says; a wrapped text's lines are placed so, as
-one block. A layer with `runs` sets its spans on one line, centred across its box unless its `align` says otherwise.
+one block, `lineHeight × size` apart (CSS `line-height` with that number). A layer with `runs` sets its spans on one
+line, centred across its box unless its `align` says otherwise; a paragraph's spans are set in its lines.
 
 Text is shaped and laid out as CSS would lay out the same string in the same font, size and weight
 [[CSS-TEXT](/spec/references#css-text)]. A runtime MUST use the first available family of `font`, then the
 host's default sans-serif face. A family is available when the component declares it among its
 [fonts](/spec/document#fonts) or the platform has it.
+
+## Paragraph layout
+
+A text or runs layer that gives `breaking`, or whose `align` is `"justify"`, is a **paragraph**: the runtime breaks its
+text into lines itself, as this section defines, whatever its `wrap`, and draws them in its box. Its lines are a
+function of its characters' measured widths and the box's width only, so two runtimes that measure the same widths MUST
+give the same lines. The [multi-line input](#multi-line-input)'s lines are this section's greedy breaking.
+
+- **Runs.** The text is a list of runs: a text layer's `text` is one run in the layer's style; a runs layer's spans
+  are its runs, each in the layer's style with the span's own over it. A run's style is its `font`, `size`, `weight`
+  and `style` (italic), and its `letterSpacing` and `kern`.
+- **Units and widths.** The text is a sequence of UTF-16 code units, and the positions in it are counted in them. Each
+  unit is measured once, in its own run's style: its advance. The units are placed one after another, each by the
+  previous one's advance (and `letterSpacing`), or by its ink (`kern: "optical"`), as on a line of runs. A soft hyphen
+  (U+00AD) has no advance and moves nothing.
+- **Paragraphs.** A line feed (U+000A) is a forced break: the text is broken there into paragraphs, each laid out on
+  its own; a run may span several.
+- **Break opportunities.** A line may break
+  - after a sequence of spaces (U+0020) and tabs, other than one that ends the paragraph: the line ends before them and
+    they hang past its end, neither drawn nor counted in its width; the next line begins after them;
+  - at a soft hyphen: the line ends after it and shows a hyphen-minus (U+002D) there, measured in the soft hyphen's run
+    style; the next line begins after it. Without a break there the soft hyphen shows nothing;
+  - at the paragraph's end, which ends its last line; its trailing spaces are not counted in that line's width.
+
+  A line's **natural width** is the distance from its first unit's origin to the end of the advance of its last unit
+  before its end, plus the hyphen's advance when it ends at a soft hyphen. A line's **spaces** are the spaces and tabs
+  between its start and its end; a run of them that breaks the line is not among them.
+- **Fits.** A width fits the box's width `W` when it is at most `W + 0.01`, a margin for single-precision rounding.
+
+### Greedy breaking
+
+`breaking: "greedy"` (the default) fills each line in turn, as editing does so that lines do not move while text is
+typed. From a line's first unit, the units are taken in order until one other than a space or tab does not fit: the
+natural width up to the end of its advance exceeds `W + 0.01`. The line then breaks at the last break opportunity
+before that unit at which its natural width (a hyphen included) fits. When there is none, the line breaks before that
+unit, inside a word: never inside a surrogate pair, which is kept whole (with the unit before it, or, if it begins the
+line, on the line); a line keeps at least its first character. The next line begins at the break.
+
+### Optimal breaking
+
+`breaking: "optimal"` breaks the paragraph so that the sum of its lines' demerits is least, the total-fit method of
+Knuth and Plass (*Breaking paragraphs into lines*, 1981), as TeX breaks paragraphs:
+
+- **Glue.** Each space and tab in a line is glue: its advance, which may stretch by `stretch` and shrink by `shrink`
+  times it. A line's stretch `Y` and shrink `Z` are its spaces' sums. Its last line ends in fill glue: it stretches
+  without limit.
+- **Adjustment ratio.** A line of natural width `L` has the ratio `r = (W − L) / Y` when `L < W`, `(W − L) / Z` when
+  `L > W`, and `0` when `|W − L| ≤ 0.01`; a last line that fits has `r = 0`. With no glue to stretch or shrink, `r` is
+  infinite. A line with `r < −1` is too wide, and so, as TeX takes it, is every line from the same start to a later
+  break opportunity.
+- **Badness** `b = 100 |r|³`, at most `10000` (TeX's infinitely bad: so a line with no glue to stretch has `b = 10000`).
+  A line is feasible when `r ≥ −1` and `b ≤ tolerance`.
+- **Fitness class:** tight (`r < −0.5`), decent (`−0.5 ≤ r ≤ 0.5`), loose (`0.5 < r ≤ 1`), very loose (`r > 1`).
+- **Demerits** of a line: `(linePenalty + b)² + p²`, where `p` is `hyphenPenalty` for a line that ends at a soft
+  hyphen and `0` otherwise (`−p²` for a negative penalty); plus `doubleHyphenDemerits` when it and the line before both
+  end at a soft hyphen; plus `fitnessDemerits` when its fitness class and the line before's are not the same or
+  adjacent (the first line's is taken to follow a decent one).
+- **Search.** A runtime finds the breaking whose lines are all feasible and whose demerits sum least. Between breakings
+  of equal sums, it takes the one whose last line is in the tighter class; then, line by line back from the last, the
+  one whose line begins earlier, and then the one whose line before it is in the tighter class.
+- **Starts, and their bound.** The search keeps candidate starts, as the active-node algorithm does: at each break
+  opportunity, for each fitness class, the breaking of least demerits ending there in that class - for a class whose
+  least is within `fitnessDemerits` of the opportunity's least (one further from it could never win) -, each dropped
+  once a line from it is too wide. The starts are kept in the order they were made (by break opportunity, then fitness
+  class). When more than 1024 are kept after a break opportunity (its new starts added), the one of the highest total
+  demerits is dropped - of two with the same, the later in that order - until 1024 remain, the rest in their order; a
+  paragraph's lines are the least among the breakings through the starts kept. *Informative:* the cost is the break
+  opportunities times the starts kept, which grow with the words a line holds, so the bound keeps a box thousands of
+  words wide linear in its words. Real lines keep far fewer starts (a technical book's prose 2400 units wide at most 85),
+  and the bound left every line the same as the unbounded search gave for that prose and the reference core's perf
+  chapter at widths from 240 to 20000; a paragraph of thousands of words a line may still break otherwise.
+- **Final pass.** When no breaking has all its lines feasible at `tolerance`, the search is run again with
+  `finalTolerance` in its place, as TeX's final pass: by default every line that is not too wide is then feasible.
+  In this pass only, when no line from any start reaches a break opportunity without being too wide (a word wider than
+  the box), that opportunity is reached by an **overfull** line from the latest start dropped there (among starts at
+  the same opportunity, the one of least demerits), with the demerits of an infinitely bad line, `(linePenalty +
+  10000)²` exactly - no penalty, fitness or double-hyphen term -, in the tight class; the lines around it are still
+  total fit.
+- **Greedy, last.** When the final pass finds no breaking either (a `finalTolerance` below `10000`), the paragraph is
+  broken greedily.
+
+| Parameter | Default | |
+|---|---|---|
+| `stretch` | `0.5` | how far a space may stretch, a fraction of its advance (TeX's 1/2 of an interword space) |
+| `shrink` | `1/3` | how far it may shrink (TeX's 1/3) |
+| `tolerance` | `200` | the greatest badness of a feasible line (TeX's `\tolerance`) |
+| `finalTolerance` | `10000` | the same, in the final pass, run when the first finds no breaking: at `10000`, any line that is not too wide |
+| `linePenalty` | `10` | added to each line's badness (TeX's `\linepenalty`) |
+| `hyphenPenalty` | `50` | the penalty of a break at a soft hyphen (TeX's `\hyphenpenalty`) |
+| `doubleHyphenDemerits` | `10000` | two hyphenated lines in a row (TeX's `\doublehyphendemerits`) |
+| `fitnessDemerits` | `10000` | a jump of fitness class between two lines (TeX's `\adjdemerits`) |
+
+A layer uses these defaults. They are named so that an interface that lays out text for a script or a host, and the
+conformance suite, can give others.
+
+### Justification and placement
+
+- **Justify.** With `align: "justify"`, each line other than a paragraph's last is set to the box's width: each of its
+  spaces' advances grows by `δ = (W − L) / n`, its `n` spaces sharing the difference equally. A paragraph's last line,
+  which a forced break or the text's end closes, is set at its natural width, at the left. Greedy lines are justified
+  so too.
+- **Shrunk lines.** A line wider than `W` at its natural width (an optimal breaking shrinks its glue) is set to `W`
+  whatever the alignment, by the same `δ`, which is then negative, but never below `−shrink × Z₀ / n`, `Z₀` its
+  spaces' advances: an overfull line shrinks its spaces that far and overflows the box. A line with no spaces is set at
+  its natural width.
+- **Alignment.** Other than justified, each line is placed across the box as `align` says, by its width as set.
+- **Lines.** The lines are `lineHeight × size` apart, `size` the first run's, and placed as one block in the box (less
+  its `padding`) as `valign` says, from the top by default; each line's line box (the face's ascent and descent) is
+  centred in its pitch. A unit is drawn at its origin from the line's start plus `δ` for each of the line's spaces
+  before it; the spaces that hang and the soft hyphens not broken at are not drawn.
+- **Draw list.** A paragraph is a [runs op](/spec/draw-list#runs), with its lines.
 
 ## Text input
 
@@ -221,15 +336,17 @@ still to be placed.
 An input with `text` and `multiline` lays out its text in lines in its box, less the layer's `padding`, whether it is
 edited or not. A layer with `runs` is laid out in its first run's style, as its edit is drawn.
 
-- **Lines.** The text is split into paragraphs at each U+000A. A runtime breaks each paragraph greedily: a line takes
-  as many glyphs as fit the box's width, the glyphs placed as on a line of runs (their advances, `letterSpacing`,
-  `kern`). A line may break after a space (U+0020) or a tab, and the spaces at a break hang past the line's end, not
-  counted in its width. A word wider than the line breaks between glyphs, never inside a character. This is what CSS
-  `white-space: pre-wrap` with `overflow-wrap: anywhere` gives for text whose break opportunities are its spaces.
-- **Placement.** Lines are `1.35 × size` apart (the pitch), the first at the top of the box; `valign` does not apply.
-  Each line is aligned across the box as `align` says ([Text](#text)), and its line box (the face's ascent and
-  descent) is centred in its pitch. The text is clipped to the layer's box. The content height is the number of lines
-  times the pitch.
+- **Lines.** The text is split into paragraphs at each U+000A, and each is broken as
+  [Paragraph layout](#paragraph-layout)'s greedy breaking breaks it, whatever the layer's `breaking`: a line takes as
+  many glyphs as fit the box's width, the glyphs placed as on a line of runs (their advances, `letterSpacing`, `kern`).
+  A line may break after a space (U+0020) or a tab, and the spaces at a break hang past the line's end, not counted in
+  its width; or at a soft hyphen, which shows a hyphen-minus there and nothing where the line does not break. A word
+  wider than the line breaks between glyphs, never inside a character. This is what CSS `white-space: pre-wrap` with
+  `overflow-wrap: anywhere` gives for text whose break opportunities are its spaces.
+- **Placement.** Lines are `lineHeight × size` apart (the pitch), the first at the top of the box; `valign` does not
+  apply. Each line is aligned across the box as `align` says ([Text](#text)), `"justify"` read as `"left"`, and its
+  line box (the face's ascent and descent) is centred in its pitch. The text is clipped to the layer's box. The content
+  height is the number of lines times the pitch.
 - **Caret stops.** A caret stands before a character on a line, or at the line's end: on a line that breaks at a space,
   before that space; on the last line of a paragraph, after its last character. On a line broken inside a word, a caret
   after its last glyph is drawn at that line's end, and the same place reached from the next line is drawn at that
