@@ -18,6 +18,17 @@ Changes to the Editor's Draft of 7 November 2026, since 27 October:
   through aliases that loop, resolves to nothing, in properties and in expressions alike.
 - Added the [Draw list](/spec/draw-list), the form in which a runtime gives a renderer each frame, and the suite's
   `drawlist` cases ([Conformance](/spec/conformance#tests)).
+- The draw list gives its `spec` version and the root's `rect` and `zoom`; a shape op its `corner`, `smoothing`, `clip`
+  and `snap`; a text op its `valign` and `wrap`, and the colour and weight it is drawn with; an image op its `fit`; a
+  painter's op its `source`. Every op a layer gives carries the layer's `blend`, and a group a `use` layer draws the
+  layer's opacity. A computed fragment has the widget's `defs` and its layer's `rotate`, and its `texts` are in its own
+  op every frame.
+- [Text](/spec/layers#text): a wrapped text's `valign` defaults to `"top"`, a layer with `runs` is centred by default,
+  and `valign` places the text's line box. [Formulas](/spec/styles-tokens#formulas) read `hsl()`, `hsla()` and every
+  named colour of CSS Color 4. A host MAY preview a root that declares nothing by which it adapts at 0.9 of its contain
+  fit ([Adapting to the container](/spec/layout#adapting-to-the-container)).
+- [The environment](/spec/expressions#the-environment) gives the host system: `platform`, `desktop` and
+  `windowButtons`, so a window’s own buttons follow the system’s conventions.
 
 ## 0.1 Editor's Draft, 27 October 2026
 

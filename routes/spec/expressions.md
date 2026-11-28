@@ -77,6 +77,9 @@ An expression is evaluated with exactly these bindings in scope, in addition to 
 | `reducedMotion` | boolean | True when the user prefers reduced motion. |
 | `themes` | array of string | The active [themes](/spec/styles-tokens#themes), each as `group/name`. Empty when the document defines no themes. |
 | `tokens` | object | Each design token's resolved value, keyed by its dotted name, under the active themes. Read-only. |
+| `platform` | string | The system the host runs on: `"macos"`, `"windows"`, `"linux"`, `"ios"`, `"android"`, `"web"`, or `""` when the host does not say. A component follows its conventions with it (where a window's buttons sit and how they look, which modifier its shortcuts use); it is never a reason to draw content differently. |
+| `desktop` | string | On `"linux"`, the desktop the host runs in, from `XDG_CURRENT_DESKTOP`'s first entry in lower case (`"gnome"`, `"kde"`, …); `""` elsewhere or when unknown. |
+| `windowButtons` | object | Where the system puts a window's own buttons: `{ "side": "left" \| "right", "order": [...] }`, the order a list of `"close"`, `"minimise"` and `"maximise"` from the window's edge inwards, only those the system shows. A host gives what the system is set to (GNOME's button layout, macOS's left close-minimise-zoom, Windows' right close-maximise-minimise); absent when it cannot tell. |
 
 ## Globals
 

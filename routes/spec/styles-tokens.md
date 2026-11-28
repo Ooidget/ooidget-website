@@ -88,8 +88,8 @@ A **formula** is a CSS function [[CSS-VALUES](/spec/references#css-values)] [[CS
 over values and token references, such as `"calc({size.arc} * 1.5)"`, `"color-mix(in oklab, {color.accent} 70%, white)"`
 or `"oklch(from {color.accent} calc(l + 0.1) c h)"`. A token's `$value`, and a value that a document accepts as a Color
 or a number, MAY be a formula. Its value is a number or a colour. A string is a formula when, with white space at
-either end removed, it starts with `calc`, `min`, `max`, `clamp`, `color-mix`, `oklch`, `oklab`, `rgb` or `rgba`
-directly followed by `(`, and ends with `)`. A formula that does not evaluate has no value.
+either end removed, it starts with `calc`, `min`, `max`, `clamp`, `color-mix`, `oklch`, `oklab`, `rgb`, `rgba`, `hsl` or
+`hsla` directly followed by `(`, and ends with `)`. A formula that does not evaluate has no value.
 
 **Reading.** The text is read as a sequence of tokens, skipping spaces, tabs and line feeds between them:
 
@@ -113,8 +113,8 @@ Anything else, or a `{` with no `}` after it, gives no value.
 - `-` and a primary that is a number, negated;
 - a name directly followed by `(`: a function, below;
 - a channel name bound by a relative colour (below);
-- one of the colour names `white`, `black`, `transparent` (#00000000), `red`, `lime`, `blue`, `yellow`, `aqua`,
-  `fuchsia`, `silver`, `gray`, `maroon`, `olive`, `green`, `purple`, `teal` and `navy`, as CSS defines them.
+- a named colour of CSS Color 4 [[CSS-COLOR-4](/spec/references#css-color-4)], such as `white`, `rebeccapurple` or
+  `transparent` (#00000000).
 
 A *product* is primaries joined by `*` and `/`, and a *sum* is products joined by `+` and `-`, left to right, each
 operand a number. The formula is a function, and every token of the text MUST be read by it.
@@ -127,7 +127,7 @@ operand a number. The formula is a function, and every token of the text MUST be
 | `min(a, …)`, `max(a, …)` | The least or greatest of one or more sums, each a number. |
 | `clamp(lo, v, hi)` | *max*(*lo*, *min*(*v*, *hi*)), of exactly three numbers: *lo* wins when it passes *hi*, as in CSS. |
 | `color-mix(in space, c1 [p1], c2 [p2])` | The mix below. |
-| `oklch(…)`, `oklab(…)`, `rgb(…)`, `rgba(…)` | A colour from its channels, below. |
+| `oklch(…)`, `oklab(…)`, `rgb(…)`, `rgba(…)`, `hsl(…)`, `hsla(…)` | A colour from its channels, below. |
 
 Any other function gives no value.
 
@@ -154,14 +154,14 @@ colour is a primary that is a colour, optionally followed by a number, its share
 <li>The colour's alpha is <var>α</var> × <em>min</em>(1, <var>s</var> ⁄ 100): shares that add up to less than 100 make the mix more transparent.</li>
 </ol>
 
-**`oklch()`, `oklab()`, `rgb()` and `rgba()`**:
+**`oklch()`, `oklab()`, `rgb()`, `rgba()`, `hsl()` and `hsla()`**:
 
 <ol class="algo">
-<li>If the first token is the name <code>from</code>, the colour is relative: read a primary that is a colour (else no value), and bind the names of its channels, <code>l</code>, <code>c</code>, <code>h</code> for <code>oklch</code>, <code>l</code>, <code>a</code>, <code>b</code> for <code>oklab</code>, and <code>r</code>, <code>g</code>, <code>b</code> (0 to 255) for <code>rgb</code> and <code>rgba</code>, and <code>alpha</code>, to that colour's values for the rest of the function.</li>
-<li>For <code>rgb</code> and <code>rgba</code> that are not relative, if a <code>,</code> separates the function's own arguments (one before its closing parenthesis, outside any parentheses within it), the arguments are sums separated by commas: the first three are the channels and a fourth, if any, the alpha.</li>
+<li>If the first token is the name <code>from</code>, the colour is relative: read a primary that is a colour (else no value), and bind the names of its channels, <code>l</code>, <code>c</code>, <code>h</code> for <code>oklch</code>, <code>l</code>, <code>a</code>, <code>b</code> for <code>oklab</code>, <code>r</code>, <code>g</code>, <code>b</code> (0 to 255) for <code>rgb</code> and <code>rgba</code>, and <code>h</code>, <code>s</code>, <code>l</code> (degrees, then percentages) for <code>hsl</code> and <code>hsla</code>, and <code>alpha</code>, to that colour's values for the rest of the function.</li>
+<li>For <code>rgb</code>, <code>rgba</code>, <code>hsl</code> and <code>hsla</code> that are not relative, if a <code>,</code> separates the function's own arguments (one before its closing parenthesis, outside any parentheses within it), the arguments are sums separated by commas: the first three are the channels and a fourth, if any, the alpha.</li>
 <li>Otherwise, the channels are three primaries separated by white space, each a single value (a number, a name, a reference, a parenthesised sum or a function such as <code>calc()</code>), and the alpha, if any, is a primary after a <code>/</code>.</li>
 <li>If there are not three channels, or any channel or the alpha is not a number, there is no value.</li>
-<li>The alpha is the one given, or else the base colour's when relative, or else 1; an alpha above 1 is divided by 100. In <code>oklch</code> and <code>oklab</code>, a lightness above 1 is divided by 100. The colour is <code>oklch</code>(<var>L</var>, <var>C</var>, <var>H</var>) or <code>oklab</code>(<var>L</var>, <var>a</var>, <var>b</var>) converted as above, or sRGB with each channel ⁄ 255.</li>
+<li>The alpha is the one given, or else the base colour's when relative, or else 1; an alpha above 1 is divided by 100. In <code>oklch</code> and <code>oklab</code>, a lightness above 1 is divided by 100. The colour is <code>oklch</code>(<var>L</var>, <var>C</var>, <var>H</var>) or <code>oklab</code>(<var>L</var>, <var>a</var>, <var>b</var>) converted as above; <code>hsl</code>(<var>H</var>, <var>S</var>, <var>L</var>) is converted as CSS Color 4 converts HSL, with the hue in degrees and <var>S</var> and <var>L</var> percentages; otherwise it is sRGB with each channel ⁄ 255.</li>
 </ol>
 
 **The result** is the number, or the colour written as `#rrggbb`, each channel clipped to 0..1, multiplied by 255,

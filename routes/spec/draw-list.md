@@ -22,12 +22,18 @@ WebAssembly module. Its own renderers read the same structures before they are w
 
 | Member | Type | Description |
 |---|---|---|
+| `spec` | string | The version of this specification whose draw list it is, as `"major.minor"` ([Versions](#versions)). |
+| `rect` | [number, number, number, number] | Where the root is drawn in the area the frame was produced for, in the host's units, on whole device pixels; `[0, 0, 0, 0]` when nothing is drawn. |
+| `zoom` | number | The host's units in one of the root's design units: the zoom the frame was produced at, or the scale its [fit](/spec/layout#adapting-to-the-container) gives. |
 | `ops` | array of [ops](#ops) | The root instance's ops, in the root's design units, in the order they are drawn. |
 | `animating` | boolean | Whether anything is still moving: a [motion](/spec/motion) on its way, or a part fading in or out. When it is true, the host SHOULD request another frame. |
 | `skipped` | array | Reserved. This version defines no entries, and a runtime gives it empty. A renderer MUST ignore it. |
 
 A runtime MAY append to `ops`, after the root's own, a [group](#group) for each instance it draws over everything
 else, in the root's units.
+
+*Informative.* The reference core gives such a group for each child whose entry has `"overlay": true`, such as a menu
+or a popover, and none for it among its parent's ops.
 
 ## Coordinates and units
 
@@ -38,9 +44,17 @@ translated to the corner of its `rect` and scaled by `scale`. Sizes inside an op
 `width` or `blur`, or a fragment's coordinates, are in the same design units. The draw list is the same at every zoom
 and device pixel ratio, except where the device's pixels move a box.
 
-The root's own box is not in the draw list: the renderer places it as the host does, in the area the frame was
-produced for. Given a zoom (host units per design unit), the root is drawn at that zoom, centred in the area, with its
-top-left corner on a whole device pixel. Otherwise it is scaled to the area by its [fit](/spec/layout#adapting-to-the-container).
+The root's box is the draw list's `rect`, and its scale its `zoom`: the renderer draws the root's ops translated to the
+corner of `rect` and scaled by `zoom`. Given a zoom (host units per design unit), the root is drawn at that zoom, centred
+in the area, with its top-left corner on a whole device pixel. Otherwise it is scaled to the area by its
+[fit](/spec/layout#adapting-to-the-container).
+
+A host that previews a component ([Adapting to the container](/spec/layout#adapting-to-the-container)) has it drawn
+at 0.9 of its contain fit; the draw list's `rect` and `zoom` say where it went.
+
+*Informative.* The reference core previews so any root shown with no zoom whose host has not asked it to fill its area
+(the native host's `fillArea`), and a root that declares none of the members by which it adapts even when it has; a
+page's element fits every root.
 
 **Device pixels.** Each instance is drawn on the device's pixels: each edge of its box, in device pixels, is rounded
 to the nearest whole pixel, a half rounding up. A group's `rect` is that rounded box, and a layer that covers the
@@ -58,8 +72,7 @@ Ops are drawn in array order, the first at the back. An instance's ops are:
    ([`zIndex`](/spec/document#the-widget-object), then the order of `children`, each repetition of an `each` child in
    the order of its items).
 
-A layer gives one op (a computed fragment may give two, as [svg](#svg) says), except that it gives none when it is
-not drawn: its `when` is false, its kind is unknown and it
+A layer gives one op, except that it gives none when it is not drawn: its `when` is false, its kind is unknown and it
 has no `fallback` ([Fallbacks](/spec/extensions#fallbacks)), or it is a host-drawn layer with no name (a slot whose
 `"$key"` names no string, a painter the document does not define). A [`use`](/spec/layers#use) layer that names a
 component, and a layer of an [extension's kind](/spec/extensions#names) that is drawn, give a group. Groups nest to
@@ -67,12 +80,15 @@ any depth.
 
 ## Compositing
 
-**Opacity.** An op's `opacity`, 0 to 1, is its layer's ([Common properties](/spec/layers#common-properties)). A
-group's `opacity` is the instance's own, below 1 while it [collapses](/spec/layout#items); the group is then drawn as
-one picture at that opacity, as CSS `opacity` draws an element [[CSS-COLOR-4](/spec/references#css-color-4)].
+**Opacity.** An op's `opacity`, 0 to 1, is its layer's ([Common properties](/spec/layers#common-properties)), an
+`opacityExpr`'s result included, clamped to 0..1. A group's `opacity` is the instance's own, below 1 while it
+[collapses](/spec/layout#items); a group a layer draws has the layer's. The group is then drawn as one picture at that
+opacity, as CSS `opacity` draws an element [[CSS-COLOR-4](/spec/references#css-color-4)].
 
-**Blending.** A layer op whose layer's [blend mode](/spec/layers#blending) is not `normal` carries it as `blend`; an op
-without `blend` is drawn source-over. A group always carries its instance's `blend`. A group whose `blend` is not
+**Blending.** Every op a layer gives whose [blend mode](/spec/layers#blending) is not `normal` carries it as `blend`:
+a shape's, a text's, an image's, an SVG's, a host's, and the group of a `use` layer or of an extension's kind. An op
+without `blend` is drawn source-over. A group always carries its `blend`: its instance's, or the layer's for a group a
+layer draws. A group whose `blend` is not
 `normal` or whose `opacity` is below 1 is composited as one picture. A group whose `isolated` is true is an isolated
 group: what blends inside it blends with what it drew itself. When `isolated` is false, the group's ops are drawn onto
 what is under it, so that what blends inside it reaches through it. A runtime MAY give `false` for an isolated instance
@@ -107,10 +123,17 @@ Every op has `op` and `rect`. A layer op MAY also have `blend`.
 | `rect` | [number, number, number, number] | The layer's box. |
 | `shape` | string | `"rect"`, `"ellipse"` or `"path"`. |
 | `radius` | number or array | A rect's corner radii, as the layer gives them, a style's included. `0` when it has none. |
+| `corner` | string | How a rect's corners are cut ([Corners](/spec/layers#shape)): `"round"`, `"smooth"`, `"chamfer"` or `"notch"`; `"round"` when the layer gives none or another value. |
+| `smoothing` | number | For `"smooth"` corners, the layer's `smoothing` clamped to 0..1; `0.6` when it gives none. |
 | `d` | string | For a path: its data, in the coordinates of the layer's box, a `pathExpr`'s result included. |
 | `rotate` | number | The degrees the outline is turned, clockwise, about the centre of `rect`. Absent when it is not turned. As on the layer, only the outline turns. |
+| `clip` | [number, number, number, number] | The box the shape and its effects are clipped to: the layer's box when its `clip` is true. Absent when it is not clipped. |
+| `snap` | string | `"hairline"` when its strokes are put on the device's pixels ([Pixel snap](/spec/layers#pixel-snap)); absent otherwise, as for a turned shape. |
 | `effects` | array | The layer's [effects](/spec/effects), as drawn: a [style](/spec/styles-tokens#styles)'s first, then the layer's own; computed members written in; colours given as `"$key"` replaced by the view's member; token references resolved. |
 | `opacity` | number | The layer's opacity, computed when it has `opacityExpr`. |
+
+*Informative.* The reference core also takes a `clip` that is a box, `[x, y, w, h]` in the instance's units, and clips
+the shape to it; the op's `clip` is then that box.
 
 The renderer paints the effects in order, as [Effects and colour](/spec/effects) defines them, and skips an effect
 whose `type` it does not know.
@@ -120,24 +143,33 @@ whose `type` it does not know.
 | Member | Type | Description |
 |---|---|---|
 | `rect` | [number, number, number, number] | The layer's box. |
-| `text` | string | The text, its expression evaluated. |
+| `text` | string | The text, its expression evaluated: the characters it gives, exactly, as UTF-8. |
 | `size` | number | The font size, in design units. |
 | `font` | string or null | The layer's `font`, or `null`. |
-| `color` | Color or null | The layer's colour, a `"$key"` replaced by the view's member; `null` when it has none, and the colour [Text](/spec/layers#text) gives by default is used. |
-| `weight` | number | The CSS `font-weight`. |
-| `align` | string | `"left"`, `"center"` or `"right"`. |
+| `fontFile` | string or null | The layer's own font file, an asset the host resolves ([Assets](/spec/host#assets)), or `null`. |
+| `color` | Color | The colour the text is drawn in: the layer's, a `"$key"` replaced by the view's member, or `"#000000"`, the colour [Text](/spec/layers#text) gives by default, when it has none. |
+| `weight` | number | The CSS `font-weight`: the layer's `weight`, else `400`. |
+| `align` | string | `"left"`, `"center"` or `"right"`: the layer's, else `"left"`. |
+| `valign` | string | `"top"`, `"middle"` or `"bottom"`: where the text's line box, or a wrapped text's lines, are placed in `rect` ([Text](/spec/layers#text)). The layer's, `"center"` written as `"middle"`; when it gives none or another value, `"top"` for a text that wraps and `"middle"` otherwise. A `runs` op's is the layer's, else `"middle"`. |
+| `wrap` | boolean | Whether the text wraps to the width of `rect`. |
 | `clip` | boolean | Present, and true, when the layer clips its text to its box. |
 | `opacity` | number | The layer's opacity. |
 
 The text is shaped and placed in `rect` as [Text](/spec/layers#text) defines.
 
+*Informative.* The reference core also reads a layer's `"bold": true`, from the format's earlier practice, as the
+weight 600 when it gives no `weight`; the op's `weight` is then `600`.
+
 ### runs
 
-A `runs` op has the members of a `text` op except `text`, and:
+A `runs` op has the members of a `text` op except `text` and `wrap`, and:
 
 | Member | Type | Description |
 |---|---|---|
-| `runs` | array | The spans, in order. Each is the layer's members other than `runs`, with the span's own over them, and `text` its expression evaluated. |
+| `runs` | array | The spans, in order. Each is the layer's members other than `runs`, with the span's own over them, `text` its expression evaluated (as a `text` op's), and `color` the colour it is drawn in, as a `text` op's. |
+
+A `runs` op's `align` is `"center"` when the layer gives none, as [Text](/spec/layers#text) has it: the spans' line is
+centred in `rect`.
 
 ### image
 
@@ -147,10 +179,11 @@ A `runs` op has the members of a `text` op except `text`, and:
 | `name` | string | The asset's name, a `"$key"` replaced by the name the view holds; `""` when it holds none, and nothing is drawn. |
 | `frame` | integer | The frame of a filmstrip to draw, from 0, as its `frameBy` picks it. |
 | `frames` | integer | The number of frames, `1` for a single image. |
+| `fit` | string | How the image fills `rect`, as CSS `object-fit`: `"fill"`, `"contain"` or `"cover"`; `"fill"` when the layer gives none or another value. |
 | `opacity` | number | The layer's opacity. |
 
-The renderer draws the asset the host resolves `name` to ([Assets](/spec/host#assets)): for a filmstrip, the `frame`th
-of `frames` equal bands from the top. A missing asset draws nothing.
+The renderer draws the asset the host resolves `name` to ([Assets](/spec/host#assets)), fitted to `rect` by `fit`: for a
+filmstrip, the `frame`th of `frames` equal bands from the top. A missing asset draws nothing.
 
 ### svg
 
@@ -159,21 +192,24 @@ of `frames` equal bands from the top. A missing asset draws nothing.
 | `rect` | [number, number, number, number] | The instance's box, `[0, 0, w, h]`. |
 | `svg` | string | A complete SVG document [[SVG2](/spec/references#svg2)] whose `width`, `height` and `viewBox` are the instance's design size, or `""` when there is nothing to draw but `texts`. |
 | `opacity` | number | The layer's opacity. |
+| `snap` | string | `"hairline"` when the layer's strokes are put on the device's pixels ([Pixel snap](/spec/layers#pixel-snap)); absent otherwise. |
 | `texts` | array | Present when text is given to be placed by the renderer; see below. |
 
-For a given fragment (`svg`) the document holds the widget's `defs`, then the fragment placed in the layer's box and
-turned by its `rotate`, its token references resolved. For a computed one (`svgExpr`) it holds the `defs` elements of
-the instance's other computed fragments (one document on the web), then the fragment placed in the layer's box; a
-computed fragment is not turned. It is held to the [SVG subset](/spec/effects#svg-subset): anything outside it has been
-removed, so a renderer draws the document as it is, scaled to `rect`.
+The document holds the widget's `defs`, then the fragment placed in the layer's box and turned by its `rotate`, its
+token references resolved. For a computed fragment (`svgExpr`) it also holds, before the fragment, the `defs` elements
+of the instance's other computed fragments (one document on the web). It is held to the
+[SVG subset](/spec/effects#svg-subset): anything outside it has been removed, so a renderer draws the document as it
+is, scaled to `rect`.
 
-A runtime MAY take the `text` elements out of a computed fragment (`svgExpr`) and give them in `texts`, either in the
-op that has the rest of the fragment or in an `svg` op of their own after it. Each is an object, in the instance's
-design units:
+*Informative.* In a given fragment, the reference core replaces `currentColor` with the view's member `ink` when that
+is a string, so that an icon is drawn in the colour its user gives it.
+
+A runtime MAY take the `text` elements out of a computed fragment (`svgExpr`) and give them in `texts`, in the op that
+has the rest of the fragment, in every frame alike. Each is an object, in the instance's design units:
 
 | Member | Type | Description |
 |---|---|---|
-| `x`, `y` | number | The text's position in the document. |
+| `x`, `y` | number | The text's position in the document, where the fragment's transforms, its turn included, put it. |
 | `size` | number | Its font size. |
 | `fill` | integer | Its fill colour, as the integer `0xRRGGBB`. |
 | `alpha` | number | Its fill opacity, 0 to 1. |
@@ -196,8 +232,8 @@ values for what they do not give.
 | `component` | string | For a group a layer draws, the component's name (a `use` layer's) or the extension's kind; `""` for an instance. |
 | `path` | string | The instance's [path](/spec/children#instance-paths). For a group a layer draws, its instance's path, then `#`, then the layer's index. |
 | `clip` | boolean | Whether its ops are clipped to `rect`. |
-| `opacity` | number | Its opacity. |
-| `blend` | string | Its blend mode, `"normal"` when it has none. |
+| `opacity` | number | Its opacity: the instance's, or the layer's for a group a layer draws. |
+| `blend` | string | Its blend mode, `"normal"` when it has none: the instance's, or the layer's for a group a layer draws. |
 | `isolated` | boolean | Whether its ops are composited as an isolated group. |
 | `ops` | array of ops | Its ops, in its own design units. |
 
@@ -212,13 +248,14 @@ its `fallback` filling its box.
 | `rect` | [number, number, number, number] | The layer's box. |
 | `kind` | string | `"slot"`, `"primitive"`, `"paint"`, or `"use"` for a `use` layer whose name is not a component. |
 | `name` | string | The slot's, primitive's, painter's or component's name, a `"$key"` replaced by the name the view holds. |
+| `source` | string | For a `"paint"` op: the painter's program, the entry `name` names in the `painters` of the widget the layer is in ([Painters](/spec/host#painters)). |
 | `layer` | object | The layer as drawn: its computed members written in, a `frame` resolved into `box`, a slot's `radius` resolved. |
 | `state` | object | The view of the instance the layer belongs to. |
 
 The host draws into the device box `rect` maps to, as [Host interface](/spec/host) defines for each kind; a slot's
-pointer and keyboard input are the host's there. A painter's program is not in the op: it is the `painters` entry of
-the document named by `name` ([Painters](/spec/host#painters)), and a `paint` op is given only when there is one. A
-host that does not know a name draws the `fallback` that `layer` holds in its place, or nothing when it holds none
+pointer and keyboard input are the host's there. A painter is looked up in the widget whose layer names it, a used
+component's own for a layer of a used component, and a `paint` op is given only when that widget has it. A host that
+does not know a name draws the `fallback` that `layer` holds in its place, or nothing when it holds none
 ([Fallbacks](/spec/extensions#fallbacks)).
 
 ## Unknown ops and members
@@ -242,17 +279,10 @@ of its own major version and any minor version. A new major version MAY change t
 
 ## Issues
 
-*Informative.* These are known gaps in this version of the draw list:
+*Informative.* These are known gaps in this version of the draw list and in the reference core's renderers of it:
 
-- A shape op carries neither the layer's `corner` and `smoothing`, nor its `clip`, nor its `snap`, so a renderer of
-  the JSON alone draws round corners and unclipped, unsnapped strokes.
-- A text op carries neither `valign` nor `wrap`; an image op does not carry `fit`.
-- A draw list carries no version of its own, and does not give the root's box or zoom.
-- Whether a computed fragment's text is given in `texts`, and in which op, can change from one frame to the next.
-- A computed fragment sees the other computed fragments' `defs` but not the widget's, and its layer's `rotate` is not
-  applied; a given fragment has both.
-- Outside ASCII, the reference core writes each character of a `runs` span as `?`, and a character outside the Basic
-  Multilingual Plane of a `text` op as two encoded surrogates, which is not valid UTF-8. Text in the draw list is meant
-  to be the layer's text exactly.
-- Text and runs ops may carry a `fontFile` member (the layer's own font file); renderers that do not know it ignore it,
-  as they ignore any member this page does not list.
+- A text in a turned computed fragment is given in `texts` at the place the turn moves it to, but drawn upright: an
+  entry of `texts` has no angle, and the native canvas that draws it places text on horizontal lines only. Giving it an
+  angle is a later minor version's member, once a renderer can draw turned text.
+- The page's renderer fits a filmstrip's frame by `fit` once it has the frame's pixels: until the asset has loaded and the
+  frame is cut out of it, the frame's proportions are not known to it, and the frame is fitted as a square.

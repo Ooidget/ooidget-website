@@ -168,10 +168,14 @@ of its angle; the page writes the outline as a path, the window fills the same p
 | `color` | Color | no | The text colour, a [CSS colour](/spec/effects#colour). Defaults to `#000000`. |
 | `font` | string | no | A CSS `font-family` list [[CSS-FONTS](/spec/references#css-fonts)]. |
 | `weight` | number | no | The CSS `font-weight`, from 1 to 1000. Defaults to `400`. |
-| `align` | string | no | The horizontal alignment within the box, one of `"left"`, `"center"` or `"right"`. Defaults to `"left"`. |
-| `valign` | string | no | The vertical alignment, one of `"top"`, `"middle"` or `"bottom"`. Defaults to `"middle"`. |
+| `align` | string | no | The horizontal alignment within the box, one of `"left"`, `"center"` or `"right"`. Defaults to `"left"`, and to `"center"` for a layer with `runs`. |
+| `valign` | string | no | The vertical alignment, one of `"top"`, `"middle"` or `"bottom"`; `"center"` is read as `"middle"`. Defaults to `"middle"`, and to `"top"` for a layer that wraps. |
 | `wrap` | boolean | no | If true, the text wraps to the width of the box. If absent, the text is a single line. |
 | `runs` | array | no | Styled spans used instead of `text`. Each span is `{ "text": Expression<string>, ...text properties }`. |
+
+The text's line box - the face's ascent and descent at the size, as CSS `line-height: normal` has it for one line - is
+placed at the top of the box, in its middle or at its bottom, as `valign` says; a wrapped text's lines are placed so, as
+one block. A layer with `runs` sets its spans on one line, centred across its box unless its `align` says otherwise.
 
 Text is shaped and laid out as CSS would lay out the same string in the same font, size and weight
 [[CSS-TEXT](/spec/references#css-text)]. A runtime MUST use the first available family of `font`, then the

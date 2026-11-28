@@ -545,7 +545,10 @@ The widget declares its limits:
 | `aspect` | object or array | An object `{ min?, max? }` that sets the proportions the widget keeps, as width over height. In an area that is too tall or too wide, the long side of the layout is cut back to the nearest allowed proportion, and the widget is centred. A list of ranges, each `{ below?, min?, max? }`, selects the first range whose `below` is greater than the layout's width, or that has no `below`. This lets a narrow area, such as a phone's, take other proportions, for example a tall one with the layout stacked. |
 
 Each of these properties is the author's choice. A widget that declares none of them is laid out at its area's size,
-and nothing in it scales, shrinks or hides. A widget that needs a fixed picture declares `minSize` and `maxSize` equal
+and nothing in it scales, shrinks or hides. A host MAY instead preview a component on its own, as a tool shows it rather
+than as an application in its window: shown with no zoom, a root that declares none of them is then drawn at its design
+size, centred, scaled to 0.9 of the scale that fits it in the area (CSS `object-fit: contain`), so that a margin is left
+round it. A widget that needs a fixed picture declares `minSize` and `maxSize` equal
 to its `size`. Only parts that have an `importance` ever give way.
 
 The layout size and the shown factor of a root in an area of W × H are computed as follows. Let *size* be the widget's
