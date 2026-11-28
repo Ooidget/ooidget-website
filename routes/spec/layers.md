@@ -168,7 +168,7 @@ of its angle; the page writes the outline as a path, the window fills the same p
 | `color` | Color | no | The text colour, a [CSS colour](/spec/effects#colour). Defaults to `#000000`. |
 | `font` | string | no | A CSS `font-family` list [[CSS-FONTS](/spec/references#css-fonts)]. |
 | `weight` | number | no | The CSS `font-weight`, from 1 to 1000. Defaults to `400`. |
-| `align` | string | no | The horizontal alignment within the box, one of `"left"`, `"center"` or `"right"`. Defaults to `"left"`, and to `"center"` for a layer with `runs`. |
+| `align` | string | no | The horizontal alignment within the box, one of `"left"`, `"center"` or `"right"`. Defaults to `"left"`, and to `"center"` for a layer with `runs` that is not a [multi-line input](#multi-line-input). |
 | `valign` | string | no | The vertical alignment, one of `"top"`, `"middle"` or `"bottom"`; `"center"` is read as `"middle"`. Defaults to `"middle"`, and to `"top"` for a layer that wraps. |
 | `wrap` | boolean | no | If true, the text wraps to the width of the box. If absent, the text is a single line. |
 | `runs` | array | no | Styled spans used instead of `text`. Each span is `{ "text": Expression<string>, ...text properties }`. |
@@ -181,6 +181,79 @@ Text is shaped and laid out as CSS would lay out the same string in the same fon
 [[CSS-TEXT](/spec/references#css-text)]. A runtime MUST use the first available family of `font`, then the
 host's default sans-serif face. A family is available when the component declares it among its
 [fonts](/spec/document#fonts) or the platform has it.
+
+## Text input
+
+A text layer with an `input` object is a field the user edits in place. An `input` with no `text` or `runs` of its own
+shows its `value`, as a text layer whose `text` is that expression.
+
+| Member | Type | Description |
+|---|---|---|
+| `value` | Expression&lt;string&gt; | The text an edit begins with, evaluated with `s`. |
+| `commit` | Expression | Evaluated with `s` and `v`, the edited text, when an edit ends with a commit: a state patch, which may carry a [command](/spec/interaction#commands). |
+| `text` | boolean | If true, the field edits free text: any characters. If absent, it edits the digits of its `mask`. |
+| `mask` | string | A numeric field's places: `_` holds a digit, any other character is a literal. Defaults to `"________"`. |
+| `live` | boolean | If true, free text is committed at every change, not only when the edit ends. |
+| `selectAll` | boolean | If true, a click begins the edit with all of its text selected, instead of the caret where it was clicked. |
+| `activate` | string | `"click"` (the default): a click begins the edit; `"doubleClick"`: a double click, Enter, Space or F2 does. |
+| `multiline` | boolean | If true, free text is edited over several lines, as [Multi-line input](#multi-line-input) defines. Ignored without `text`. |
+| `scroll` | string | A multi-line input's: the state member that holds its vertical scroll offset, in design units. |
+| `contentHeight` | string | A multi-line input's: the state member the runtime writes its text's height to, in design units. |
+| `caret`, `selection`, `selectionText` | Color | The caret's colour, the selection's, and the selected text's. |
+| `selectionAlpha` | number | The selection's opacity. Defaults to `0.35`. |
+
+While a field is edited, a press elsewhere or Tab commits the edit; Enter commits it, except in a multi-line input;
+Escape ends it without a commit. Left and Right move the caret by a character, with Ctrl (Cmd) by a word; Home and End
+to the text's ends; Backspace and Delete remove a character, with Ctrl a word; Shift with a caret key extends the
+selection. Ctrl (Cmd) with A selects all, with C, X and V copies, cuts and pastes, with Z undoes, and with Shift+Z or
+Y redoes. A runtime MUST pass any other key held with Ctrl or Cmd on as a [key event](/spec/interaction#events), to the
+edited instance's `key` handler and then those of its ancestors, as when nothing is edited, and the edit goes on: a
+component's Cmd+S reaches it while its text is edited. Typed control characters are ignored. Pasted free text loses
+its control characters except tabs, and, in a single-line field, its line breaks.
+
+A press that begins an edit puts the caret where it was pressed, with nothing selected (unless `selectAll`). A runtime
+that has not yet laid out the field's text when it is pressed keeps the press and places the caret there as soon as the
+text is laid out; a key before then acts at the text's end, and MUST NOT replace the text. Select all drops a press
+still to be placed.
+
+### Multi-line input
+
+An input with `text` and `multiline` lays out its text in lines in its box, less the layer's `padding`, whether it is
+edited or not. A layer with `runs` is laid out in its first run's style, as its edit is drawn.
+
+- **Lines.** The text is split into paragraphs at each U+000A. A runtime breaks each paragraph greedily: a line takes
+  as many glyphs as fit the box's width, the glyphs placed as on a line of runs (their advances, `letterSpacing`,
+  `kern`). A line may break after a space (U+0020) or a tab, and the spaces at a break hang past the line's end, not
+  counted in its width. A word wider than the line breaks between glyphs, never inside a character. This is what CSS
+  `white-space: pre-wrap` with `overflow-wrap: anywhere` gives for text whose break opportunities are its spaces.
+- **Placement.** Lines are `1.35 × size` apart (the pitch), the first at the top of the box; `valign` does not apply.
+  Each line is aligned across the box as `align` says ([Text](#text)), and its line box (the face's ascent and
+  descent) is centred in its pitch. The text is clipped to the layer's box. The content height is the number of lines
+  times the pitch.
+- **Caret stops.** A caret stands before a character on a line, or at the line's end: on a line that breaks at a space,
+  before that space; on the last line of a paragraph, after its last character. On a line broken inside a word, a caret
+  after its last glyph is drawn at that line's end, and the same place reached from the next line is drawn at that
+  line's start.
+- **Keys.** Enter and Shift+Enter insert a line break (U+000A); Ctrl+Enter (Cmd+Enter) commits the edit and ends it. Up
+  and Down move the caret to the nearest caret stop on the line above or below, at the goal x: the caret's x when the
+  first of a series of Up, Down, Page Up and Page Down was pressed. Up on the first line moves it to the text's start,
+  Down on the last to its end. Page Up and Page Down move it by as many lines as the box shows whole, at least one. Home
+  and End move it to the start and the end of its line; with Ctrl (Cmd), to the text's ends. Left and Right move across
+  line breaks. Pasted text keeps its line breaks, each CR LF or CR becoming a LF.
+- **Pointer.** A press puts the caret at the caret stop nearest the pointer on the line under it, the first line above
+  the text and the last below it; a drag selects from there. A second press soon after the first, near it, selects the
+  word under it (the characters between two spaces), not the whole text.
+- **Caret and selection.** The caret is drawn 1 design unit wide, its line box high. A selection is drawn on each line
+  it covers, from its start on that line, or the line's, to its end on that line, or the line's, the line's pitch high;
+  a selected line break shows 0.3 em past its line's end.
+- **Scroll.** The lines are scrolled up by an offset between 0 and the content height less the box's height (at least
+  0). When `scroll` names a state member, that member is the offset, so the component may scroll the text (its wheel,
+  its scrollbar); otherwise the runtime keeps the offset, and a wheel notch over the edited field scrolls it by three
+  lines. After a key, a character, a paste, a command or a press that moves the caret, the runtime scrolls by the least
+  that shows the caret's whole line. When the offset or the content height changed in a frame, the runtime writes them,
+  in design units, to the members `scroll` and `contentHeight` name, as a state patch after that frame.
+- **Draw list.** Each line's glyphs are placed on its own baseline in the layer's [runs op](/spec/draw-list#runs), and
+  each line of the selection and the caret is a fill. A runtime MAY leave out of the op the lines outside the box.
 
 ## Image
 

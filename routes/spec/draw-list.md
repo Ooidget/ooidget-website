@@ -169,7 +169,8 @@ A `runs` op has the members of a `text` op except `text` and `wrap`, and:
 | `runs` | array | The spans, in order. Each is the layer's members other than `runs`, with the span's own over them, `text` its expression evaluated (as a `text` op's), and `color` the colour it is drawn in, as a `text` op's. |
 
 A `runs` op's `align` is `"center"` when the layer gives none, as [Text](/spec/layers#text) has it: the spans' line is
-centred in `rect`.
+centred in `rect`. A [multi-line input](/spec/layers#multi-line-input)'s op is its one span, its `text` the lines it
+draws, each followed by the next after a U+000A.
 
 ### image
 

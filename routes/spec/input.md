@@ -30,7 +30,7 @@ input as follows, and MUST document any other mapping it makes:
 | Touch | as a pointer, without hover; long press: `context` |
 | Rotary (Digital Crown, rotating bezel, encoder) | `rotate`, to the focused instance |
 | Spatial (hand ray, gaze and pinch) | as a pointer on the panel's plane; `pointerType: "spatial"` |
-| Keyboard | `key` to the focused instance; Enter and Space on a focusable instance without a `key` handler: `click` |
+| Keyboard | `key` to the focused instance; Enter and Space on a focusable instance without a `key` handler: `click`. While a field is edited, the keys it uses edit it, as [Text input](/spec/layers#text-input) defines, and the others held with Ctrl or Cmd are `key` events |
 
 On touch devices, the hit area of a focusable or clickable instance SHOULD be at least 44 × 44 design units, extended
 symmetrically around its box where the layout leaves room.

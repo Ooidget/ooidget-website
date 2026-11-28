@@ -29,6 +29,13 @@ Changes to the Editor's Draft of 7 November 2026, since 27 October:
   fit ([Adapting to the container](/spec/layout#adapting-to-the-container)).
 - [The environment](/spec/expressions#the-environment) gives the host system: `platform`, `desktop` and
   `windowButtons`, so a window’s own buttons follow the system’s conventions.
+- Added [Text input](/spec/layers#text-input), the `input` of a text layer, and its
+  [multi-line input](/spec/layers#multi-line-input): lines broken at the box's width, Enter's line break, Up and Down
+  with a goal x, Home and End on the line, a caret placed by the line pressed, the view scrolled to the caret, and its
+  scroll and content height written to the state. An edit passes Ctrl or Cmd with a key it does not use on as a `key`
+  event: the key reports itself used when a handler took it, where it reported itself unused before, single-line fields
+  included. A press that begins an edit before its text is laid out is kept and placed once it is. The suite's scene
+  steps may type `text` ([Conformance](/spec/conformance#tests)).
 
 ## 0.1 Editor's Draft, 27 October 2026
 
