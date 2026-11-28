@@ -6,7 +6,7 @@ const modules = {  };
 const bundle = await (await fetch("./chess.json?v=e971f21406")).json();
 const out = document.getElementById("out");
 const show = null;
-import { start } from "./chess/host/game.js?v=d2f0f216ac";
+import { start } from "./chess/host/game.js?v=fe44d63c3b";
 let game = null;
 const w = mountWidget(document.getElementById("widget"), bundle, "chess", { scale: 1, fontBase: "./", onCommand: c => { if (game) game.command(c) }, onChange: s => { if (show) out.textContent = show(s) } });
 game = start(w, { assetBase: "./chess/assets/" });

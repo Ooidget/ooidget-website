@@ -2,7 +2,6 @@
 // playing black. The Ooidget component is the game's line of text.
 
 // ---- the rules: chess.wasm - src/Rules.cpp, the native app's own (rules.js); a1 = 0, h8 = 63
-import { bounds, through } from './refract.js?v=e803a979f4'
 import { loadRules, startPosition, legalMoves, play, fen, attackers, attacked, kingOf, sqName } from './rules.js?v=6960231766'
 export { startPosition, legalMoves, play, fen }
 await loadRules(new URL('./chess.wasm?v=e6b68c3b19', import.meta.url))
@@ -26,7 +25,6 @@ async function loadLayers (base) {
   const v = (f) => base + f + (S.baked ? '?v=' + S.baked : '')   // (each picture by its bake: never an earlier bake's, kept by a cache)
   const get = (f) => fetch(v(f)).then((r) => r.arrayBuffer()).then(decodeQoi)
   const [board, colour, cover, reflect] = await Promise.all([get('board.qoi'), get('colour.qoi'), get('cover.qoi'), get('reflect.qoi')])
-  const refract = S.refract ? await get('refract.qoi').catch(() => null) : null   // (where a held glass piece's rays land)
   // (the pieces' shadows cast live, where they stand - when the bake has them: the set's receivers and each kind's shape)
   const bytes = (f) => fetch(v(f)).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b))
   let live = null
@@ -36,7 +34,7 @@ async function loadLayers (base) {
   }
   // (RGBE, each pixel's light, kept as decoded - the GPU reads it so)
   return {
-    S, live, refract, set: { rgbe: board.data, width: board.width, height: board.height },
+    S, live, set: { rgbe: board.data, width: board.width, height: board.height },
     atlas: { colour: colour.data, cover: cover.data, reflect: reflect.data, width: colour.width, height: colour.height, tile: S.tiles.size },
     camera: { yaw: S.view.yaw, tilt: S.view.tilt, target: S.target, upp: S.upp }
   }
@@ -62,9 +60,8 @@ export function start (w, { assetBase }) {
   // (the stage: the board's canvas, the marks - an Ooidget component - over it, the pieces' canvas over both)
   const stage = document.createElement('div'); stage.id = 'stage'
   const canvas = document.createElement('canvas'), overlay = document.createElement('div'), top = document.createElement('canvas')
-  const bent = document.createElement('canvas'); bent.style.cssText = 'position:absolute;pointer-events:none;left:0;top:0'   // (the marks, as a held glass piece bends them)
   const above = document.createElement('div')   // (over the pieces: the outlines of what is threatened - the same component)
-  overlay.className = 'marks'; above.className = 'marks'; top.className = 'pieces'; stage.append(canvas, overlay, top, bent, above); document.body.prepend(stage)
+  overlay.className = 'marks'; above.className = 'marks'; top.className = 'pieces'; stage.append(canvas, overlay, top, above); document.body.prepend(stage)
   let marksWidget = null, clockWidget = null, ringsWidget = null, controlsWidget = null
   let tips = true, elo = 0   // (the hints - where it may go, what it could take, who guards it; at Beginner the best move: on at Beginner and Casual, a toggle)   // (where it may go, what it could take, who guards it: shown to Beginner and Casual)
   // (your rating, kept in this browser: Elo's, from 1200, K 32 - ? until a game of yours is rated; each finished game rated once)
@@ -92,6 +89,7 @@ export function start (w, { assetBase }) {
   })
   let playing = false, paused = false, pausedClock = false, pendingBest = null   // (a game: chosen, under way, paused)
   const note = (t) => w.setState({ status: t })
+  let noBoard = ''   // (why there is none, once the GPU has refused: then the only line there is to show)
   note('Loading the board…')
   let hover = null   // (one of ours the pointer is over, nothing held)
   // (the legal moves of the position: worked out once a position - g is a new object with every move, undo or game)
@@ -232,30 +230,6 @@ export function start (w, { assetBase }) {
     return light / n
   }
   // (each piece's layers: its kind and colour, on the colour of the squares under it)
-  // (the marks through the piece held: drawn over its tile's square of board, in the tile's pixels; each frame bent by its map)
-  const seenOf = new Map(); let bentLoop = 0
-  const bendMarks = (now) => {
-    bentLoop = 0; const ctx = bent.getContext('2d'), R = L && L.refract && L.S.refract
-    if (held == null || !heldAt || !layers || !R || !tips || !isWhite(g.b[held])) { ctx.clearRect(0, 0, bent.width, bent.height); bent.width = 0; return }
-    bentLoop = requestAnimationFrame(bendMarks)
-    const key = KINDS[g.b[held].toLowerCase()] + '_w', at = R.at[key]; if (!at || !areaD) return
-    const T = R.size, S = L.S, upp = S.upp * S.size / R.picture * (R.picture / S.size), z = TOP(), [fx, fy] = heldAt
-    if (!seenOf.has(key)) seenOf.set(key, bounds(L.refract.data, L.refract.width, at[0], at[1], T, R.range))
-    const src = bendMarks.src || (bendMarks.src = new OffscreenCanvas(T, T)), c = src.getContext('2d', { willReadFrequently: true })
-    const r = S.right, u = S.up, tile = S.upp * S.size / R.picture * (L.S.tiles.size / T)
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, T, T)
-    const k = T / (L.S.tiles.size * S.upp); c.setTransform(r[0] * k, -u[0] * k, r[1] * k, -u[1] * k, T / 2 - (fx * r[0] + fy * r[1]) * k, T / 2 + (fx * u[0] + fy * u[1]) * k)
-    const area = bendMarks.key === areaD ? bendMarks.path : (bendMarks.key = areaD, bendMarks.path = new Path2D(areaD))
-    c.lineWidth = 2.5; c.lineCap = 'round'; c.setLineDash([5.4, 7]); c.lineDashOffset = -((now / 3000) % 1) * 24.8
-    c.strokeStyle = '#141414'; c.stroke(area)
-    c.save(); c.beginPath(); for (let s = 0; s < 64; s++) { if (((s & 7) + (s >> 3)) % 2) continue; const q = sqXY(s); c.rect(q[0] - SQ / 2, q[1] - SQ / 2, SQ, SQ) } c.clip(); c.strokeStyle = '#ffffff'; c.stroke(area); c.restore()   // (white over the dark squares, as the marks are)
-    const im = c.getImageData(0, 0, T, T), out = bendMarks.out || (bendMarks.out = new ImageData(T, T))
-    through(seenOf.get(key), im.data, T, out.data)
-    const v = layers.view, css = canvas.clientWidth / Math.max(1, canvas.width), size = (L.S.tiles.size / v.scale) * css, [px, py] = layers.project([fx, fy, z])
-    if (bent.width !== stage.clientWidth || bent.height !== stage.clientHeight) { bent.width = stage.clientWidth; bent.height = stage.clientHeight }
-    const pic = bendMarks.pic || (bendMarks.pic = new OffscreenCanvas(T, T)); pic.getContext('2d').putImageData(out, 0, 0)
-    ctx.clearRect(0, 0, bent.width, bent.height); ctx.drawImage(pic, px - size / 2, py - size / 2, size, size)
-  }
   const sprites = () => {
     const out = []
     for (let s = 0; s < 64; s++) {
@@ -298,7 +272,7 @@ export function start (w, { assetBase }) {
     })
     return out
   }
-  const status = () => over ? over + ratedNote : offered && drawable && g.white && !held ? 'Stockfish offers a draw: press = to accept, or play on' : (paused ? 'Paused' : !playing ? 'Choose how strong Stockfish plays' : choosing ? 'Choose what your pawn becomes' : anim ? 'Stockfish moves…' : thinking ? 'Stockfish is thinking…' : held != null ? 'Put it on a square' : last ? `Your move · Stockfish played ${last}` : 'Your move: pick up a glass piece and put it down')
+  const status = () => noBoard ? noBoard : over ? over + ratedNote : offered && drawable && g.white && !held ? 'Stockfish offers a draw: press = to accept, or play on' : (paused ? 'Paused' : !playing ? 'Choose how strong Stockfish plays' : choosing ? 'Choose what your pawn becomes' : anim ? 'Stockfish moves…' : thinking ? 'Stockfish is thinking…' : held != null ? 'Put it on a square' : last ? `Your move · Stockfish played ${last}` : 'Your move: pick up a glass piece and put it down')
   // ---- the marks: a held piece's squares to go to, merged into one area (or a few) - its outline traced round the squares on the
   //      board's grid, its corners rounded - drawn in the board's millimetres, the camera's projection its transform (orthographic:
   //      exactly a matrix), its border dashed and marching
@@ -528,7 +502,7 @@ export function start (w, { assetBase }) {
       `<g transform="translate(${ox} ${oy})"><g><animateTransform attributeName="transform" type="scale" values=".35;1;1" ${ease}/>` +
       `<g transform="translate(${-ax} ${-ay})">${line}</g></g></g></g>`
   }
-  function draw () { askCoach(); endSound();const spr = layers && L ? sprites() : null; if (layers) layers.setSprites(spr); showMarks(spr); rate(); note(status()); document.body.classList.toggle('msg', !!(over || paused || (offered && drawable && g.white && !held))) }   // (the line of text: only paused, or over)
+  function draw () { askCoach(); endSound();const spr = layers && L ? sprites() : null; if (layers) layers.setSprites(spr); showMarks(spr); rate(); note(status()); document.body.classList.toggle('msg', !!(noBoard || over || paused || (offered && drawable && g.white && !held))) }   // (the line of text: only paused, or over)
 
   // ---- the engine
   const engine = new Worker(stockfishUrl())
@@ -670,7 +644,7 @@ export function start (w, { assetBase }) {
     if (choosing || (settle && settle.done)) return   // (a piece being set down: its move first)
     if (thinking || !g.white) return
     const s = pieceAt(...local(e))
-    if (s >= 0 && isWhite(g.b[s])) { held = s; heldAt = onBoard(...local(e), TOP() + LIFT); if (!bentLoop) bentLoop = requestAnimationFrame(bendMarks); settleTo(s, null, null, 0, LIFT, 170) }
+    if (s >= 0 && isWhite(g.b[s])) { held = s; heldAt = onBoard(...local(e), TOP() + LIFT); settleTo(s, null, null, 0, LIFT, 170) }
   })
   top.addEventListener('pointermove', (e) => {
     if (grab && e.pointerId === grab.id) { panBy(grab.view, grab.at, local(e)); return }
@@ -711,8 +685,9 @@ export function start (w, { assetBase }) {
     if (layers) { const e = 4 * 57, z = TOP(); layers.setMirror([[-e, -e, z], [e, -e, z], [e, e, z], [-e, e, z]]) }   // (the squares reflect; the frame does not)
     window.chessLayers = layers; window.chessState = () => ({ hover, held, white: g.white, thinking, pointers: pointers.size, at, hist: hist.map((s) => s.g.white), anim: !!anim })   // (for trying it from the console)
     if (!layers) {
-      note(!window.isSecureContext ? 'The board is drawn on your GPU, which browsers allow only on https:// (or localhost) pages.'
-        : !navigator.gpu ? 'The board is drawn on your GPU, which this browser does not let pages use.' : 'The board is drawn on your GPU, but this page was given none.')
+      noBoard = !window.isSecureContext ? 'No board: WebGPU needs an https:// page'
+        : !navigator.gpu ? 'No board: WebGPU is off in this browser' : 'No board: this browser found no usable GPU'
+      note(noBoard); document.body.classList.add('msg')   // (the line is hidden unless the page says it has something to say)
       return
     }
     fit(); note(status())
