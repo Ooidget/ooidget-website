@@ -8,7 +8,9 @@ order: 40
 # Host interface
 
 A runtime is embedded in a **host** application. This section defines what the runtime asks of the host. It defines
-behaviour, not an API. The reference implementation, the web runtime, is one binding of it.
+behaviour, not an API. The reference implementation, the web runtime, is one binding of it. In each frame's
+[draw list](/spec/draw-list), what the host draws is a [`host` op](/spec/draw-list#host) with its box, its layer and
+the view.
 
 ## Component resolver
 

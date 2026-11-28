@@ -33,6 +33,10 @@ order: 1
 : One drawing instruction of a widget. A layer is a shape, text, an image, an SVG fragment, a nested component or a
   host-drawn box.
 
+**Draw list**
+: What a runtime gives a renderer for a frame: the ops that draw the root instance, in order. See
+  [Draw list](/spec/draw-list).
+
 **Box**
 : A rectangle `[x, y, width, height]` in an instance's design units. Its origin is at the instance's top-left corner,
   and y increases downward.

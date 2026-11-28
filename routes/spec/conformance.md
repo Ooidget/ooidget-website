@@ -37,6 +37,12 @@ sequence of inputs, the expected state after each input, and reference images at
 passes a rendering test when, at every pixel, each channel differs from the reference by at most 2 of 255 outside
 anti-aliased edges and by at most 64 of 255 on them, and no more than 0.5% of pixels are at the edge tolerance.
 
+A draw-list case (`kind` `drawlist`) gives one or more documents, the root, the area's size, the zoom (host units per
+design unit, `0` for fitted) and the device pixels per host unit, a state patch and a sequence of inputs, and the
+expected [draw list](/spec/draw-list) of the frame after them. A runtime passes it when every member the expectation
+names is equal in the runtime's draw list, arrays element by element and of the same length, numbers within 10⁻⁴.
+A draw-list case tests the runtime's core without a renderer; it does not test pixels.
+
 A runtime that supports extensions also states each one with its version, and passes that extension's own cases
 ([Conformance of extensions](/spec/extensions#conformance-of-extensions)). It passes its profile's tests with no
 extension modules or plugins loaded.

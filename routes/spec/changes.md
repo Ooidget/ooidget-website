@@ -16,6 +16,8 @@ Changes to the Editor's Draft of 7 November 2026, since 27 October:
   `OOIDGET_solids` and `OOIDGET_baked` are their earlier names.
 - [Design tokens](/spec/styles-tokens#design-tokens): a reference that does not resolve, to a token there is none of or
   through aliases that loop, resolves to nothing, in properties and in expressions alike.
+- Added the [Draw list](/spec/draw-list), the form in which a runtime gives a renderer each frame, and the suite's
+  `drawlist` cases ([Conformance](/spec/conformance#tests)).
 
 ## 0.1 Editor's Draft, 27 October 2026
 

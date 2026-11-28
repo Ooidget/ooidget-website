@@ -20,7 +20,7 @@ To produce a frame of a root instance shown in an area *A*, run these steps:
 <li>Let <var>root</var>'s box be <var>A</var>, scaled from the component's <code>size</code> according to its <code>fit</code>.</li>
 <li>Build the instance tree from the root. For each instance, compute its <a href="/spec/children#the-view-of-a-child">view</a>, then compute its children, expanding <code>each</code> and dropping those whose <code>when</code> is false, then place the children by <a href="/spec/layout">layout</a>.</li>
 <li>Advance <a href="/spec/motion">motions</a> to the frame's time.</li>
-<li>Draw the tree depth-first. For each instance, draw its layers in order, then its children in order. Each layer whose <code>when</code> holds is drawn at its box with its opacity. If the instance's <code>clip</code> is true, clip to the instance's box.</li>
+<li>Draw the tree depth-first. For each instance, draw its layers in order, then its children in order. Each layer whose <code>when</code> holds is drawn at its box with its opacity. If the instance's <code>clip</code> is true, clip to the instance's box. The result is the frame's <a href="/spec/draw-list">draw list</a>.</li>
 <li>Give the host the boxes of the slots shown in this frame.</li>
 </ol>
 

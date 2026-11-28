@@ -10,7 +10,8 @@ order: 10
 A widget's `layers` are drawn in array order, with the first at the back. Each layer is a JSON object. Its **kind** is
 given by the first of these members it has, in this order: `kind` (an [extension's](/spec/extensions#names) layer kind, by its name), `use`, `slot`, `primitive`, `paint`, `image`,
 `svg` / `svgExpr`, `shape` / `style` / `pathExpr`, `text` / `runs`. A layer that has none of them is unknown, and an
-implementation skips it ([fallbacks](/spec/extensions#fallbacks)).
+implementation skips it ([fallbacks](/spec/extensions#fallbacks)). In a frame, each layer that is drawn becomes an op
+of the [draw list](/spec/draw-list#ops), with its computed properties resolved.
 
 ## Common properties
 
