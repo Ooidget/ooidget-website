@@ -1,0 +1,51 @@
+{
+ "about": "The board's rosewood frame: a superellipse slab 500 mm across (n 24 - square, its corners round), 18 mm tall, its top's outer edge beveled 2.5 mm; a pocket 456 mm square (corners 6 mm round) down to 12 mm, where the squares sit. The coordinates are carved in its lip (marks).",
+ "lathe": {
+  "layers": [
+   {
+    "h": 0,
+    "r": "1 / Math.max(Math.abs(Math.cos(a)) / 250.0, Math.abs(Math.sin(a)) / 250.0) * Math.pow(1 + Math.pow(Math.min(Math.abs(Math.cos(a)) / 250.0, Math.abs(Math.sin(a)) / 250.0) / Math.max(Math.max(Math.abs(Math.cos(a)) / 250.0, Math.abs(Math.sin(a)) / 250.0), 1e-9), 24), -1 / 24)"
+   },
+   {
+    "h": 15.5,
+    "r": "1 / Math.max(Math.abs(Math.cos(a)) / 250.0, Math.abs(Math.sin(a)) / 250.0) * Math.pow(1 + Math.pow(Math.min(Math.abs(Math.cos(a)) / 250.0, Math.abs(Math.sin(a)) / 250.0) / Math.max(Math.max(Math.abs(Math.cos(a)) / 250.0, Math.abs(Math.sin(a)) / 250.0), 1e-9), 24), -1 / 24)"
+   },
+   {
+    "h": 18,
+    "r": "1 / Math.max(Math.abs(Math.cos(a)) / 247.5, Math.abs(Math.sin(a)) / 247.5) * Math.pow(1 + Math.pow(Math.min(Math.abs(Math.cos(a)) / 247.5, Math.abs(Math.sin(a)) / 247.5) / Math.max(Math.max(Math.abs(Math.cos(a)) / 247.5, Math.abs(Math.sin(a)) / 247.5), 1e-9), 24), -1 / 24)"
+   }
+  ],
+  "solid": {
+   "cell": 1,
+   "ops": [
+    {
+     "booleans.boolean_difference": {
+      "shape": "rect",
+      "w": 456,
+      "h": 456,
+      "round": 6,
+      "from": 12,
+      "to": 23,
+      "offset": 6
+     }
+    }
+   ],
+   "schema": 2
+  },
+  "cap": {
+   "colour": "#3f1e12",
+   "roughness": 0.12,
+   "specular": 0.5,
+   "field": "rosewood"
+  },
+  "sides": [
+   {
+    "colour": "#3f1e12",
+    "roughness": 0.12,
+    "specular": 0.5,
+    "field": "rosewood"
+   }
+  ]
+ },
+ "rig": "studio"
+}

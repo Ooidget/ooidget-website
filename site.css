@@ -1,0 +1,94 @@
+/* Ooidget's site. Layout and components are Tailwind utilities (Sluurp's Updraft engine, /_/tw.css) over Sluurp's
+   theme tokens, retuned here to the ooid's cream and amber. What utilities cannot reach stays below: the spec's
+   Markdown (elements the server makes, which take no classes), code highlighting, and the algorithm step counters. */
+:root {
+  --background: #f6f1e7;
+  --foreground: #2a2016;
+  --card: #fffaf0;
+  --card-foreground: #2a2016;
+  --muted: #efe7d8;
+  --muted-foreground: #6e6250;
+  --primary: #2a2016;
+  --primary-foreground: #f6f1e7;
+  --accent: #f3e3c2;
+  --accent-foreground: #2a2016;
+  --border: #2a20161c;
+  --ring: #eea52a;
+  --brand: #a35f00;
+  --amber: #eea52a;
+  --code-bg: #2a2016;
+  --code-ink: #f3ead8;
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #17140f; --foreground: #f3ead8; --card: #201b14; --card-foreground: #f3ead8; --muted: #2a241b;
+    --muted-foreground: #a99d88; --primary: #f3ead8; --primary-foreground: #17140f; --accent: #3a2f1e;
+    --accent-foreground: #f3ead8; --border: #f3ead81c; --brand: #f4b43c; --code-bg: #0f0d09; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --background: #17140f; --foreground: #f3ead8; --card: #201b14; --card-foreground: #f3ead8; --muted: #2a241b;
+  --muted-foreground: #a99d88; --primary: #f3ead8; --primary-foreground: #17140f; --accent: #3a2f1e;
+  --accent-foreground: #f3ead8; --border: #f3ead81c; --brand: #f4b43c; --code-bg: #0f0d09; color-scheme: dark;
+}
+
+@layer base {
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.font-display { font-family: var(--serif); }
+a { color: var(--brand); text-underline-offset: 3px; }
+
+}
+
+@layer components {
+/* The spec's and docs' Markdown */
+.doc h1 { font: 600 clamp(30px, 3.6vw, 42px)/1.1 var(--serif); letter-spacing: -0.8px; margin: 0 0 18px; }
+.doc h2 { font: 600 26px/1.2 var(--serif); letter-spacing: -0.4px; margin: 48px 0 12px; }
+.doc h3 { font: 600 18px/1.35 var(--sans); margin: 32px 0 8px; }
+.doc p, .doc li, .doc dd { line-height: 1.7; }
+.doc p { margin: 12px 0; }
+.doc ul, .doc ol:not(.algo) { padding-left: 22px; }
+.doc strong { font-weight: 600; }
+.doc code { font: 0.875em var(--mono); background: var(--muted); padding: 1.5px 5px; border-radius: 4px; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 18px 0; display: block; overflow-x: auto; }
+.doc th, .doc td { text-align: left; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.doc th { font-size: 12px; letter-spacing: 0.7px; text-transform: uppercase; color: var(--muted-foreground); font-weight: 600; white-space: nowrap; }
+.doc td:first-child { white-space: nowrap; }
+.doc dl:not(.status) dt { font-weight: 600; margin-top: 14px; }
+.doc dl:not(.status) dd { margin: 2px 0 0; color: var(--muted-foreground); }
+.doc .refs dt { font: 500 14px var(--mono); }
+.doc var { font-style: italic; font-family: var(--serif); }
+.doc .anchor { margin-left: 8px; color: var(--muted-foreground); text-decoration: none; opacity: 0; font-weight: 400; }
+.doc :is(h2, h3, h4):hover .anchor, .doc .anchor:focus-visible { opacity: 1; }
+.algo { counter-reset: step; list-style: none; padding-left: 0; }
+.algo > li { counter-increment: step; position: relative; padding-left: 36px; margin: 10px 0; }
+.algo > li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); font: 600 12px/24px var(--mono); text-align: center; color: var(--muted-foreground); }
+
+/* Code: the server highlights fences with the classes k s c n f t y */
+pre { background: var(--code-bg); color: var(--code-ink); padding: 18px 20px; border-radius: 10px; overflow-x: auto; font: 13.5px/1.6 var(--mono); margin: 18px 0; }
+pre code { background: none !important; padding: 0 !important; font-size: inherit !important; color: inherit; }
+pre .k { color: #f6c565; } pre .s { color: #b8d89a; } pre .n { color: #f0a868; } pre .c { color: #8f8370; font-style: italic; }
+pre .f { color: #9cc7e8; } pre .t { color: #e6b3d6; } pre .y { color: #8fd3c8; }   /* (a type) */
+pre { scrollbar-width: thin; scrollbar-color: #ffffff26 transparent; }
+.code-box { position: relative; margin: 18px 0; }
+/* 20 lines of 13.5px at 1.6, and the block's padding: what does not fit scrolls */
+.code-scroll { display: flex; max-height: calc(20 * 13.5px * 1.6 + 36px); overflow: auto; background: var(--code-bg); border-radius: 10px; scrollbar-width: thin; scrollbar-color: #ffffff26 transparent; }
+.code-box pre { margin: 0; flex: 1 0 auto; overflow: visible; border-radius: 0; background: none; }
+.code-box.numbered pre { padding-left: 16px; }
+.code-lines { position: sticky; left: 0; flex: none; width: 44px; padding: 18px 10px 18px 0; box-sizing: border-box; text-align: right; white-space: pre; font: 13.5px/1.6 var(--mono); color: #8f8370; background: var(--code-bg); border-right: 1px solid #ffffff12; user-select: none; z-index: 1; }
+.code-lines { color: color-mix(in srgb, #8f8370 60%, transparent); }
+.code-copy { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; border: 0; background: #ffffff14; color: var(--code-ink); cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+.code-box:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
+
+/* The contents sidebar: open beside the page, a folded summary above it on a phone (the layout's script) */
+.side-fold > summary { list-style: none; }
+.side-fold > summary::-webkit-details-marker { display: none; }
+@media (min-width: 861px) { .side-fold > summary { display: none; } }
+.toc a[aria-current] { color: var(--foreground); border-left-color: var(--amber); }
+.toc-side a[aria-current] { color: var(--foreground); background: color-mix(in oklab, var(--amber) 18%, transparent); font-weight: 600; }
+.top-nav a[aria-current] { color: var(--foreground); font-weight: 600; }
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "knob",
+  "title": "A knob",
+  "note": "Take it anywhere and turn it, drag from its centre, or use the wheel."
+ },
+ {
+  "id": "transport",
+  "title": "A transport bar",
+  "note": "Play, record, loop; the tempo drags."
+ },
+ {
+  "id": "chess",
+  "title": "Chess"
+ },
+ {
+  "id": "acid",
+  "title": "The Ooidget Acid test"
+ }
+]

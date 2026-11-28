@@ -1,0 +1,14 @@
+{
+ "about": "A context menu, shared: shown by the runtime when a behaviour returns { $menu: [items] }. Its colours and font are design tokens, each with a plain default.",
+ "widget": {
+  "size": [280, 40],
+  "role": "menu",
+  "scales": false,
+  "menu": { "row": 26, "separator": 9, "pad": 5, "closeOutside": true, "fit": { "label": 13, "shortcut": 12, "inset": 24, "gap": 24, "end": 12, "font": "{font.family}" } },
+  "state": {
+   "bg": "{color.field}", "ink": "{color.ink}", "muted": "{color.muted}", "accent": "{color.accent}",
+   "onAccent": "{color.on-accent}", "edge": "{color.hairline}", "font": "{font.family}"
+  },
+  "layers": [{ "svgExpr": { "fn": "controls/menu#menu" } }]
+ }
+}

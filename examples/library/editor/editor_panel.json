@@ -1,0 +1,102 @@
+{
+ "about": "the properties panel: its sections edge to edge, scrolled by the wheel when they are more than it holds",
+ "folder": "Shell",
+ "widget": {
+  "size": [
+   340,
+   600
+  ],
+  "fit": true,
+  "state": {
+   "sections": [],
+   "definition": [],
+   "scroll": 0,
+   "accent": "#f4b43c"
+  },
+  "clip": true,
+  "wheelScroll": {
+   "y": "scroll",
+   "step": 48
+  },
+  "scroll": {
+   "y": "s.scroll"
+  },
+  "layout": {
+   "dir": "column",
+   "pad": [
+    0,
+    6,
+    8,
+    0
+   ],
+   "gap": 0
+  },
+  "layers": [
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "b": 0
+    },
+    "radius": 0,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.panel.body}"
+     }
+    ]
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "r": 1,
+     "w": 4,
+     "t": "2 + s.scroll / ui.contentH * (ui.h - 4)",
+     "h": "Math.max(16, ui.h / ui.contentH * (ui.h - 4))"
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.glint}"
+     }
+    ],
+    "when": "ui.contentH > ui.h + 1",
+    "opacity": 0.28
+   }
+  ],
+  "children": [
+   {
+    "use": "panel_section",
+    "each": "sections",
+    "key": "heading",
+    "basis": "24 + (s.shut ? 1 : 16 + 22 * s.fields.length)",
+    "bindItem": {
+     "heading": "heading",
+     "note": "note",
+     "nw": "nw",
+     "shut": "shut",
+     "changed": "changed",
+     "item": "item",
+     "drop": "drop",
+     "dropBelow": "dropBelow",
+     "dragging": "dragging",
+     "fields": "fields"
+    },
+    "bind": {
+     "accent": "accent"
+    }
+   },
+   {
+    "use": "panel_definition",
+    "basis": "13 * s.definition.length",
+    "when": "s.definition.length",
+    "bind": {
+     "lines": "definition"
+    }
+   }
+  ]
+ }
+}

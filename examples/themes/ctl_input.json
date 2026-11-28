@@ -1,0 +1,152 @@
+{
+ "spec": "0.1",
+ "about": "A single-line text input: click it and type.",
+ "widget": {
+  "size": [
+   200,
+   40
+  ],
+  "role": "textbox",
+  "label": "s.label || s.placeholder",
+  "focusable": true,
+  "aria": {
+   "placeholder": "s.placeholder"
+  },
+  "state": {
+   "text": "",
+   "placeholder": "Name"
+  },
+  "layers": [
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.fill}"
+     }
+    ],
+    "radius": "{input.radius}",
+    "opacityExpr": "1 - (m.hov || 0)",
+    "when": "!ui.focused"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.fillHover}"
+     }
+    ],
+    "radius": "{input.radius}",
+    "opacityExpr": "m.hov || 0",
+    "when": "!ui.focused && (m.hov || 0) > 0.002"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.fillFocus}"
+     }
+    ],
+    "radius": "{input.radius}",
+    "when": "ui.focused"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]]",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{input.borderWidth}",
+      "color": "{input.border}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{input.radius}",
+    "when": "!ui.focused && env.tokens[\"input.borderWidth\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]]",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{input.borderWidth}",
+      "color": "{input.borderFocus}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{input.radius}",
+    "when": "ui.focused && env.tokens[\"input.borderWidth\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const f = [0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]], u = env.tokens[\"input.underline\"], i = env.tokens[\"input.underlineInset\"]; return [f[0] + i, f[1] + f[3] - u, f[2] - 2 * i, u] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.underlineColor}"
+     }
+    ],
+    "when": "!ui.focused && env.tokens[\"input.underline\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const f = [0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]], u = env.tokens[\"input.underlineFocus\"], i = env.tokens[\"input.underlineInset\"]; return [f[0] + i, f[1] + f[3] - u, f[2] - 2 * i, u] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.underlineColorFocus}"
+     }
+    ],
+    "when": "ui.focused && env.tokens[\"input.underlineFocus\"] > 0"
+   },
+   {
+    "boxExpr": "(() => { const f = [0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]], p = env.tokens[\"input.padX\"]; return [f[0] + p, f[1] + 0, f[2] - 2 * p, f[3]] })()",
+    "size": "{input.textSize}",
+    "font": "{font.family}",
+    "color": "{input.text}",
+    "input": {
+     "text": true,
+     "value": "s.text",
+     "commit": "({ text: v })",
+     "caret": "{input.caret}",
+     "selection": "{color.accent}"
+    }
+   },
+   {
+    "text": "s.placeholder",
+    "boxExpr": "(() => { const f = [0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]], p = env.tokens[\"input.padX\"]; return [f[0] + p, f[1] + 0, f[2] - 2 * p, f[3]] })()",
+    "size": "{input.textSize}",
+    "font": "{font.family}",
+    "color": "{input.placeholder}",
+    "when": "!s.text && !ui.focused"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const o = env.tokens[\"focus.offset\"] + env.tokens[\"focus.width\"], b = [0, (ui.h - env.tokens[\"input.height\"]) / 2, ui.w, env.tokens[\"input.height\"]]; return [b[0] - o, b[1] - o, b[2] + 2 * o, b[3] + 2 * o] })()",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{focus.width}",
+      "color": "{focus.color}",
+      "position": "inside"
+     }
+    ],
+    "radius": "calc({input.radius} + {focus.offset} + {focus.width})",
+    "when": "ui.focusVisible && env.tokens[\"input.focusRing\"] > 0"
+   }
+  ],
+  "motions": {
+   "hov": {
+    "follow": "ui.hover && !ui.down ? 1 : 0",
+    "duration": "{motion.hover}",
+    "easing": "{motion.easing}"
+   }
+  }
+ }
+}

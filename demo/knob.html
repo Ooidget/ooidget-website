@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'nonce-{{csp-nonce}}' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:">
+<title>A knob · Ooidget example</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #2c2d2e; color: #c9d1d9; font: 13px/1.5 system-ui, sans-serif; }
+  main { display: grid; justify-items: center; gap: 12px; padding: 16px; width: auto; box-sizing: border-box; }
+  #widget {  }
+  #widget svg {  display: block; overflow: visible; }   /* (a widget may draw past its box: a scale's labels) */
+  output { font-variant-numeric: tabular-nums; color: #8a96a3; min-height: 1.5em; }
+  body { grid-template-columns: minmax(0, 1fr) clamp(220px, 45vw, 320px); place-items: center stretch; height: 100vh; overflow: hidden; }
+  main { justify-self: center; max-width: 100%; }
+  #widget svg { max-width: 100%; height: auto; }
+  #props { align-self: stretch; height: 100vh; overflow: hidden; }
+  #props svg { display: block; }
+  /* (the pane from its top, not its middle: centred, it slid by half of any change of its height - an edit ending, a section opened) */
+  #props > svg { left: 0 !important; top: 0 !important; transform: none !important; }
+  @media (max-width: 479px) {
+    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; height: auto; min-height: 100vh; overflow: auto; }
+    main { padding: 32px 16px; }
+    #props { height: 70vh; }
+  }
+</style>
+<script type="module" src="./knob.js?v=eff25cc88c"></script>
+</head>
+<body>
+<main>
+  <div id="widget"></div>
+  <output id="out"></output>
+</main>
+<aside id="props" aria-label="Properties"></aside>
+</body>
+</html>

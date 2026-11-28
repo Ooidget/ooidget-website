@@ -1,0 +1,58 @@
+{
+ "widget": {
+  "children": [
+   {
+    "bind": {
+     "on": "loop"
+    },
+    "use": "fl_loop",
+    "x": 16,
+    "y": 16
+   },
+   {
+    "bind": {
+     "playing": "playing"
+    },
+    "use": "fl_play",
+    "x": 45,
+    "y": 15
+   },
+   {
+    "bind": {
+     "playing": "playing",
+     "position": "position"
+    },
+    "use": "fl_stop",
+    "x": 76,
+    "y": 15
+   },
+   {
+    "bind": {
+     "armed": "armed"
+    },
+    "use": "fl_record",
+    "x": 113,
+    "y": 16
+   },
+   {
+    "bind": {
+     "tempo": "tempo"
+    },
+    "use": "fl_tempo",
+    "x": 148,
+    "y": 17.5
+   }
+  ],
+  "size": [
+   221,
+   59
+  ],
+  "state": {
+   "armed": false,
+   "loop": true,
+   "playing": false,
+   "position": 0,
+   "tempo": 130
+  }
+ }
+}

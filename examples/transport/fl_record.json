@@ -1,0 +1,139 @@
+{
+ "widget": {
+  "layers": [
+   {
+    "use": "fl_rec_off",
+    "when": "!s.armed"
+   },
+   {
+    "use": "fl_rec_on",
+    "when": "s.armed"
+   },
+   {
+    "box": [
+     -0.15,
+     -0.15,
+     27.29,
+     27.29
+    ],
+    "effects": [
+     {
+      "color": "#ffffff",
+      "type": "fill"
+     }
+    ],
+    "opacity": 0.07,
+    "shape": "ellipse",
+    "when": "ui.hover && !ui.down"
+   },
+   {
+    "box": [
+     -0.15,
+     -0.15,
+     27.29,
+     27.29
+    ],
+    "effects": [
+     {
+      "radial": {
+       "cx": 0.5,
+       "cy": 0.5,
+       "rx": 0.5,
+       "ry": 0.5,
+       "stops": [
+        [
+         0,
+         "#000000",
+         0
+        ],
+        [
+         0.7,
+         "#000000",
+         0.12
+        ],
+        [
+         1,
+         "#000000",
+         0.3
+        ]
+       ]
+      },
+      "type": "fill"
+     },
+     {
+      "blur": 3,
+      "color": "#141a1d",
+      "opacity": 0.8,
+      "spread": 0,
+      "type": "innerShadow",
+      "x": 0,
+      "y": 1.5
+     },
+     {
+      "color": "#3f484c",
+      "opacity": 1,
+      "position": "inside",
+      "type": "stroke",
+      "width": 1
+     }
+    ],
+    "shape": "ellipse",
+    "when": "ui.down"
+   },
+   {
+    "box": [
+     9,
+     9.5,
+     9,
+     9
+    ],
+    "effects": [
+     {
+      "color": "#ffffff",
+      "type": "fill"
+     }
+    ],
+    "shape": "ellipse",
+    "when": "ui.down && !s.armed"
+   },
+   {
+    "box": [
+     9.25,
+     9.75,
+     8.5,
+     8.5
+    ],
+    "effects": [
+     {
+      "radial": {
+       "cx": 0.5,
+       "cy": 0.5,
+       "rx": 0.5,
+       "ry": 0.5,
+       "stops": [
+        [
+         0,
+         "#ff7a6a"
+        ],
+        [
+         1,
+         "#ff3b2f"
+        ]
+       ]
+      },
+      "type": "fill"
+     }
+    ],
+    "shape": "ellipse",
+    "when": "ui.down && s.armed"
+   }
+  ],
+  "size": [
+   27,
+   27
+  ],
+  "state": {
+   "armed": false
+  }
+ }
+}

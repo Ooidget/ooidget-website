@@ -1,0 +1,44 @@
+# fluent: notes on tokens not taken directly from a source
+
+Source sheet: themes/windows11.json, checked against microsoft-ui-xaml (controls/dev/CommonStyles/*_themeresources.xaml, TabView_themeresources.xaml, Common_themeresources_any.xaml, AcrylicBrush_themeresources.xaml, dxaml generic.xaml).
+
+- color.accent, button.accent.*, slider.fill/dotColor, input.underlineColorFocus: AccentFillColor* = SystemAccentColorDark1 (light) / Light2 (dark) at 1 / 0.9 / 0.8 opacity. The OS supplies the shade at runtime; #005fb8 / #60cdff are measured for the default blue accent.
+- focus.width 2: FocusVisualPrimaryThickness framework default (not in the fetched XAML). The 1px inner ring (FocusStrokeColorInner #b3ffffff / #b3000000) cannot be expressed in this contract.
+- focus.offset 3: from FocusVisualMargin -3, i.e. the ring sits 3px outside the control.
+- button.border / borderBottom (dark): ControlElevationBorderBrush is not flipped in dark, so the lighter edge (#ffffff18) is the TOP 1px. The contract only has a distinct bottom edge, so top and sides are given as #ffffff12.
+- button.accent.border: ControlStrokeColorOnAccentDefault #14ffffff on top and sides, ControlStrokeColorOnAccentSecondary as the bottom edge (AccentControlElevationBorderBrush is flipped in both themes).
+- button.height 32: derived from ButtonPadding 11,5,11,6 + 20px line + 1px borders.
+- slider.thumbBorder (light): bottom 1px is #00000029 (gradient); the contract has one colour, so it uses #0000000f.
+- slider.dot 10.32 / dotHover 14 / dotPressed 8.52: SliderInnerThumb 12 scaled by 0.86 / 1.167 / 0.71 in the template storyboards.
+- slider.thumbFillHover: the outer thumb does not change on hover (SliderOuterThumbBackground has no hover key).
+- input.padX 10: left padding of TextControlThemePadding 10,5,6,6 (right is 6).
+- input.borderFocus: unchanged on focus; focus shows as a 2px accent underline (TextControlBorderThemeThicknessFocused 1,1,1,2), hence input.focusRing 0.
+- input.caret: follows the foreground; no caret key in the XAML.
+- textarea.height 73: chosen (WinUI has no default multi-line height): 3 lines of 20px + padding 5+6 + borders 1+1.
+- tabs.padX 8: TabViewItemHeaderPadding left 8 (right is 4 when a close button follows).
+- tabs.radius 8: OverlayCornerRadius on the top corners of TabViewItem; not re-checked in the template.
+- tabs.trackFill: TabViewBackground is transparent; the strip shows the Mica window (color.window).
+- tabs.shadow* 0: no per-tab shadow; TabViewShadowDepth 16 applies to tab drag/overlay, not the selected tab.
+- scrollbar.thumb 2 / thumbHover 6: 8px / 12px thumb with a 6px transparent ScrollBarThumbStrokeThickness centred on its edge.
+- scrollbar.inset 3: derived from that stroke when expanded; the rest-state panning indicator has a 2px margin.
+- scrollbar.trackHover: AcrylicInAppFillColorDefault fallback colour (#f9f9f9 / #2c2c2c); real acrylic is translucent and blurred.
+- tooltip.fill: the same acrylic fallback colours.
+- tooltip.padY 6: top of ToolTipBorderPadding 9,6,9,8 (bottom is 8).
+- tooltip.shadow*: WinUI uses ThemeShadow; blur 8 / y 4 come from the Fluent 2 shadow8 token, and the dark opacity is measured.
+- dialog.width 320: ContentDialogMinWidth (the dialog sizes to its content between 320 and 548). A short message sits at the minimum, as the docs screenshot shows (images/button-dialog-example.png, about 318px wide); it was 548 before matching.
+- dialog.messageColor: ContentDialogForeground = TextFillColorPrimary; the docs screenshot's body text is black.
+- dialog.messageGap 24: the content area's bottom ContentDialogPadding before the button band; the band then has its own 24. The dialog height then matches images/button-dialog-example.png within 2px.
+- dialog.footerBorder: ContentDialogSeparatorBorderBrush = CardStrokeColorDefault (#0000000f / #00000019), seen as #e5e5e5 in the screenshot.
+- dialog.buttonWeight 400 / button.accent.fontWeight 400: WinUI buttons, the accent one included, use the regular body weight (screenshot).
+- tabs.fontSize 12: TabViewItemHeaderFontSize.
+- input.underlineInset 2 (unchanged): the bottom border follows the 4px corners; the screenshot's accent underline runs at full strength from 2px inside the field's sides.
+- tabs.separator / separatorInset 8: TabViewItemSeparator = DividerStrokeColorDefault, TabViewItemSeparatorMargin 0,8,0,8. The separators are visible in images/tabview/tab-introduction.png.
+- slider.tickSize 4 / tickColor: SliderOutsideTickBarThemeHeight 4, SliderTickBarFill = ControlStrongFillColorDefault. tickGap 4 is chosen, not measured. Ticks are off by default (slider.ticks 0).
+- slider.thumbWidth/Height kept at 18 (source), although images/controls/slider.png measures about 21px with an unscaled 12px dot and a non-default accent: the screenshot is from an older template.
+- dialog.fill (dark) #2b2b2b: LayerFillColorAlt #0dffffff composited over SolidBackgroundFillColorBase #202020.
+- dialog.shadow*: depth 32 per the elevation guidance; blur 64 / y 32 from the Fluent 2 shadow64 token, and the dark opacity is measured. A second ambient layer (0 2px 21px) is dropped.
+- dialog.titleSize 20 / titleWeight 600: the Subtitle type ramp (ContentDialog title style), from the typography guidance.
+- dialog.defaultLast 0: the button order is Primary, Secondary, Close and the Primary button is the usual default.
+- titlebar.*: caption buttons are drawn by Windows, not microsoft-ui-xaml. Height 32, button width 46, 12px title and close red #c42b1c come from the title bar guidance. titlebar.fill is the Mica base (color.window); controlFillHover reuses SubtleFillColorSecondary and is measured to match.
+- titlebar.traffic1-3: unused for caption controls (transparent).
+- titlebar.border: no line under a Windows 11 title bar.

@@ -1,0 +1,96 @@
+{
+ "widget": {
+  "layers": [
+   {
+    "box": [
+     -0.15,
+     -0.15,
+     27.29,
+     27.29
+    ],
+    "effects": [
+     {
+      "radial": {
+       "cx": 0.5,
+       "cy": 0.5,
+       "rx": 0.5,
+       "ry": 0.5,
+       "stops": [
+        [
+         0,
+         "#70797e"
+        ],
+        [
+         0.33,
+         "#6e777c"
+        ],
+        [
+         0.85,
+         "#5d656a"
+        ],
+        [
+         0.851,
+         "#4c5559"
+        ],
+        [
+         1,
+         "#4b5458"
+        ]
+       ]
+      },
+      "type": "fill"
+     },
+     {
+      "color": "#3f484c",
+      "opacity": 1,
+      "position": "inside",
+      "type": "stroke",
+      "width": 1
+     }
+    ],
+    "shape": "ellipse"
+   },
+   {
+    "box": [
+     9.25,
+     9.25,
+     8.5,
+     8.5
+    ],
+    "effects": [
+     {
+      "blur": 6,
+      "color": "#ff3b2f",
+      "opacity": 0.8,
+      "spread": 1,
+      "type": "outerGlow"
+     },
+     {
+      "radial": {
+       "cx": 0.5,
+       "cy": 0.5,
+       "rx": 0.5,
+       "ry": 0.5,
+       "stops": [
+        [
+         0,
+         "#ff7a6a"
+        ],
+        [
+         1,
+         "#ff3b2f"
+        ]
+       ]
+      },
+      "type": "fill"
+     }
+    ],
+    "shape": "ellipse"
+   }
+  ],
+  "size": [
+   27,
+   27
+  ]
+ }
+}

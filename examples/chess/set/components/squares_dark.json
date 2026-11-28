@@ -1,0 +1,57 @@
+{
+ "about": "The board's dark squares: 32 slabs 57 mm square, 12 to 16 mm, on the checker (a1 dark), the four at the board's corners rounded 6 mm as the pocket. Nero Marquina, a black marble with white veins, its pattern one picture over the whole board.",
+ "lathe": {
+  "solid": {
+   "cell": 1,
+   "ops": [
+    {
+     "booleans.boolean_union": {
+      "shape": "group",
+      "of": [
+       {
+        "shape": "rect",
+        "w": 57,
+        "h": 57,
+        "grid": {
+         "nx": 8,
+         "ny": 8,
+         "dx": 57,
+         "dy": 57,
+         "checker": 0
+        }
+       }
+      ],
+      "with": [
+       {
+        "intersect": {
+         "shape": "rect",
+         "w": 456,
+         "h": 456,
+         "round": 6
+        }
+       }
+      ],
+      "from": 12,
+      "to": 16
+     }
+    }
+   ],
+   "schema": 2
+  },
+  "cap": {
+   "colour": "#101012",
+   "roughness": 0.02,
+   "ior": 1.55,
+   "field": "nero"
+  },
+  "sides": [
+   {
+    "colour": "#101012",
+    "roughness": 0.02,
+    "ior": 1.55,
+    "field": "nero"
+   }
+  ]
+ },
+ "rig": "studio"
+}

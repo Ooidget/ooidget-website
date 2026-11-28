@@ -1,0 +1,11 @@
+{
+  "about": "The chess game's line of text: whose move it is, what the engine played, how it ended - over a dark pill, IBM Plex Sans (its light text on it about 10:1). The board is baked as layers: the empty board once, and each piece's picture, shadow and reflection, put together on the GPU as the pieces move.",
+  "widget": {
+    "size": [480, 40],
+    "state": { "status": "" },
+    "layers": [
+      { "shape": "rect", "frame": { "l": 0, "t": 0, "w": 480, "h": 40 }, "radius": 20, "effects": [{ "type": "fill", "color": "#1c1b1a", "opacity": 0.88 }] },
+      { "text": "s.status", "frame": { "l": 18, "t": 10, "r": 18, "h": 20 }, "size": 14.5, "weight": 600, "font": "IBM Plex Sans", "fontFile": "fonts/IBMPlexSans.ttf", "color": "#f4f1ea", "align": "center" }
+    ]
+  }
+}

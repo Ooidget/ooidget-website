@@ -1,0 +1,299 @@
+{
+ "about": "a number that is a choice - a ring's style, a pointer's shape: its label right-aligned beside it, its choices as buttons in a well, the one it is lit",
+ "folder": "Core",
+ "widget": {
+  "size": [
+   320,
+   22
+  ],
+  "state": {
+   "label": "",
+   "ptr": "",
+   "n": 2,
+   "labels": [],
+   "values": [],
+   "sel": 0,
+   "changed": false,
+   "accent": "#f4b43c"
+  },
+  "layers": [
+   {
+    "text": "s.label",
+    "frame": {
+     "l": 8,
+     "t": 0,
+     "w": "ui.w * .4 - 16",
+     "h": 22
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.label}",
+    "align": "right"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4",
+     "t": 1,
+     "r": 8,
+     "h": 20
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.field}"
+     }
+    ]
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 0",
+     "t": 3,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 16
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "$accent"
+     }
+    ],
+    "opacity": 0.85,
+    "when": "s.n > 0 && s.sel === 0"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 0",
+     "t": 3,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 16
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.glint}"
+     }
+    ],
+    "opacity": 0.06,
+    "when": "s.n > 0 && s.sel !== 0 && ui.hover && ui.px >= ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 0 && ui.px < ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 0 + (ui.w * .6 - 12) / s.n"
+   },
+   {
+    "text": "s.labels[0]",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 0",
+     "t": 1,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.main}",
+    "align": "center",
+    "when": "s.n > 0 && s.sel !== 0"
+   },
+   {
+    "text": "s.labels[0]",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 0",
+     "t": 1,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.panel.deep}",
+    "align": "center",
+    "when": "s.n > 0 && s.sel === 0"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 1",
+     "t": 3,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 16
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "$accent"
+     }
+    ],
+    "opacity": 0.85,
+    "when": "s.n > 1 && s.sel === 1"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 1",
+     "t": 3,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 16
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.glint}"
+     }
+    ],
+    "opacity": 0.06,
+    "when": "s.n > 1 && s.sel !== 1 && ui.hover && ui.px >= ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 1 && ui.px < ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 1 + (ui.w * .6 - 12) / s.n"
+   },
+   {
+    "text": "s.labels[1]",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 1",
+     "t": 1,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.main}",
+    "align": "center",
+    "when": "s.n > 1 && s.sel !== 1"
+   },
+   {
+    "text": "s.labels[1]",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 1",
+     "t": 1,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.panel.deep}",
+    "align": "center",
+    "when": "s.n > 1 && s.sel === 1"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 2",
+     "t": 3,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 16
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "$accent"
+     }
+    ],
+    "opacity": 0.85,
+    "when": "s.n > 2 && s.sel === 2"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 2",
+     "t": 3,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 16
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.glint}"
+     }
+    ],
+    "opacity": 0.06,
+    "when": "s.n > 2 && s.sel !== 2 && ui.hover && ui.px >= ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 2 && ui.px < ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 2 + (ui.w * .6 - 12) / s.n"
+   },
+   {
+    "text": "s.labels[2]",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 2",
+     "t": 1,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.main}",
+    "align": "center",
+    "when": "s.n > 2 && s.sel !== 2"
+   },
+   {
+    "text": "s.labels[2]",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 2",
+     "t": 1,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.panel.deep}",
+    "align": "center",
+    "when": "s.n > 2 && s.sel === 2"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 3",
+     "t": 3,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 16
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "$accent"
+     }
+    ],
+    "opacity": 0.85,
+    "when": "s.n > 3 && s.sel === 3"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 3",
+     "t": 3,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 16
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.glint}"
+     }
+    ],
+    "opacity": 0.06,
+    "when": "s.n > 3 && s.sel !== 3 && ui.hover && ui.px >= ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 3 && ui.px < ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 3 + (ui.w * .6 - 12) / s.n"
+   },
+   {
+    "text": "s.labels[3]",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 3",
+     "t": 1,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.main}",
+    "align": "center",
+    "when": "s.n > 3 && s.sel !== 3"
+   },
+   {
+    "text": "s.labels[3]",
+    "frame": {
+     "l": "ui.w * .4 + 2 + (ui.w * .6 - 12) / s.n * 3",
+     "t": 1,
+     "w": "(ui.w * .6 - 12) / s.n",
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.panel.deep}",
+    "align": "center",
+    "when": "s.n > 3 && s.sel === 3"
+   }
+  ],
+  "behaviour": "({ click(s, ui) { const w = (ui.w * .6 - 12) / s.n, k = Math.floor(((ui.px ?? 0) - ui.w * .4 - 2) / w); if (k >= 0 && k < s.n && k !== s.sel) return { $cmd: 'param_set', $args: { path: s.ptr, value: s.values[k] } } }, context(s) { return { $cmd: 'context_open', $args: { kind: 'field', ptr: s.ptr, token: '' } } } })"
+ }
+}

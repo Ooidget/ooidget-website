@@ -1,0 +1,33 @@
+{
+ "widget": {
+  "layers": [
+   {
+    "box": [
+     15,
+     9.5,
+     5.5,
+     10
+    ],
+    "effects": [
+     {
+      "blur": 2,
+      "color": "#7dff4a",
+      "opacity": 0.5,
+      "spread": 0,
+      "type": "outerGlow"
+     },
+     {
+      "color": "#9bf06a",
+      "type": "fill"
+     }
+    ],
+    "point": "right",
+    "shape": "triangle"
+   }
+  ],
+  "size": [
+   32,
+   29
+  ]
+ }
+}

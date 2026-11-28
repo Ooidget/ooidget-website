@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'nonce-{{csp-nonce}}' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:">
+<title>A transport bar · Ooidget example</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #7b858a; color: #c9d1d9; font: 13px/1.5 system-ui, sans-serif; }
+  main { display: grid; justify-items: center; gap: 12px; padding: 16px; width: auto; box-sizing: border-box; }
+  #widget {  }
+  #widget svg {  display: block; overflow: visible; }   /* (a widget may draw past its box: a scale's labels) */
+  output { font-variant-numeric: tabular-nums; color: #1f2427; min-height: 1.5em; }
+</style>
+<script type="module" src="./transport.js?v=28ff5890d1"></script>
+</head>
+<body>
+<main>
+  <div id="widget"></div>
+  <output id="out"></output>
+</main>
+</body>
+</html>

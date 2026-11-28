@@ -1,0 +1,471 @@
+{
+ "about": "A Staunton the knight: three views crossed, its head a cushion (the 1849 pattern) - 2D shapes and formula curves on the (radius, height) plane, joined smoothly and turned; millimetres, heights from the board. Glass here; the set's tiles also bake it in onyx.",
+ "lathe": {
+  "solid": {
+   "cell": 0.2,
+   "ops": [
+    {
+     "booleans.boolean_union": {
+      "axis": "turn",
+      "shape": "rect",
+      "x": 8.5,
+      "y": 1.3,
+      "w": 17,
+      "h": 2.6,
+      "round": 0.8,
+      "with": [
+       {
+        "unite": {
+         "shape": "circle",
+         "x": 15.6,
+         "y": 3.6,
+         "r": 2.1
+        },
+        "smooth": 0.7
+       },
+       {
+        "unite": {
+         "shape": "rect",
+         "x": 6.9,
+         "y": 5.05,
+         "w": 13.8,
+         "h": 4.9,
+         "round": 0
+        },
+        "smooth": 0.7
+       },
+       {
+        "unite": {
+         "shape": "rect",
+         "x": 6.3,
+         "y": 8.5,
+         "w": 12.6,
+         "h": 2,
+         "round": 0.6
+        },
+        "smooth": 0.7
+       },
+       {
+        "unite": {
+         "shape": "circle",
+         "x": 12.4,
+         "y": 9.6,
+         "r": 1.5
+        },
+        "smooth": 0.7
+       },
+       {
+        "unite": {
+         "shape": "rect",
+         "x": 5.5,
+         "y": 11.25,
+         "w": 11,
+         "h": 3.5,
+         "round": 0
+        },
+        "smooth": 0.7
+       },
+       {
+        "subtract": {
+         "shape": "circle",
+         "x": 15.9,
+         "y": 7.4,
+         "r": 2.9
+        },
+        "smooth": 0.4
+       }
+      ],
+      "offset": 0.8
+     }
+    },
+    {
+     "booleans.boolean_union": {
+      "shape": "ellipse",
+      "x": -1,
+      "y": 29,
+      "rx": 10.2,
+      "ry": 17,
+      "rotate": -12,
+      "with": [
+       {
+        "unite": {
+         "shape": "ellipse",
+         "x": 3.5,
+         "y": 19.5,
+         "rx": 8.2,
+         "ry": 7
+        },
+        "smooth": 2.2
+       },
+       {
+        "unite": {
+         "shape": "ellipse",
+         "x": 8.6,
+         "y": 42.6,
+         "rx": 15.5,
+         "ry": 6.4,
+         "rotate": -42
+        },
+        "smooth": 2.2
+       },
+       {
+        "unite": {
+         "shape": "circle",
+         "x": 17.6,
+         "y": 33.4,
+         "r": 4.6
+        },
+        "smooth": 2.2
+       },
+       {
+        "unite": {
+         "shape": "circle",
+         "x": -0.6,
+         "y": 48.8,
+         "r": 6.4
+        },
+        "smooth": 2.2
+       },
+       {
+        "unite": {
+         "shape": "polygon",
+         "points": [
+          -3.8,
+          51.5,
+          -0.4,
+          62.5,
+          2.6,
+          52
+         ]
+        },
+        "smooth": 2.2
+       },
+       {
+        "unite": {
+         "shape": "ellipse",
+         "x": -9,
+         "y": 33,
+         "rx": 3.2,
+         "ry": 14,
+         "rotate": -12
+        },
+        "smooth": 2.2
+       },
+       {
+        "subtract": {
+         "shape": "ellipse",
+         "x": 13.6,
+         "y": 25.2,
+         "rx": 8.4,
+         "ry": 5.6,
+         "rotate": 30
+        },
+        "smooth": 0.4
+       },
+       {
+        "subtract": {
+         "shape": "capsule",
+         "x1": 22.4,
+         "y1": 32,
+         "x2": 16.4,
+         "y2": 33.4,
+         "r": 0.75
+        },
+        "smooth": 0.4
+       }
+      ],
+      "axis": "y",
+      "from": -10,
+      "to": 10,
+      "inflate": {
+       "thickness": "clamp(8.2 - 0.075 * (y - 14) - 0.13 * max(0, x - 5), 3.4, 8.2)",
+       "depth": 4.6
+      }
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "shape": "circle",
+      "x": 9,
+      "y": 45.4,
+      "r": 1.3,
+      "axis": "y",
+      "from": 3.2,
+      "to": 14
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "shape": "circle",
+      "x": 9,
+      "y": 45.4,
+      "r": 1.3,
+      "axis": "y",
+      "from": -14,
+      "to": -3.2
+     }
+    },
+    {
+     "booleans.boolean_union": {
+      "about": "the felt under its base, its upper layer: white baize, 0.5 mm below the glass - what is seen through the glass",
+      "axis": "turn",
+      "shape": "rect",
+      "x": 5.27,
+      "y": -1.5,
+      "w": 10.54,
+      "h": 0.4,
+      "material": {
+       "colour": "#f2f0ec",
+       "roughness": 1,
+       "specular": 0.1
+      }
+     }
+    },
+    {
+     "booleans.boolean_union": {
+      "about": "the felt under its base, its lower layer: purple baize - what it stands on",
+      "axis": "turn",
+      "shape": "rect",
+      "x": 5.27,
+      "y": -1.95,
+      "w": 10.54,
+      "h": 0.5,
+      "material": {
+       "colour": "#9a5ce0",
+       "roughness": 1,
+       "specular": 0.1
+      }
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -0.576,
+      "y": -3.818,
+      "r": 0.02,
+      "from": 2.648,
+      "to": 2.658,
+      "round": 0.273,
+      "offset": 0.273
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -8.201,
+      "y": -8.701,
+      "r": 0.02,
+      "from": 1.755,
+      "to": 1.765,
+      "round": 0.297,
+      "offset": 0.297
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -0.373,
+      "y": -5.238,
+      "r": 0.02,
+      "from": 3.191,
+      "to": 3.201,
+      "round": 0.284,
+      "offset": 0.284
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -9.938,
+      "y": -0.569,
+      "r": 0.02,
+      "from": 3.497,
+      "to": 3.507,
+      "round": 0.607,
+      "offset": 0.607
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -7.457,
+      "y": 4.823,
+      "r": 0.02,
+      "from": 3.452,
+      "to": 3.462,
+      "round": 0.226,
+      "offset": 0.226
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -5.601,
+      "y": -4.164,
+      "r": 0.02,
+      "from": 2.188,
+      "to": 2.198,
+      "round": 0.229,
+      "offset": 0.229
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": 2.148,
+      "y": 6.373,
+      "r": 0.02,
+      "from": 2.527,
+      "to": 2.537,
+      "round": 0.222,
+      "offset": 0.222
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -8.69,
+      "y": 8.947,
+      "r": 0.02,
+      "from": 2.142,
+      "to": 2.152,
+      "round": 0.329,
+      "offset": 0.329
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": 4.506,
+      "y": -5.933,
+      "r": 0.02,
+      "from": 1.691,
+      "to": 1.701,
+      "round": 0.32,
+      "offset": 0.32
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": 1.965,
+      "y": 3.495,
+      "r": 0.02,
+      "from": 1.944,
+      "to": 1.954,
+      "round": 0.222,
+      "offset": 0.222
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": 10.505,
+      "y": -2.693,
+      "r": 0.02,
+      "from": 2.826,
+      "to": 2.836,
+      "round": 0.22,
+      "offset": 0.22
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": 0.767,
+      "y": -0.29,
+      "r": 0.02,
+      "from": 32.407,
+      "to": 32.417,
+      "round": 0.575,
+      "offset": 0.575
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -1.271,
+      "y": -0.358,
+      "r": 0.02,
+      "from": 24.232,
+      "to": 24.242,
+      "round": 0.474,
+      "offset": 0.474
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": 0.562,
+      "y": 0.182,
+      "r": 0.02,
+      "from": 21.886,
+      "to": 21.896,
+      "round": 0.262,
+      "offset": 0.262
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": 1.006,
+      "y": -0.259,
+      "r": 0.02,
+      "from": 23.54,
+      "to": 23.55,
+      "round": 0.546,
+      "offset": 0.546
+     }
+    },
+    {
+     "booleans.boolean_difference": {
+      "about": "an air bubble in the glass",
+      "shape": "circle",
+      "x": -1.663,
+      "y": 0.312,
+      "r": 0.02,
+      "from": 27.392,
+      "to": 27.402,
+      "round": 0.251,
+      "offset": 0.251
+     }
+    }
+   ],
+   "schema": 2
+  },
+  "cap": {
+   "colour": "#ffffff",
+   "roughness": 0.01,
+   "transmission": 1,
+   "ior": 1.5,
+   "attenuation": "#f1f1f2",
+   "attenuationDistance": 200
+  },
+  "sides": [
+   {
+    "colour": "#ffffff",
+    "roughness": 0.01,
+    "transmission": 1,
+    "ior": 1.5,
+    "attenuation": "#f1f1f2",
+    "attenuationDistance": 200
+   }
+  ]
+ },
+ "rig": "studio"
+}

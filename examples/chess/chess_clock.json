@@ -1,0 +1,81 @@
+{
+  "about": "The chess clock, mirrored: White's time then White and its rating, a divider, Black and its rating then Black's time - each side's time left, the side to move's running, its name underlined; a rating ? while it is not known. Ten minutes a side; tenths of a second shown under twenty seconds. Its names in IBM Plex Sans, its times and ratings in IBM Plex Mono (each digit as wide as the next: they do not jump as they count), light on a dark pill: the times 18 px in from each end, each name and rating centred between its time and the divider, everything on one centre line. Its state set by the page.",
+  "widget": {
+    "size": [
+      360,
+      48
+    ],
+    "state": {
+      "w": "10:00",
+      "b": "10:00",
+      "turn": "w",
+      "we": "?",
+      "be": "?"
+    },
+    "layers": [
+      {
+        "shape": "rect",
+        "frame": {
+          "l": 0,
+          "t": 0,
+          "w": 360,
+          "h": 48
+        },
+        "radius": 24,
+        "effects": [
+          {
+            "type": "fill",
+            "color": "#1c1b1a",
+            "opacity": 0.88
+          }
+        ]
+      },
+      {
+        "shape": "rect",
+        "frame": {
+          "l": 179.5,
+          "t": 14,
+          "w": 1,
+          "h": 20
+        },
+        "effects": [
+          {
+            "type": "fill",
+            "color": "#f4f1ea",
+            "opacity": 0.22
+          }
+        ]
+      },
+      {
+        "text": "s.w",
+        "frame": {
+          "l": 18,
+          "t": 13,
+          "w": 60,
+          "h": 22
+        },
+        "size": 17,
+        "font": "IBM Plex Mono",
+        "fontFile": "fonts/IBMPlexMono-Medium.ttf",
+        "color": "#f4f1ea"
+      },
+      {
+        "text": "s.b",
+        "frame": {
+          "l": 282,
+          "t": 13,
+          "w": 60,
+          "h": 22
+        },
+        "size": 17,
+        "font": "IBM Plex Mono",
+        "fontFile": "fonts/IBMPlexMono-Medium.ttf",
+        "color": "#f4f1ea",
+        "align": "right"
+      },
+      {
+        "svgExpr": "(() => { const gap = [[69, 180], [180, 291]], names = ['White', 'Black'], nw = [41, 37], el = [s.we, s.be], side = ['w', 'b']; let o = ''; for (let k = 0; k < 2; k++) { const r = '(' + el[k] + ')', rw = r.length * 7.5, tw = nw[k] + 6 + rw, x = (gap[k][0] + gap[k][1]) / 2 - tw / 2; o += `<text x=\"${x}\" y=\"29\" font-family=\"IBM Plex Sans, system-ui, sans-serif\" font-size=\"15\" font-weight=\"600\" fill=\"#d8d3c9\">${names[k]}</text><text x=\"${x + nw[k] + 6}\" y=\"29\" font-family=\"IBM Plex Mono, ui-monospace, monospace\" font-size=\"12.5\" fill=\"#a9a49a\">${r}</text>`; if (s.turn === side[k]) o += `<rect x=\"${x}\" y=\"35\" width=\"${nw[k]}\" height=\"2\" rx=\"1\" fill=\"#f4f1ea\" opacity=\".9\"/>` } return o })()"
+      }
+    ]
+  }
+}

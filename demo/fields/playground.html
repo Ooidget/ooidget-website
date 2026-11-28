@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field playground</title>
+<style>
+  :root { --bg: #f6f4f0; --panel: #ffffff; --ink: #1f1e1c; --muted: #6b6862; --line: #e3dfd8; --err: #b3261e; --code: #faf9f7; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161615; --panel: #1f1e1c; --ink: #ecebe8; --muted: #a29f98; --line: #34322f; --err: #ff8a80; --code: #191817; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px; height: 100%; }
+  @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(160px, 1.2fr); } }   /* (stacked: both inside the frame - the editor gives up height first) */
+  .side { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .bar button { font: inherit; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  @media (hover: hover) { .bar button:hover { border-color: var(--muted); } }
+  .bar button:focus-visible, textarea:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+  label.lab { color: var(--muted); font-size: 12.5px; }
+  textarea { flex: 1; min-height: 64px; width: 100%; resize: none; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--code); color: var(--ink);
+             font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 2; }
+  .msg { min-height: 1.4em; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .msg.err { color: var(--err); }
+  .view { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); min-height: 160px; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: auto; }
+  .z { position: absolute; left: 10px; bottom: 10px; right: 10px; display: flex; gap: 8px; align-items: center; color: #fff; font-size: 12px; text-shadow: 0 1px 2px #0008; }
+  .z input { flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="side">
+    <div class="bar" role="group" aria-label="Examples" id="presets"></div>
+    <label class="lab" for="src">Field description (JSON) - edit it: it is compiled as you type</label>
+    <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <label class="lab" for="code" id="codeLab" hidden>Its code (its "source")</label>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="view">
+    <canvas id="out" aria-label="The field, rendered"></canvas>
+    <div class="z"><label for="z">z</label><input id="z" type="range" min="0" max="4" step="0.01" value="0" aria-label="z: the third coordinate - move it to animate"><span id="zv">0.00</span></div>
+  </div>
+</div>
+<script type="module" src="./playground.js?v=74e60efd3c"></script>
+</body>
+</html>

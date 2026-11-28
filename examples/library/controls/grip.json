@@ -1,0 +1,11 @@
+{
+ "about": "A resize grip, shared: six dots in a corner; dragging it asks the host to resize ({ $cmd: \"resize\", $args: { phase, dx, dy } }). Its colours are design tokens, each with a plain default.",
+ "widget": {
+  "size": [22, 22],
+  "role": "separator",
+  "label": "'Resize'",
+  "state": { "ink": "{color.subtle}", "accent": "{color.accent}", "shade": "{color.shadow}" },
+  "layers": [{ "svgExpr": { "fn": "controls/grip#grip" } }],
+  "behaviour": { "fn": "controls/grip#behaviour" }
+ }
+}

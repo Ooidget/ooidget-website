@@ -1,0 +1,76 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "dependencies": {
+        "@sluurp-plugins/ai": "https://sluurp.org/registry/ai-0.2.7.tgz",
+        "@sluurp-plugins/billing": "https://sluurp.org/registry/billing-0.2.3.tgz",
+        "@sluurp-plugins/billing-be": "https://sluurp.org/registry/billing-be-0.1.4.tgz",
+        "@sluurp-plugins/blocks": "https://sluurp.org/registry/blocks-0.3.0.tgz",
+        "@sluurp-plugins/board": "https://sluurp.org/registry/board-0.1.3.tgz",
+        "@sluurp-plugins/calls": "https://sluurp.org/registry/calls-0.1.5.tgz",
+        "@sluurp-plugins/conversations": "https://sluurp.org/registry/conversations-0.1.5.tgz",
+        "@sluurp-plugins/explore": "https://sluurp.org/registry/explore-0.1.3.tgz",
+        "@sluurp-plugins/link-previews": "https://sluurp.org/registry/link-previews-0.1.3.tgz",
+        "@sluurp-plugins/marketplace": "https://sluurp.org/registry/marketplace-0.2.5.tgz",
+        "@sluurp-plugins/pages": "https://sluurp.org/registry/pages-0.3.3.tgz",
+        "@sluurp-plugins/payments": "https://sluurp.org/registry/payments-0.1.5.tgz",
+        "@sluurp-plugins/peppol": "https://sluurp.org/registry/peppol-1.0.4.tgz",
+        "@sluurp-plugins/pins": "https://sluurp.org/registry/pins-0.1.3.tgz",
+        "@sluurp-plugins/social": "https://sluurp.org/registry/social-0.2.5.tgz",
+        "@sluurp-plugins/storefront": "https://sluurp.org/registry/storefront-0.2.4.tgz",
+        "@sluurp/twist": "github:SluurpHQ/twist",
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0",
+      },
+    },
+  },
+  "packages": {
+    "@sluurp-plugins/ai": ["@sluurp-plugins/ai@https://sluurp.org/registry/ai-0.2.7.tgz", {}, "sha512-IBDDkK1P+Sr6DpTM1siSL41D3JETp/o4ppN39Tl1/BRV37kmdICaEzcMgawfIaP7r5ePmCAzNeq5mC8JWhF8cg=="],
+
+    "@sluurp-plugins/billing": ["@sluurp-plugins/billing@https://sluurp.org/registry/billing-0.2.3.tgz", {}, "sha512-M09uewvvsSbRG5FZePjNmPwbjFdt2pZzvRXdz1MSAKV7v4hEgB8i66MhI6tTTRB8D5aMzvtPhQJxOD28Y1/msA=="],
+
+    "@sluurp-plugins/billing-be": ["@sluurp-plugins/billing-be@https://sluurp.org/registry/billing-be-0.1.4.tgz", {}, "sha512-dlVU4wivtWFZoeQPebeHRLoIDmZT3NzBQy8+FvMM2WoWc2af+YvdKTrwRVb8o6Hiv4sxlQjo0zoqZguI+c7MNw=="],
+
+    "@sluurp-plugins/blocks": ["@sluurp-plugins/blocks@https://sluurp.org/registry/blocks-0.3.0.tgz", {}, "sha512-nu9657O5k1smshcKrAeTx86n6Yo20vftKQXiI4VR8nYNd8gVdXynLYOVnnHTPX17VNmyZHgc4YhvhaTYvRPEOQ=="],
+
+    "@sluurp-plugins/board": ["@sluurp-plugins/board@https://sluurp.org/registry/board-0.1.3.tgz", {}, "sha512-G3OY9wI9CBriJrzbUP0BDmiYsBTZbiAg1HfFywFpA3W0pOagHiPMtsNS8p7fm1fgDmnw5FhpaiWTYG72JzpSkQ=="],
+
+    "@sluurp-plugins/calls": ["@sluurp-plugins/calls@https://sluurp.org/registry/calls-0.1.5.tgz", {}, "sha512-7B6MnAV8P1+m3DiQ/6Gr8o4DE5m98rwZXGtQHRrz10bGVrywxAeXoYoSg9ZQMvfUJB5UXj784ya+RGotX7nsPg=="],
+
+    "@sluurp-plugins/conversations": ["@sluurp-plugins/conversations@https://sluurp.org/registry/conversations-0.1.5.tgz", {}, "sha512-268W5Y8OQABqWRmFSYKPXhm/T5h0SdLt9/4FRzEewTJGdbeu1HRDi5q9yJY5OhVY7+c7hGM8DiW1j0d+vTxYUw=="],
+
+    "@sluurp-plugins/explore": ["@sluurp-plugins/explore@https://sluurp.org/registry/explore-0.1.3.tgz", {}, "sha512-671A5gnNHqOo1VLrpTI9LzOyyVqo72saCftrVIt3pVaQRTOh76PfAiSjoCYe+ZgLVxHC/IwZGdrNyd7sheU/7Q=="],
+
+    "@sluurp-plugins/link-previews": ["@sluurp-plugins/link-previews@https://sluurp.org/registry/link-previews-0.1.3.tgz", {}, "sha512-Nv8nCFwTFlLywzG8Kn1sunL7Sz1dD0+fRZMfq6XuV1N4NkLoWBKqfnq0/Am9ExaYvMshA8JUbjWyHfCkQEzSag=="],
+
+    "@sluurp-plugins/marketplace": ["@sluurp-plugins/marketplace@https://sluurp.org/registry/marketplace-0.2.5.tgz", {}, "sha512-Wznoo0ZlA025gJUheyI4Log2for7xWsdFeKDTSOKlqRqA2jSUrcK9GoLsfGwGIw73SlpQ3NNbBiT1Al2SZZzXg=="],
+
+    "@sluurp-plugins/pages": ["@sluurp-plugins/pages@https://sluurp.org/registry/pages-0.3.3.tgz", {}, "sha512-Vd96ICqQZQXDd+YZ02ofN2NIGOOvxanL4Dj8RlM5qen884e9WDf6XtoravTkLAQN3BHrfIoAzYYmsKlX/t6LgQ=="],
+
+    "@sluurp-plugins/payments": ["@sluurp-plugins/payments@https://sluurp.org/registry/payments-0.1.5.tgz", {}, "sha512-mu5KL89Hib70ZCSH+qHpMHUTblOCZ4PPQ8AtScvdgkSHUS/Uh6Th8X5eYELRPKhD9u6981w9Ma4ql3oDFk6Owg=="],
+
+    "@sluurp-plugins/peppol": ["@sluurp-plugins/peppol@https://sluurp.org/registry/peppol-1.0.4.tgz", {}, "sha512-ncpqPdsGyRN5bF4xefsaaFF0Pxw/E5+2bIP4e1tQ+8QsRbZAmlQCSBb6rxcOtuvnnfM4tVYO6gNiPZolhsbeBA=="],
+
+    "@sluurp-plugins/pins": ["@sluurp-plugins/pins@https://sluurp.org/registry/pins-0.1.3.tgz", {}, "sha512-s14+WCUq3fl1wD7SU3fD6FFe237tdVN1GgH6llM6b8gNJf9VVZGP6BkqE9/Lsg+ZxncgkF92bGEK5lDanQtQOQ=="],
+
+    "@sluurp-plugins/social": ["@sluurp-plugins/social@https://sluurp.org/registry/social-0.2.5.tgz", {}, "sha512-MS4BdGxpzObo3AIt9L7QIxvCKQG5t7YCJmHMZeGFDHi2J4l/L3TuW0tsg1Uhz2CvvmwZV5pQQF80ml5cYolZ/Q=="],
+
+    "@sluurp-plugins/storefront": ["@sluurp-plugins/storefront@https://sluurp.org/registry/storefront-0.2.4.tgz", {}, "sha512-xg1xhyrjy5eLfh0TJP58h1ZdCkKcwJEPrQv1xaiwovGDUxByBFO5fKEgy2Ukl+bCa5SGOUBfLQjh4ffqBE8xag=="],
+
+    "@sluurp/twist": ["@sluurp/twist@github:SluurpHQ/twist#39882d0", { "dependencies": { "@types/react": "~19.3.0", "@types/react-dom": "~19.3.0", "csstype": "^3.2.3" }, "peerDependencies": { "react": ">=19", "react-dom": ">=19", "vite": ">=6" }, "optionalPeers": ["react", "react-dom", "vite"] }, "SluurpHQ-twist-39882d0", "sha512-5rrUsWOK79QNh7myPq2lrJ+6nciR2F1TakxNf4GSTRlYIJu30Hsd4/WVxY3eLrLnIa30xn7yBPqtKf/Sy2PHxQ=="],
+
+    "@types/react": ["@types/react@19.3.0", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg=="],
+
+    "@types/react-dom": ["@types/react-dom@19.3.0", "", { "peerDependencies": { "@types/react": "^19.3.0" } }, "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q=="],
+
+    "csstype": ["csstype@3.2.3", "", {}, "sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ=="],
+
+    "react": ["react@19.3.1", "", {}, "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="],
+
+    "react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
+
+    "scheduler": ["scheduler@0.28.0", "", {}, "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="],
+  }
+}

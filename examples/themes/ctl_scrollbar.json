@@ -1,0 +1,85 @@
+{
+ "spec": "0.1",
+ "about": "A vertical scrollbar: its thumb, track and (where the platform has them) arrows.",
+ "widget": {
+  "size": [
+   16,
+   100
+  ],
+  "state": {
+   "at": 0.0,
+   "span": 0.45
+  },
+  "interaction": "({ drag(s0, dx, dy, ui) { return { at: Math.min(1, Math.max(0, s0.at + dy / (ui.h * (1 - s0.span)))) } } })",
+  "layers": [
+   {
+    "shape": "rect",
+    "boxExpr": "[ui.w - env.tokens[\"scrollbar.size\"], 0, env.tokens[\"scrollbar.size\"], ui.h]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{scrollbar.track}"
+     }
+    ],
+    "when": "!ui.hover"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[ui.w - env.tokens[\"scrollbar.size\"], 0, env.tokens[\"scrollbar.size\"], ui.h]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{scrollbar.trackHover}"
+     }
+    ],
+    "when": "ui.hover"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const w = env.tokens[\"scrollbar.thumb\"], i = env.tokens[\"scrollbar.inset\"], a = env.tokens[\"scrollbar.arrows\"] > 0 && ui.hover ? 14 : 0, len = (ui.h - 2 * a) * s.span; return [ui.w - i - w, a + (ui.h - 2 * a - len) * s.at, w, len] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{scrollbar.thumbColor}"
+     },
+     {
+      "type": "stroke",
+      "width": 1,
+      "color": "{scrollbar.thumbBorder}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{scrollbar.radius}",
+    "when": "!ui.hover"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const w = env.tokens[\"scrollbar.thumbHover\"], i = env.tokens[\"scrollbar.inset\"], a = env.tokens[\"scrollbar.arrows\"] > 0 && ui.hover ? 14 : 0, len = (ui.h - 2 * a) * s.span; return [ui.w - i - w, a + (ui.h - 2 * a - len) * s.at, w, len] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{scrollbar.thumbColorHover}"
+     },
+     {
+      "type": "stroke",
+      "width": 1,
+      "color": "{scrollbar.thumbBorder}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{scrollbar.radius}",
+    "when": "ui.hover"
+   },
+   {
+    "pathExpr": "(() => { const c = ui.w - env.tokens[\"scrollbar.size\"] / 2; return `M${c - 3} 9 L${c} 5 L${c + 3} 9 Z M${c - 3} ${ui.h - 9} L${c} ${ui.h - 5} L${c + 3} ${ui.h - 9} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{scrollbar.arrowColor}"
+     }
+    ],
+    "when": "env.tokens[\"scrollbar.arrows\"] > 0 && ui.hover"
+   }
+  ]
+ }
+}

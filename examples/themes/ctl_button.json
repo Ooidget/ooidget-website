@@ -1,0 +1,220 @@
+{
+ "spec": "0.1",
+ "about": "A push button: the default kind, or the accent kind (accent: true).",
+ "widget": {
+  "size": [
+   96,
+   44
+  ],
+  "role": "button",
+  "label": "s.label",
+  "focusable": true,
+  "tooltip": "s.tip",
+  "motions": {
+   "hov": {
+    "follow": "ui.hover && !ui.down ? 1 : 0",
+    "duration": "{motion.hover}",
+    "easing": "{motion.easing}"
+   },
+   "prs": {
+    "follow": "ui.down ? 1 : 0",
+    "duration": "{motion.press}",
+    "easing": "{motion.easing}"
+   }
+  },
+  "state": {
+   "label": "Button",
+   "accent": false,
+   "tip": ""
+  },
+  "interaction": "({ click(s) { return { $cmd: 'pressed', $args: { label: s.label } } }, key(s, k) { if (k.key === 'Enter' || k.key === ' ') return { $cmd: 'pressed', $args: { label: s.label } } } })",
+  "layers": [
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "dropShadow",
+      "blur": "{button.shadowBlur}",
+      "y": "{button.shadowY}",
+      "color": "{button.shadowColor}"
+     }
+    ],
+    "radius": "{button.radius}",
+    "when": "env.tokens[\"button.shadowBlur\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{button.fill}"
+     }
+    ],
+    "radius": "{button.radius}",
+    "opacityExpr": "(1 - (m.hov || 0)) * (1 - (m.prs || 0))",
+    "when": "!s.accent"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{button.fillHover}"
+     }
+    ],
+    "radius": "{button.radius}",
+    "opacityExpr": "(m.hov || 0) * (1 - (m.prs || 0))",
+    "when": "(!s.accent) && (m.hov || 0) * (1 - (m.prs || 0)) > 0.002"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{button.fillPressed}"
+     }
+    ],
+    "radius": "{button.radius}",
+    "opacityExpr": "(m.prs || 0)",
+    "when": "(!s.accent) && (m.prs || 0) > 0.002"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{button.borderWidth}",
+      "color": "{button.border}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{button.radius}",
+    "when": "(!s.accent) && env.tokens[\"button.borderWidth\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const b = env.tokens[\"button.borderWidth\"], r = env.tokens[\"button.radius\"]; return [r, (ui.h + env.tokens[\"button.height\"]) / 2 - b, Math.max(0, ui.w - 2 * r), b] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{button.borderBottom}"
+     }
+    ],
+    "when": "(!s.accent) && env.tokens[\"button.borderWidth\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{button.accent.fill}"
+     }
+    ],
+    "radius": "{button.radius}",
+    "opacityExpr": "(1 - (m.hov || 0)) * (1 - (m.prs || 0))",
+    "when": "s.accent"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{button.accent.fillHover}"
+     }
+    ],
+    "radius": "{button.radius}",
+    "opacityExpr": "(m.hov || 0) * (1 - (m.prs || 0))",
+    "when": "(s.accent) && (m.hov || 0) * (1 - (m.prs || 0)) > 0.002"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{button.accent.fillPressed}"
+     }
+    ],
+    "radius": "{button.radius}",
+    "opacityExpr": "(m.prs || 0)",
+    "when": "(s.accent) && (m.prs || 0) > 0.002"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{button.borderWidth}",
+      "color": "{button.accent.border}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{button.radius}",
+    "when": "(s.accent) && env.tokens[\"button.borderWidth\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const b = env.tokens[\"button.borderWidth\"], r = env.tokens[\"button.radius\"]; return [r, (ui.h + env.tokens[\"button.height\"]) / 2 - b, Math.max(0, ui.w - 2 * r), b] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{button.accent.borderBottom}"
+     }
+    ],
+    "when": "(s.accent) && env.tokens[\"button.borderWidth\"] > 0"
+   },
+   {
+    "text": "s.label",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "align": "center",
+    "size": "{font.size}",
+    "font": "{font.family}",
+    "weight": "{button.fontWeight}",
+    "color": "{button.text}",
+    "when": "!s.accent && !ui.down"
+   },
+   {
+    "text": "s.label",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "align": "center",
+    "size": "{font.size}",
+    "font": "{font.family}",
+    "weight": "{button.fontWeight}",
+    "color": "{button.textPressed}",
+    "when": "!s.accent && ui.down"
+   },
+   {
+    "text": "s.label",
+    "boxExpr": "[0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]",
+    "align": "center",
+    "size": "{font.size}",
+    "font": "{font.family}",
+    "weight": "{button.accent.fontWeight}",
+    "color": "{button.accent.text}",
+    "when": "s.accent"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const o = env.tokens[\"focus.offset\"] + env.tokens[\"focus.width\"], b = [0, (ui.h - env.tokens[\"button.height\"]) / 2, ui.w, env.tokens[\"button.height\"]]; return [b[0] - o, b[1] - o, b[2] + 2 * o, b[3] + 2 * o] })()",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{focus.width}",
+      "color": "{focus.color}",
+      "position": "inside"
+     }
+    ],
+    "radius": "calc({button.radius} + {focus.offset} + {focus.width})",
+    "when": "ui.focusVisible"
+   }
+  ]
+ }
+}

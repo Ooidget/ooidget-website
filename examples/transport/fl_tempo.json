@@ -1,0 +1,88 @@
+{
+ "widget": {
+  "layers": [
+   {
+    "use": "fl_lcd"
+   },
+   {
+    "d": "M 50.250 3.018 C 49.452 3.696 48.822 4.498 48.105 5.250 C 48.552 5.808 49.185 5.166 49.750 5.063 C 49.872 5.041 51.128 5.041 51.250 5.063 C 51.951 5.191 51.833 5.448 52.750 5.450 L 52.905 5.250 C 52.017 4.293 51.529 3.405 50.250 3.018 Z",
+    "effects": [
+     {
+      "color": "#3d5563",
+      "type": "fill"
+     }
+    ],
+    "shape": "path",
+    "when": "ui.region == 'up'"
+   },
+   {
+    "d": "M 48.250 18.564 L 48.105 18.750 C 50.891 21.671 50.007 21.798 52.902 18.750 L 52.750 18.558 C 51.789 18.535 51.959 18.796 51.250 18.937 C 50.321 19.122 49.166 18.738 48.250 18.564 Z",
+    "effects": [
+     {
+      "color": "#3d5563",
+      "type": "fill"
+     }
+    ],
+    "shape": "path",
+    "when": "ui.region == 'down'"
+   },
+   {
+    "align": "center",
+    "box": [
+     0,
+     0,
+     49,
+     24
+    ],
+    "font": "Roboto Flex LCD",
+    "fontFile": "fonts/RobotoFlexLCD.ttf",
+    "input": {
+     "commit": "(t => isNaN(t) ? undefined : { tempo: Math.min(522, Math.max(10, Math.round(t * 1000) / 1000)) })(parseFloat(v))",
+     "mask": "___.___",
+     "value": "s.tempo.toFixed(3)"
+    },
+    "kern": "optical",
+    "padding": [
+     2,
+     2,
+     2,
+     3
+    ],
+    "runs": [
+     {
+      "color": "#151a33",
+      "size": 17,
+      "text": "Math.floor(s.tempo)"
+     },
+     {
+      "color": "#1d2440",
+      "size": 13,
+      "text": "'.' + (s.tempo % 1).toFixed(3).slice(2)"
+     }
+    ],
+    "valign": "center"
+   }
+  ],
+  "regions": {
+   "down": [
+    45,
+    12,
+    11,
+    12
+   ],
+   "up": [
+    45,
+    0,
+    11,
+    12
+   ]
+  },
+  "size": [
+   56,
+   24
+  ],
+  "state": {
+   "tempo": 130
+  }
+ }
+}

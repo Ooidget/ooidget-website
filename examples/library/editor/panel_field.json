@@ -1,0 +1,234 @@
+{
+ "about": "a number: its label right-aligned beside it; its value in a well, right-aligned; dragged across it is set, clicked it is typed",
+ "folder": "Core",
+ "widget": {
+  "size": [
+   320,
+   22
+  ],
+  "state": {
+   "label": "",
+   "ptr": "",
+   "value": 0,
+   "lo": 0,
+   "hi": 1,
+   "decimals": 2,
+   "step": 0,
+   "text": "0",
+   "token": null,
+   "locked": false,
+   "changed": false,
+   "accent": "#f4b43c"
+  },
+  "focusable": true,
+  "tooltip": "s.token ? `${s.token} - right click to detach or choose another` : ''",
+  "layers": [
+   {
+    "text": "s.label",
+    "frame": {
+     "l": 8,
+     "t": 0,
+     "w": "ui.w * .4 - 16",
+     "h": 22
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.label}",
+    "align": "right"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4",
+     "t": 1,
+     "r": 8,
+     "h": 20
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.field}"
+     }
+    ],
+    "when": "!ui.hover && !ui.down && !ui.focus"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4",
+     "t": 1,
+     "r": 8,
+     "h": 20
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.raised.hover}"
+     }
+    ],
+    "when": "(ui.hover || ui.down) && !ui.focus"
+   },
+   {
+    "shape": "ellipse",
+    "frame": {
+     "l": "ui.w * .4 + 5",
+     "t": 9,
+     "w": 4,
+     "h": 4
+    },
+    "effects": [
+     {
+      "type": "fill",
+      "color": "$accent"
+     }
+    ],
+    "when": "s.changed && !s.locked && !ui.hover && !ui.focus"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 3",
+     "t": 4,
+     "w": "Math.min(ui.w * .35, 7 + 6 * String(s.token).length)",
+     "h": 14
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.on.base}"
+     }
+    ],
+    "opacity": 0.35,
+    "when": "s.locked"
+   },
+   {
+    "text": "s.token",
+    "frame": {
+     "l": "ui.w * .4 + 7",
+     "t": 4,
+     "w": "ui.w * .35 - 8",
+     "h": 14
+    },
+    "size": "{font.size.small}",
+    "color": "{color.text.main}",
+    "align": "left",
+    "when": "s.locked"
+   },
+   {
+    "text": "s.text",
+    "frame": {
+     "l": "ui.w * .4 + 8",
+     "t": 1,
+     "r": 16,
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.main}",
+    "align": "center",
+    "when": "!ui.focus && !ui.hover"
+   },
+   {
+    "text": "s.text",
+    "frame": {
+     "l": "ui.w * .4 + 18",
+     "t": 1,
+     "r": 26,
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.main}",
+    "align": "center",
+    "when": "!ui.focus && ui.hover"
+   },
+   {
+    "use": "icon_chevron_left",
+    "frame": {
+     "l": "ui.w * .4 + 4",
+     "t": 5,
+     "w": 12,
+     "h": 12
+    },
+    "props": {
+     "ink": "{color.text.label}"
+    },
+    "when": "ui.hover && !ui.down && !ui.focus"
+   },
+   {
+    "use": "icon_chevron_right",
+    "frame": {
+     "r": 12,
+     "t": 5,
+     "w": 12,
+     "h": 12
+    },
+    "props": {
+     "ink": "{color.text.label}"
+    },
+    "when": "ui.hover && !ui.down && !ui.focus"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4",
+     "t": 1,
+     "r": 8,
+     "h": 20
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.panel.deep}"
+     }
+    ],
+    "when": "ui.focus"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4",
+     "t": 1,
+     "r": 8,
+     "h": 20
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "stroke",
+      "width": 1,
+      "color": "$accent",
+      "opacity": 0.9,
+      "position": "inside"
+     }
+    ],
+    "when": "ui.focus"
+   },
+   {
+    "runs": [
+     {
+      "text": "s.text"
+     }
+    ],
+    "frame": {
+     "l": "ui.w * .4 + 8",
+     "t": 1,
+     "r": 16,
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.main}",
+    "align": "left",
+    "when": "ui.focus",
+    "input": {
+     "text": true,
+     "value": "s.value.toFixed(Math.max(s.decimals, 2))",
+     "caret": "{color.accent}",
+     "commit": "(isFinite(+v) && v.trim() !== '' ? { $cmd: 'param_set', $args: { path: s.ptr, value: +v } } : undefined)"
+    }
+   }
+  ],
+  "behaviour": "({ context(s) { return { $cmd: 'context_open', $args: { kind: 'field', ptr: s.ptr, token: s.token || '' } } }, drag(s0, dx, dy, ui) { if (s0.locked) return; const d = dx / Math.max(1, ui.w * .6 - 12) * (s0.hi - s0.lo); let v = Math.min(Math.max(s0.hi, s0.value), Math.max(Math.min(s0.lo, s0.value), s0.value + d)); if (s0.step > 0) v = Math.round(v / s0.step) * s0.step; return { $cmd: 'param_set', $args: { path: s0.ptr, value: +v.toFixed(Math.max(s0.decimals, 4)), drag: true } } }, release() { return { $cmd: 'edit_end' } } })"
+ }
+}

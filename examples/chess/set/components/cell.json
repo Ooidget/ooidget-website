@@ -1,0 +1,43 @@
+{
+ "about": "one square of the board alone: a slab 57 mm square, 12 to 16 mm - the stage the pieces are traced on, in a material the set names",
+ "lathe": {
+  "solid": {
+   "cell": 2,
+   "ops": [
+    {
+     "booleans.boolean_union": {
+      "shape": "rect",
+      "w": 57,
+      "h": 57,
+      "from": 12,
+      "to": 16
+     }
+    }
+   ],
+   "schema": 2
+  },
+  "cap": {
+   "colour": "#ececec",
+   "roughness": 0.02,
+   "ior": 1.55,
+   "subsurface": 1,
+   "scatter": "#f0ede6",
+   "scatterDistance": 0.8,
+   "anisotropy": 0.3,
+   "field": "calacatta"
+  },
+  "sides": [
+   {
+    "colour": "#ececec",
+    "roughness": 0.02,
+    "ior": 1.55,
+    "subsurface": 1,
+    "scatter": "#f0ede6",
+    "scatterDistance": 0.8,
+    "anisotropy": 0.3,
+    "field": "calacatta"
+   }
+  ]
+ },
+ "rig": "studio"
+}

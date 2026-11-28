@@ -1,0 +1,67 @@
+---
+title: Host interface
+description: What a runtime asks of the application that embeds it, covering components, assets, slots, primitives, painters and commands.
+section: Runtimes
+order: 40
+---
+
+# Host interface
+
+A runtime is embedded in a **host** application. This section defines what the runtime asks of the host. It defines
+behaviour, not an API. The reference implementation, the web runtime, is one binding of it.
+
+## Component resolver
+
+Given a component name, the host returns the component file, or nothing. A runtime calls the resolver for names that
+are not found in the current bundle.
+
+## Assets
+
+Given an asset name from an `image` layer, the host returns the asset's bytes and media type, or nothing. Names
+are opaque to the runtime. Hosts typically resolve them against the project's folder.
+
+## Use
+
+For a `use` layer whose name is not a component, the runtime gives the host the name, the layer and its box in
+device coordinates, and the host MAY draw into that box.
+
+## Slots
+
+For each `slot` layer, the host receives its name and device box every frame it is shown, draws its contents, and
+receives the pointer and keyboard input that falls in it instead of the instance.
+
+A slot named `"$key"` takes its name from the view's member `key`, so one layer can host different contents as the
+state changes. The host receives the resolved name. When the member is missing or is not a non-empty string, the
+layer is not passed to the host and nothing is drawn.
+
+A slot MAY carry a `fallback` layer ([Extensions](/spec/extensions#fallbacks)), drawn in the slot's box when the host
+does not know the slot's name. A host that draws no slots at all, such as an editor or a preview of the component,
+draws every slot's fallback; a fallback `image` is the usual way to show a mock of the slot's contents there, and a
+fallback `use` layer shows a demo component, its `props` giving it example values (`"$key"` the view's member `key`).
+A fallback is authoring data: a host that draws the slot never shows it.
+
+## Primitives
+
+For each `primitive` layer, the host receives the layer, its box and the instance's view, and draws. Primitives let
+an application add drawings that the format cannot express, such as an LCD's dot matrix. A component that relies on
+a primitive is not portable to hosts without it, and SHOULD provide a `fallback` layer ([Extensions](/spec/extensions#fallbacks)).
+
+## Painters
+
+A `paint` layer names a **painter**, a program in a widget's `painters` object that draws into the layer's box
+through an immediate-mode canvas API. The canvas API is that of the HTML Canvas 2D context
+[[HTML](/spec/references#html) §4.12.5], restricted to drawing (no image data readback, no DOM). A runtime MAY run a
+painter compiled ahead of time if it produces the same pixels as the source.
+
+## Commands
+
+The host receives each [command](/spec/interaction#commands) an interaction returns.
+
+## Diagnostics
+
+A runtime SHOULD report the following to the host, without stopping:
+
+- names that did not resolve;
+- expressions that failed;
+- layers and members that it skipped;
+- extensions that it does not support.

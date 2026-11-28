@@ -1,0 +1,48 @@
+{
+ "spec": "0.1",
+ "about": "A context menu: the runtime's text menu (Cut, Copy, Paste), and any behaviour's.",
+ "widget": {
+  "size": [
+   240,
+   200
+  ],
+  "state": {
+   "items": [],
+   "hover": -1
+  },
+  "scales": false,
+  "menu": {
+   "row": "{menu.row}",
+   "separator": "{menu.separatorHeight}",
+   "pad": "{menu.pad}"
+  },
+  "layers": [
+   {
+    "shape": "rect",
+    "boxExpr": "[0, 0, ui.w, ui.h]",
+    "effects": [
+     {
+      "type": "dropShadow",
+      "blur": "{menu.shadowBlur}",
+      "y": "{menu.shadowY}",
+      "color": "{menu.shadowColor}"
+     },
+     {
+      "type": "fill",
+      "color": "{menu.fill}"
+     },
+     {
+      "type": "stroke",
+      "width": 1,
+      "color": "{menu.border}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{menu.radius}"
+   },
+   {
+    "svgExpr": "(() => { const t = env.tokens, it = s.items || [], pad = s.pad, row = s.row, sep = s.separator, w = ui.w; let y = pad, o = ''; const ff = String(t['font.family']).replace(/\"/g, \"'\"); it.forEach((m, i) => { if (m.separator) { o += `<rect x=\"${t['menu.separatorInset']}\" y=\"${y + sep / 2 - 0.5}\" width=\"${w - 2 * t['menu.separatorInset']}\" height=\"1\" fill=\"${t['menu.separatorColor']}\"/>`; y += sep; return } const on = i === s.hover && !m.disabled; if (on) o += `<rect x=\"${t['menu.itemInset']}\" y=\"${y + t['menu.itemGap'] / 2}\" width=\"${w - 2 * t['menu.itemInset']}\" height=\"${row - t['menu.itemGap']}\" rx=\"${t['menu.itemRadius']}\" fill=\"${t['menu.hover']}\"/>`; const ink = m.disabled ? t['menu.textDisabled'] : on ? t['menu.textHover'] : t['menu.text'], base = y + row / 2 + t['menu.fontSize'] * 0.35; o += `<text x=\"${t['menu.padX']}\" y=\"${base}\" font-family=\"${ff}\" font-size=\"${t['menu.fontSize']}\" fill=\"${ink}\">${m.label}</text>`; if (m.shortcut) o += `<text x=\"${w - t['menu.padX']}\" y=\"${base}\" text-anchor=\"end\" font-family=\"${ff}\" font-size=\"${t['menu.fontSize']}\" fill=\"${m.disabled ? t['menu.textDisabled'] : t['menu.shortcut']}\">${m.shortcut}</text>`; y += row }); return o })()"
+   }
+  ]
+ }
+}

@@ -1,0 +1,331 @@
+{
+ "spec": "0.1",
+ "about": "A window's title bar: its title and the platform's window buttons.",
+ "widget": {
+  "size": [
+   520,
+   32
+  ],
+  "state": {
+   "title": "Settings"
+  },
+  "layers": [
+   {
+    "shape": "rect",
+    "boxExpr": "[0, 0, ui.w, ui.h]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.fill}"
+     }
+    ]
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, ui.h - 1, ui.w, 1]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.border}"
+     }
+    ]
+   },
+   {
+    "text": "s.title",
+    "box": [
+     0,
+     0,
+     520,
+     32
+    ],
+    "frame": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "b": 0
+    },
+    "align": "center",
+    "size": "{titlebar.titleSize}",
+    "font": "{font.family}",
+    "weight": "{titlebar.titleWeight}",
+    "color": "{titlebar.text}",
+    "when": "env.tokens[\"titlebar.titleAlign\"] === 'center'"
+   },
+   {
+    "text": "s.title",
+    "frame": {
+     "l": 14,
+     "t": 0,
+     "r": 160,
+     "b": 0
+    },
+    "align": "left",
+    "size": "{titlebar.titleSize}",
+    "font": "{font.family}",
+    "weight": "{titlebar.titleWeight}",
+    "color": "{titlebar.text}",
+    "when": "env.tokens[\"titlebar.titleAlign\"] !== 'center'"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[ui.w - (3 - 0) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlFillHover}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'caption' && ui.hover && ui.x >= [ui.w - (3 - 0) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] && ui.x < [ui.w - (3 - 0) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] + [ui.w - (3 - 0) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][2] && ui.y >= [ui.w - (3 - 0) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] && ui.y < [ui.w - (3 - 0) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] + [ui.w - (3 - 0) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][3]"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - (3 - 0) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 5, w = 1 / 2; return `M${x - s} ${y - w} L${x + s} ${y - w} L${x + s} ${y + w} L${x - s} ${y + w} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyph}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'caption'"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[env.tokens[\"titlebar.controlsInset\"] + 0 * (env.tokens[\"titlebar.controlSize\"] + env.tokens[\"titlebar.controlGap\"]), (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.traffic1}"
+     },
+     {
+      "type": "stroke",
+      "width": 0.5,
+      "color": "#00000026",
+      "position": "inside"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'traffic'"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlFill}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && !(ui.hover && ui.x >= [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3])"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlFillHover}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && ui.hover && ui.x >= [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3]"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 3.5, w = 1.2 / 2; return `M${x - s} ${y - w} L${x + s} ${y - w} L${x + s} ${y + w} L${x - s} ${y + w} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyph}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && !(ui.hover && ui.x >= [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3])"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 3.5, w = 1.2 / 2; return `M${x - s} ${y - w} L${x + s} ${y - w} L${x + s} ${y + w} L${x - s} ${y + w} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyphHover}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && ui.hover && ui.x >= [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 0) * env.tokens[\"titlebar.controlSize\"] - (2 - 0) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3]"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[ui.w - (3 - 1) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlFillHover}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'caption' && ui.hover && ui.x >= [ui.w - (3 - 1) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] && ui.x < [ui.w - (3 - 1) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] + [ui.w - (3 - 1) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][2] && ui.y >= [ui.w - (3 - 1) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] && ui.y < [ui.w - (3 - 1) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] + [ui.w - (3 - 1) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][3]"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - (3 - 1) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 5, w = 1 / 2; const o = s, i = s - 2 * w; return `M${x - o} ${y - o} L${x + o} ${y - o} L${x + o} ${y + o} L${x - o} ${y + o} Z M${x - i} ${y - i} L${x - i} ${y + i} L${x + i} ${y + i} L${x + i} ${y - i} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyph}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'caption'"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[env.tokens[\"titlebar.controlsInset\"] + 1 * (env.tokens[\"titlebar.controlSize\"] + env.tokens[\"titlebar.controlGap\"]), (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.traffic2}"
+     },
+     {
+      "type": "stroke",
+      "width": 0.5,
+      "color": "#00000026",
+      "position": "inside"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'traffic'"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlFill}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && !(ui.hover && ui.x >= [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3])"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlFillHover}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && ui.hover && ui.x >= [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3]"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 3.5, w = 1.2 / 2; const o = s, i = s - 2 * w; return `M${x - o} ${y - o} L${x + o} ${y - o} L${x + o} ${y + o} L${x - o} ${y + o} Z M${x - i} ${y - i} L${x - i} ${y + i} L${x + i} ${y + i} L${x + i} ${y - i} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyph}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && !(ui.hover && ui.x >= [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3])"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 3.5, w = 1.2 / 2; const o = s, i = s - 2 * w; return `M${x - o} ${y - o} L${x + o} ${y - o} L${x + o} ${y + o} L${x - o} ${y + o} Z M${x - i} ${y - i} L${x - i} ${y + i} L${x + i} ${y + i} L${x + i} ${y - i} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyphHover}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && ui.hover && ui.x >= [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 1) * env.tokens[\"titlebar.controlSize\"] - (2 - 1) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3]"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.closeHover}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'caption' && ui.hover && ui.x >= [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] && ui.x < [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] + [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][2] && ui.y >= [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] && ui.y < [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] + [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][3]"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 5, w = 1 / 2; const d = w * Math.SQRT2; return `M${x - s} ${y - s + d} L${x - s + d} ${y - s} L${x + s} ${y + s - d} L${x + s - d} ${y + s} Z M${x + s} ${y - s + d} L${x + s - d} ${y - s} L${x - s} ${y + s - d} L${x - s + d} ${y + s} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyph}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'caption' && !(ui.hover && ui.x >= [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] && ui.x < [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] + [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][2] && ui.y >= [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] && ui.y < [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] + [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][3])"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 5, w = 1 / 2; const d = w * Math.SQRT2; return `M${x - s} ${y - s + d} L${x - s + d} ${y - s} L${x + s} ${y + s - d} L${x + s - d} ${y + s} Z M${x + s} ${y - s + d} L${x + s - d} ${y - s} L${x - s} ${y + s - d} L${x - s + d} ${y + s} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.closeHoverGlyph}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'caption' && ui.hover && ui.x >= [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] && ui.x < [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][0] + [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][2] && ui.y >= [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] && ui.y < [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][1] + [ui.w - (3 - 2) * env.tokens[\"titlebar.controlSize\"], 0, env.tokens[\"titlebar.controlSize\"], ui.h][3]"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[env.tokens[\"titlebar.controlsInset\"] + 2 * (env.tokens[\"titlebar.controlSize\"] + env.tokens[\"titlebar.controlGap\"]), (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.traffic3}"
+     },
+     {
+      "type": "stroke",
+      "width": 0.5,
+      "color": "#00000026",
+      "position": "inside"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'traffic'"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlFill}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && !(ui.hover && ui.x >= [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3])"
+   },
+   {
+    "shape": "circle",
+    "boxExpr": "[ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.closeHover}"
+     }
+    ],
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && ui.hover && ui.x >= [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3]"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 3.5, w = 1.2 / 2; const d = w * Math.SQRT2; return `M${x - s} ${y - s + d} L${x - s + d} ${y - s} L${x + s} ${y + s - d} L${x + s - d} ${y + s} Z M${x + s} ${y - s + d} L${x + s - d} ${y - s} L${x - s} ${y + s - d} L${x - s + d} ${y + s} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyph}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && !(ui.hover && ui.x >= [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3])"
+   },
+   {
+    "pathExpr": "(() => { const r = [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]], x = r[0] + r[2] / 2, y = r[1] + r[3] / 2, s = 3.5, w = 1.2 / 2; const d = w * Math.SQRT2; return `M${x - s} ${y - s + d} L${x - s + d} ${y - s} L${x + s} ${y + s - d} L${x + s - d} ${y + s} Z M${x + s} ${y - s + d} L${x + s - d} ${y - s} L${x - s} ${y + s - d} L${x - s + d} ${y + s} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{titlebar.controlGlyphHover}"
+     }
+    ],
+    "fillRule": "evenodd",
+    "when": "env.tokens[\"titlebar.controls\"] === 'round' && ui.hover && ui.x >= [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] && ui.x < [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][0] + [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][2] && ui.y >= [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] && ui.y < [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][1] + [ui.w - 10 - (3 - 2) * env.tokens[\"titlebar.controlSize\"] - (2 - 2) * env.tokens[\"titlebar.controlGap\"], (ui.h - env.tokens[\"titlebar.controlSize\"]) / 2, env.tokens[\"titlebar.controlSize\"], env.tokens[\"titlebar.controlSize\"]][3]"
+   }
+  ]
+ }
+}

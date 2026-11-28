@@ -1,0 +1,9 @@
+.sluurp/
+node_modules/
+dist/
+
+# bake intermediates and the deferred 8K layers: not part of the site
+_work/
+examples/chess/layers8k/
+demo/_potion/
+examples/chess/set/.ooidget-ui/

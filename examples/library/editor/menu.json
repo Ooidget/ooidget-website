@@ -1,0 +1,73 @@
+{
+ "about": "a menu: its items in a column, raised over what is under it",
+ "folder": "Core",
+ "widget": {
+  "size": [
+   240,
+   120
+  ],
+  "state": {
+   "items": [],
+   "accent": "#f4b43c"
+  },
+  "layout": {
+   "dir": "column",
+   "pad": [
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "layers": [
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "b": 0
+    },
+    "radius": 8,
+    "effects": [
+     {
+      "type": "dropShadow",
+      "y": 8,
+      "blur": 16,
+      "spread": 0,
+      "color": "{color.line}",
+      "opacity": 0.26
+     },
+     {
+      "type": "fill",
+      "color": "{color.flyout}"
+     },
+     {
+      "type": "stroke",
+      "width": 1,
+      "color": "{color.stroke}",
+      "position": "inside"
+     }
+    ]
+   }
+  ],
+  "children": [
+   {
+    "use": "menu_item",
+    "each": "items",
+    "basis": "s.sep ? 9 : 24",
+    "bindItem": {
+     "icon": "icon",
+     "label": "label",
+     "check": "check",
+     "sep": "sep",
+     "cmd": "cmd",
+     "args": "args"
+    },
+    "bind": {
+     "accent": "accent"
+    }
+   }
+  ]
+ }
+}

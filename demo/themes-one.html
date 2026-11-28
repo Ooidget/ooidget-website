@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One control · Ooidget themes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&family=Noto+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap">
+<style>html, body { margin: 0; } body { background: var(--page, #fff); } #stage { display: inline-block; padding: 16px; }</style>
+</head>
+<body>
+<!-- One themed control alone, on its theme's window colour, for comparing with a screenshot of the platform's own:
+     ?style=fluent&mode=light&c=ctl_button&w=96&h=44&scale=2&state={"label":"Save","accent":true}&hover=1&down=1 -->
+<div id="stage"></div>
+<script type="module">
+import { mountWidget, resolveTokens } from "./ooidget.js?v=c78d128748";
+const q = new URLSearchParams(location.search);
+const bundle = await (await fetch("./themes.json?v=4c0bc11ee5", { cache: "no-store" })).json();
+const style = q.get("style") || "fluent", mode = q.get("mode") || "light", name = q.get("c") || "ctl_button";
+const def = bundle.components[name];
+if (q.get("w") && q.get("h")) def.widget.size = [+q.get("w"), +q.get("h")];   // (another size: as the reference shows it)
+if (q.get("state")) def.widget.state = Object.assign({}, def.widget.state, JSON.parse(q.get("state")));
+const { values } = resolveTokens({ set: bundle.tokens[`${style}-${mode}`] }, ["set"]);
+document.body.style.setProperty("--page", q.get("bg") || values[q.get("bgToken") || "color.window"]);
+await document.fonts.ready;
+const el = document.getElementById("stage");
+const w = mountWidget(el, bundle, name, { themes: [`Style/${style}-${mode}`], scale: +(q.get("scale") || 1) });
+// (a state to show: hovered, pressed or focused - the pointer placed over its middle, or focus given)
+const svg = el.querySelector("svg"), r = svg.getBoundingClientRect();
+const at = { clientX: r.x + (q.get("px") ? +q.get("px") * +(q.get("scale") || 1) : r.width / 2), clientY: r.y + r.height / 2, pointerId: 1, isPrimary: true, bubbles: true, button: 0 };
+if (q.get("hover") || q.get("down")) svg.dispatchEvent(new PointerEvent("pointermove", at));
+if (q.get("down")) svg.dispatchEvent(new PointerEvent("pointerdown", at));
+if (q.get("focus")) { svg.focus(); svg.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true })) }
+await new Promise(res => setTimeout(res, 400));
+document.title = "ready";
+</script>
+</body>
+</html>

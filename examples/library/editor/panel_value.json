@@ -1,0 +1,85 @@
+{
+ "about": "a value that is not a number - a colour, a word, on / off: its label right-aligned beside it, what it is in a well (a colour's swatch at its left)",
+ "folder": "Core",
+ "widget": {
+  "size": [
+   320,
+   22
+  ],
+  "state": {
+   "label": "",
+   "ptr": "",
+   "text": "",
+   "swatch": null,
+   "accent": "#f4b43c"
+  },
+  "tooltip": "s.swatch ? 'Click to pick a colour' : ''",
+  "behaviour": "({ click(s) { if (s.swatch) return { $cmd: 'color_open', $args: { ptr: s.ptr } } } })",
+  "layers": [
+   {
+    "text": "s.label",
+    "frame": {
+     "l": 8,
+     "t": 0,
+     "w": "ui.w * .4 - 16",
+     "h": 22
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.label}",
+    "align": "right"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4",
+     "t": 1,
+     "r": 8,
+     "h": 20
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.field}"
+     }
+    ]
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": "ui.w * .4 + 4",
+     "t": 5,
+     "w": 12,
+     "h": 12
+    },
+    "radius": 2,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "$swatch"
+     },
+     {
+      "type": "stroke",
+      "width": 1,
+      "color": "{color.line}",
+      "opacity": 0.35,
+      "position": "inside"
+     }
+    ],
+    "when": "s.swatch"
+   },
+   {
+    "text": "s.text",
+    "frame": {
+     "l": "ui.w * .4 + 8",
+     "t": 1,
+     "r": 16,
+     "h": 20
+    },
+    "size": "{font.size.label}",
+    "color": "{color.text.main}",
+    "align": "center"
+   }
+  ]
+ }
+}

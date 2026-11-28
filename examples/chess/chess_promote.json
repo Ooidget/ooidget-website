@@ -1,0 +1,146 @@
+{
+  "about": "A pawn reaching the last rank: what it becomes - queen, rook, bishop or knight. Pressing one sends its choice to the page.",
+  "widget": {
+    "size": [
+      264,
+      76
+    ],
+    "state": {},
+    "layers": [
+      {
+        "shape": "rect",
+        "radius": 18,
+        "frame": {
+          "l": 0,
+          "t": 0,
+          "w": 264,
+          "h": 76
+        },
+        "effects": [
+          {
+            "type": "fill",
+            "color": "#1c1b1a",
+            "opacity": 0.9
+          }
+        ]
+      },
+      {
+        "shape": "rect",
+        "frame": {
+          "l": 8,
+          "t": 8,
+          "w": 56,
+          "h": 60
+        },
+        "radius": 12,
+        "effects": [
+          {
+            "type": "fill",
+            "color": "#7d5cff",
+            "opacity": 0.28
+          }
+        ]
+      },
+      {
+        "shape": "rect",
+        "frame": {
+          "l": 72,
+          "t": 8,
+          "w": 56,
+          "h": 60
+        },
+        "radius": 12,
+        "effects": [
+          {
+            "type": "fill",
+            "color": "#7d5cff",
+            "opacity": 0.18
+          }
+        ]
+      },
+      {
+        "shape": "rect",
+        "frame": {
+          "l": 136,
+          "t": 8,
+          "w": 56,
+          "h": 60
+        },
+        "radius": 12,
+        "effects": [
+          {
+            "type": "fill",
+            "color": "#7d5cff",
+            "opacity": 0.18
+          }
+        ]
+      },
+      {
+        "shape": "rect",
+        "frame": {
+          "l": 200,
+          "t": 8,
+          "w": 56,
+          "h": 60
+        },
+        "radius": 12,
+        "effects": [
+          {
+            "type": "fill",
+            "color": "#7d5cff",
+            "opacity": 0.18
+          }
+        ]
+      },
+      {
+        "text": "'♕'",
+        "frame": {
+          "l": 8,
+          "t": 18,
+          "w": 56,
+          "h": 40
+        },
+        "size": 36,
+        "color": "#f4f1ea",
+        "align": "center"
+      },
+      {
+        "text": "'♖'",
+        "frame": {
+          "l": 72,
+          "t": 18,
+          "w": 56,
+          "h": 40
+        },
+        "size": 36,
+        "color": "#f4f1ea",
+        "align": "center"
+      },
+      {
+        "text": "'♗'",
+        "frame": {
+          "l": 136,
+          "t": 18,
+          "w": 56,
+          "h": 40
+        },
+        "size": 36,
+        "color": "#f4f1ea",
+        "align": "center"
+      },
+      {
+        "text": "'♘'",
+        "frame": {
+          "l": 200,
+          "t": 18,
+          "w": 56,
+          "h": 40
+        },
+        "size": 36,
+        "color": "#f4f1ea",
+        "align": "center"
+      }
+    ],
+    "interaction": "({ press(s, ui) { return { $cmd: 'promote', $args: { k: Math.max(0, Math.min(3, Math.floor((ui.x - 4) / 64))) } } } })"
+  }
+}

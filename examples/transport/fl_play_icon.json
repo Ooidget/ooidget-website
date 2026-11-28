@@ -1,0 +1,26 @@
+{
+ "widget": {
+  "layers": [
+   {
+    "box": [
+     15,
+     9.5,
+     5.5,
+     10
+    ],
+    "effects": [
+     {
+      "color": "#dfe6eb",
+      "type": "fill"
+     }
+    ],
+    "point": "right",
+    "shape": "triangle"
+   }
+  ],
+  "size": [
+   32,
+   29
+  ]
+ }
+}

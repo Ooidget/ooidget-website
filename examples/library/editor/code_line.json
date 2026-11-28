@@ -1,0 +1,28 @@
+{
+ "about": "a line of a definition under the panel's fields, monospace",
+ "folder": "Core",
+ "widget": {
+  "size": [
+   300,
+   13
+  ],
+  "state": {
+   "line": ""
+  },
+  "layers": [
+   {
+    "text": "s.line",
+    "frame": {
+     "l": 4,
+     "t": 0,
+     "r": 0,
+     "h": 14
+    },
+    "size": "{font.size.small}",
+    "color": "{color.text.label}",
+    "align": "left",
+    "font": "{font.family.mono}"
+   }
+  ]
+ }
+}

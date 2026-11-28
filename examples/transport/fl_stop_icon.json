@@ -1,0 +1,25 @@
+{
+ "widget": {
+  "layers": [
+   {
+    "box": [
+     14,
+     11,
+     7,
+     7
+    ],
+    "effects": [
+     {
+      "color": "#dfe6eb",
+      "type": "fill"
+     }
+    ],
+    "shape": "rect"
+   }
+  ],
+  "size": [
+   35.5,
+   29
+  ]
+ }
+}

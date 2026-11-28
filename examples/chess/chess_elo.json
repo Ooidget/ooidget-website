@@ -1,0 +1,14 @@
+{
+  "about": "Stockfish's strength, chosen before a game: five levels by Elo rating (Stockfish's own limited strength, 1320 to 3190). The level under the pointer lit; pressing one starts the game at it.",
+  "widget": {
+    "size": [300, 292],
+    "state": {},
+    "regions": { "l0": [12, 56, 276, 42], "l1": [12, 100, 276, 42], "l2": [12, 144, 276, 42], "l3": [12, 188, 276, 42], "l4": [12, 232, 276, 42] },
+    "layers": [
+      { "shape": "rect", "frame": { "l": 0, "t": 0, "w": 300, "h": 292 }, "radius": 22, "effects": [{ "type": "fill", "color": "#1c1b1a", "opacity": 0.92 }] },
+      { "text": "'Play Stockfish at'", "frame": { "l": 0, "t": 20, "w": 300, "h": 22 }, "size": 16, "weight": 600, "font": "IBM Plex Sans", "fontFile": "fonts/IBMPlexSans.ttf", "color": "#f4f1ea", "align": "center" },
+      { "svgExpr": "(() => { const L = [['Beginner', 1350], ['Casual', 1600], ['Club', 1900], ['Expert', 2300], ['Master', 2800]]; let o = ''; L.forEach(([name, elo], k) => { const y = 56 + k * 44, lit = ui.region === 'l' + k; o += `<rect x=\"12\" y=\"${y}\" width=\"276\" height=\"40\" rx=\"12\" fill=\"#f4f1ea\" opacity=\"${lit ? (ui.down ? 0.2 : 0.12) : 0.05}\"/>`; o += `<text x=\"28\" y=\"${y + 25}\" font-family=\"IBM Plex Sans, system-ui, sans-serif\" font-size=\"14.5\" font-weight=\"600\" fill=\"#f4f1ea\">${name}</text>`; o += `<text x=\"272\" y=\"${y + 25}\" font-family=\"IBM Plex Mono, ui-monospace, monospace\" font-size=\"14\" fill=\"#cfcac0\" text-anchor=\"end\">${elo}</text>` }); return o })()" }
+    ],
+    "interaction": "({ press(s, ui) { return ui.region ? { $cmd: 'elo', $args: { k: +ui.region.slice(1) } } : null } })"
+  }
+}

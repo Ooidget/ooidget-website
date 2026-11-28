@@ -1,0 +1,45 @@
+{
+ "spec": "0.1",
+ "about": "A tooltip.",
+ "widget": {
+  "size": [
+   190,
+   40
+  ],
+  "state": {
+   "text": "Saved as you type"
+  },
+  "layers": [
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const h = env.tokens[\"tooltip.fontSize\"] * 1.35 + 2 * env.tokens[\"tooltip.padY\"]; return [0, (ui.h - h) / 2, ui.w, h] })()",
+    "effects": [
+     {
+      "type": "dropShadow",
+      "blur": "{tooltip.shadowBlur}",
+      "y": "{tooltip.shadowY}",
+      "color": "{tooltip.shadowColor}"
+     },
+     {
+      "type": "fill",
+      "color": "{tooltip.fill}"
+     },
+     {
+      "type": "stroke",
+      "width": "{tooltip.borderWidth}",
+      "color": "{tooltip.border}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{tooltip.radius}"
+   },
+   {
+    "text": "s.text",
+    "align": "center",
+    "size": "{tooltip.fontSize}",
+    "font": "{font.family}",
+    "color": "{tooltip.text}"
+   }
+  ]
+ }
+}

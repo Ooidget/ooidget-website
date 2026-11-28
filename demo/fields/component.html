@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field fill</title>
+<style>
+  :root { --bg: #f6f4f0; } @media (prefers-color-scheme: dark) { :root { --bg: #161615; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); }
+  #w { display: grid; place-items: center; height: 100%; }
+</style>
+</head>
+<body>
+<div id="w"></div>
+<script type="module">
+  // A component whose shapes are filled with procedural fields: a card of marble, a badge of cellular noise
+  import { mountWidget } from '../ooidget.js?v=c78d128748'
+  const marble = { field: 'code', lang: 'js', params: { base: '#e7e5e0', vein: '#46484c' },
+    source: 'export default (p, u) => mix(u.base, u.vein, Math.pow(0.5 + 0.5 * Math.sin(7 * p.x / 90 + 5.5 * turbulence(p.x / 90, p.y / 90, 0, 6)), 14))' }
+  const bundle = { spec: '0.1', components: { card: { widget: {
+    size: [320, 200],
+    layers: [
+      { shape: 'rect', frame: { l: 0, t: 0, w: 320, h: 200 }, radius: 18, effects: [{ type: 'dropShadow', y: 6, blur: 18, color: '#000', opacity: 0.18 }, { type: 'fill', field: marble }] },
+      { shape: 'circle', frame: { l: 236, t: 20, w: 64, h: 64 }, effects: [{ type: 'fill', field: { field: 'ramp', of: { field: 'cellular', return: 'f2-f1', scale: 9 }, stops: [[0, '#1d2a33'], [0.12, '#dfe7ec'], [0.5, '#4f6a7d']] } }] },
+      { text: "'Procedural fields'", frame: { l: 22, t: 150, w: 260, h: 30 }, size: 20, weight: 600, color: '#1f1e1c' }
+    ] } } } }
+  mountWidget(document.getElementById('w'), bundle, 'card', { scale: 1.5 })
+</script>
+</body>
+</html>

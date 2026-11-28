@@ -1,0 +1,652 @@
+{
+ "about": "The chess example's set: the board on its table with a plant, a newspaper and keys, seen from White's side; what is baked from it for the page - the board's picture, and each piece in glass and onyx on a dark and a light square (its own light, the board's it keeps - its shadow - and what it adds there - its reflection). Millimetres, z up, the board's centre at the origin.",
+ "set": {
+  "rig": "studio",
+  "camera": {
+   "about": "orthographic, turned a little and leaning in from White's side; the board 640 mm across, the picture twice that",
+   "yaw": -20,
+   "tilt": 25,
+   "target": [
+    0,
+    0,
+    16
+   ],
+   "extent": 1280,
+   "board": 640,
+   "field": 2
+  },
+  "table": {
+   "albedo": [
+    0.56,
+    0.56,
+    0.54
+   ]
+  },
+  "fields": {
+   "brushed_brass": {
+    "about": "a key's brass as handled: fine lines brushed along its blade (angle: the blade's, radians), a darker patina where fingers seldom wear it",
+    "span": 120,
+    "px": 1024,
+    "field": "code",
+    "lang": "js",
+    "source": "export default (p, u) => {\n  const c = Math.cos(u.angle), s = Math.sin(u.angle), a = p.x * c + p.y * s, b = -p.x * s + p.y * c   // (along the blade, across it)\n  const lines = 0.6 * noise(a / 7, b * 3.5, 1) + 0.4 * noise(a / 2.5, b * 11, 2)   // (fine lines along it)\n  const patina = clamp(fbm(p.x / 8, p.y / 8, 3, 3) * 1.4 + 0.15, 0, 1)\n  return mix(mix(u.light, u.dark, clamp(0.45 - 0.4 * lines, 0, 1)), u.patina, 0.35 * patina)\n}",
+    "params": {
+     "angle": 0.2618,
+     "light": "#e3c06a",
+     "dark": "#a9853a",
+     "patina": "#6e5a2e"
+    }
+   },
+   "brushed_steel": {
+    "about": "a key's nickel steel as handled: fine lines brushed along its blade (angle: the blade's, radians), a dull bloom where it was rubbed",
+    "span": 120,
+    "px": 1024,
+    "field": "code",
+    "lang": "js",
+    "source": "export default (p, u) => {\n  const c = Math.cos(u.angle), s = Math.sin(u.angle), a = p.x * c + p.y * s, b = -p.x * s + p.y * c   // (along the blade, across it)\n  const lines = 0.6 * noise(a / 7, b * 3.5, 1) + 0.4 * noise(a / 2.5, b * 11, 2)\n  const bloom = clamp(fbm(p.x / 10, p.y / 10, 4, 3) * 1.3 + 0.1, 0, 1)\n  return mix(mix(u.light, u.dark, clamp(0.45 - 0.4 * lines, 0, 1)), u.bloom, 0.3 * bloom)\n}",
+    "params": {
+     "angle": 2.618,
+     "light": "#dfe1e5",
+     "dark": "#9ea2a8",
+     "bloom": "#b8b4ac"
+    }
+   },
+   "boxwood": {
+    "about": "boxwood from above: close, fine growth lines, gently wandering, a faint figure across them - the white pieces, the wood of the finest sets",
+    "span": 60,
+    "px": 1024,
+    "field": "code",
+    "lang": "js",
+    "source": "export default (p, u) => {\n  const w = 6 * fbm(p.x / 40, p.y / 12, 3, 4)\n  const lines = 0.5 + 0.5 * Math.sin(p.x * 3.4 + w)\n  const figure = 0.5 + 0.5 * noise(p.x / 9, p.y / 30, 4)\n  return mix(u.light, u.dark, clamp(0.45 * Math.pow(lines, 4) + 0.3 * figure, 0, 1))\n}",
+    "params": {
+     "light": "#d4b07a",
+     "dark": "#a9824f"
+    }
+   },
+   "ebony": {
+    "about": "Gaboon ebony from above: nearly black, faint brown streaks along its close grain - the black pieces",
+    "span": 60,
+    "px": 1024,
+    "field": "code",
+    "lang": "js",
+    "source": "export default (p, u) => {\n  const w = 4 * fbm(p.x / 30, p.y / 10, 5, 4)\n  const streak = clamp(noise(p.x * 1.8 + w, p.y / 14, 6) * 2.2 - 1.1, 0, 1)\n  return mix(u.dark, u.streak, 0.55 * streak)\n}",
+    "params": {
+     "dark": "#100c0a",
+     "streak": "#3a271b"
+    }
+   },
+   "rosewood": {
+    "about": "Brazilian rosewood veneer from above: its grain along each strip of the frame, mitred at the diagonals - red-brown, streaked near black",
+    "span": 500,
+    "px": 2048,
+    "field": "code",
+    "lang": "js",
+    "source": "export default (p, u) => {\n  const side = Math.abs(p.x) >= Math.abs(p.y)\n  const a = side ? p.y : p.x, c = side ? p.x : p.y\n  const rings = 0.5 + 0.5 * Math.sin(c * 1.9 + 8 * fbm(a / 120, c / 8, 0, 4))\n  const figure = 0.5 + 0.5 * noise(a / 50, c / 20, 0)\n  const streak = clamp(noise(a / 90, c * 0.8 + 3 * figure, 1) * 2.4 - 1.2, 0, 1)\n  const pores = clamp(noise(a / 1.4, c * 2.5, 0) * 3 - 1.7, 0, 1)\n  const wood = mix(u.light, u.dark, clamp(0.5 * Math.pow(rings, 3) + 0.3 * figure + 0.2 * pores, 0, 1))\n  return mix(wood, u.streak, 0.85 * streak)\n}",
+    "params": {
+     "light": "#5e2f1d",
+     "dark": "#32170d",
+     "streak": "#120806"
+    }
+   },
+   "nero": {
+    "about": "Nero Marquina: a black marble, faintly clouded, crisp white veins",
+    "span": 456,
+    "px": 2048,
+    "field": "code",
+    "lang": "js",
+    "source": "const h = (a, b) => fract(Math.sin(a * 127.1 + b * 311.7) * 43758.5453)\nexport default (p, u) => {\n  const c = Math.cos(-0.62), s = Math.sin(-0.62), px = p.x + u.cut, py = p.y\n  const x = (px * c - py * s) / 70, y = (px * s + py * c) / 70\n  const wx = fbm(x * 0.5, y * 0.5, 1, 4), wy = fbm(x * 0.5 + 5, y * 0.5, 2, 4)\n  const cloud = clamp(0.5 + 0.9 * fbm(x * 0.35 + wx, y * 1.4 + wy, 3, 5), 0, 1)\n  const d = Math.abs(Math.sin(u.bands * (y + 1.1 * wx) + 0.5 * turbulence(x * 2.5, y * 2.5, 4, 5)))\n  const band = clamp((u.width - d) / u.width * 1.6, 0, 1) * (0.6 + 0.4 * noise(x * 6, y * 6, 5))\n  const j = 0.08 * noise(x * 14, y * 14, 8)\n  const e1 = cellular(x * 1.2 + 0.6 * wx + j, y * 2.6 + 0.6 * wy, 6, 2), e2 = cellular(x * 3 + 0.4 * wy - j, y * 6 + 0.4 * wx, 7, 2)\n  const crack = 0.75 * clamp(1 - e1 / 0.022, 0, 1) + 0.4 * clamp(1 - e2 / 0.025, 0, 1) * (0.5 + 0.5 * noise(x * 2, y * 2, 9))\n  const ground = mix(u.deep, u.base, clamp((cloud - 0.25) * 2, 0, 1))   // (the stone's own shades, deep to light, along its clouding)\n  return mix(ground, u.vein, clamp(u.cloud * cloud + 0.7 * band + crack, 0, 1))\n}",
+    "params": {
+     "base": "#35353a",
+     "deep": "#202024",
+     "vein": "#a9a7a3",
+     "bands": 1.2,
+     "width": 0.035,
+     "cloud": 0.05,
+     "cut": 900
+    }
+   },
+   "calacatta": {
+    "about": "Calacatta marble: white, clouded, grey veins and fine cracks - one picture over the whole board",
+    "span": 456,
+    "px": 2048,
+    "field": "code",
+    "lang": "js",
+    "source": "const h = (a, b) => fract(Math.sin(a * 127.1 + b * 311.7) * 43758.5453)\nexport default (p, u) => {\n  const c = Math.cos(-0.62), s = Math.sin(-0.62), px = p.x + u.cut, py = p.y\n  const x = (px * c - py * s) / 70, y = (px * s + py * c) / 70\n  const wx = fbm(x * 0.5, y * 0.5, 1, 4), wy = fbm(x * 0.5 + 5, y * 0.5, 2, 4)\n  const cloud = clamp(0.5 + 0.9 * fbm(x * 0.35 + wx, y * 1.4 + wy, 3, 5), 0, 1)\n  const d = Math.abs(Math.sin(u.bands * (y + 1.1 * wx) + 0.5 * turbulence(x * 2.5, y * 2.5, 4, 5)))\n  const band = clamp((u.width - d) / u.width * 1.6, 0, 1) * (0.6 + 0.4 * noise(x * 6, y * 6, 5))\n  const j = 0.08 * noise(x * 14, y * 14, 8)\n  const e1 = cellular(x * 1.2 + 0.6 * wx + j, y * 2.6 + 0.6 * wy, 6, 2), e2 = cellular(x * 3 + 0.4 * wy - j, y * 6 + 0.4 * wx, 7, 2)\n  const crack = 0.75 * clamp(1 - e1 / 0.022, 0, 1) + 0.4 * clamp(1 - e2 / 0.025, 0, 1) * (0.5 + 0.5 * noise(x * 2, y * 2, 9))\n  const ground = mix(u.deep, u.base, clamp((cloud - 0.25) * 2, 0, 1))   // (the stone's own shades, deep to light, along its clouding)\n  return mix(ground, u.vein, clamp(u.cloud * cloud + 0.7 * band + crack, 0, 1))\n}",
+    "params": {
+     "base": "#f0f0ef",
+     "deep": "#f0f0ef",
+     "vein": "#4b4d55",
+     "bands": 1.2,
+     "width": 0.16,
+     "cloud": 0.3,
+     "cut": 0
+    }
+   }
+  },
+  "materials": {
+   "onyx": {
+    "colour": "#08080a",
+    "roughness": 0.005,
+    "specular": 1
+   },
+   "boxwood": {
+    "colour": "#c9a36b",
+    "roughness": 0.22,
+    "specular": 0.5,
+    "field": "boxwood"
+   },
+   "ebony": {
+    "colour": "#120e0b",
+    "roughness": 0.12,
+    "specular": 0.6,
+    "field": "ebony"
+   },
+   "nero": {
+    "colour": "#101012",
+    "roughness": 0.02,
+    "ior": 1.55,
+    "field": "nero"
+   },
+   "calacatta": {
+    "colour": "#ececec",
+    "roughness": 0.02,
+    "ior": 1.55,
+    "subsurface": 1,
+    "scatter": "#f0ede6",
+    "scatterDistance": 0.8,
+    "anisotropy": 0.3,
+    "field": "calacatta"
+   }
+  },
+  "nodes": [
+   {
+    "part": "board_frame"
+   },
+   {
+    "part": "squares_light",
+    "material": "calacatta"
+   },
+   {
+    "part": "squares_dark",
+    "material": "nero"
+   },
+   {
+    "part": "plant",
+    "gltf": "../props/potted_plant_04/potted_plant_04_2k.gltf",
+    "translation": [
+     -470,
+     -20,
+     0
+    ],
+    "turn": 25,
+    "about": "Poly Haven's Potted Plant 04 (CC0), as it is"
+   },
+   {
+    "part": "newspaper",
+    "gltf": "../props/newspaper/newspaper.gltf",
+    "translation": [
+     392,
+     268,
+     0
+    ],
+    "turn": 14,
+    "about": "the newspaper under the board's front-right corner, pressed flat by it"
+   },
+   {
+    "part": "key_brass",
+    "about": "hung on the ring: the ring's wire through its hole at 6.3 mm (where the leaning ring crosses it), the tip of its blade on the table - tilted 6 degrees about the line across it, raised to its tip",
+    "translation": [
+     280,
+     -330,
+     6.64
+    ],
+    "tilt": [
+     -1.54,
+     5.74
+    ],
+    "turn": -28
+   },
+   {
+    "part": "key_steel",
+    "about": "hung on the ring as the brass one: the wire through its slot at 6.3 mm, its tip on the table",
+    "translation": [
+     280,
+     -330,
+     6.64
+    ],
+    "tilt": [
+     -2.97,
+     -5.14
+    ],
+    "turn": -28
+   },
+   {
+    "part": "key_ring",
+    "about": "the ring leaning through both keys: tilted 35 degrees about the line through their holes (its larger side up), its lowest point on the table; shifted 0.97 mm so the holes stay where the tilt would pull them",
+    "translation": [
+     280.56,
+     -329.21,
+     8.3
+    ],
+    "tilt": [
+     -34.7,
+     4.57
+    ],
+    "turn": -28
+   }
+  ],
+  "squares": {
+   "a1": [
+    -199.5,
+    199.5,
+    16
+   ],
+   "a2": [
+    -199.5,
+    142.5,
+    16
+   ],
+   "a3": [
+    -199.5,
+    85.5,
+    16
+   ],
+   "a4": [
+    -199.5,
+    28.5,
+    16
+   ],
+   "a5": [
+    -199.5,
+    -28.5,
+    16
+   ],
+   "a6": [
+    -199.5,
+    -85.5,
+    16
+   ],
+   "a7": [
+    -199.5,
+    -142.5,
+    16
+   ],
+   "a8": [
+    -199.5,
+    -199.5,
+    16
+   ],
+   "b1": [
+    -142.5,
+    199.5,
+    16
+   ],
+   "b2": [
+    -142.5,
+    142.5,
+    16
+   ],
+   "b3": [
+    -142.5,
+    85.5,
+    16
+   ],
+   "b4": [
+    -142.5,
+    28.5,
+    16
+   ],
+   "b5": [
+    -142.5,
+    -28.5,
+    16
+   ],
+   "b6": [
+    -142.5,
+    -85.5,
+    16
+   ],
+   "b7": [
+    -142.5,
+    -142.5,
+    16
+   ],
+   "b8": [
+    -142.5,
+    -199.5,
+    16
+   ],
+   "c1": [
+    -85.5,
+    199.5,
+    16
+   ],
+   "c2": [
+    -85.5,
+    142.5,
+    16
+   ],
+   "c3": [
+    -85.5,
+    85.5,
+    16
+   ],
+   "c4": [
+    -85.5,
+    28.5,
+    16
+   ],
+   "c5": [
+    -85.5,
+    -28.5,
+    16
+   ],
+   "c6": [
+    -85.5,
+    -85.5,
+    16
+   ],
+   "c7": [
+    -85.5,
+    -142.5,
+    16
+   ],
+   "c8": [
+    -85.5,
+    -199.5,
+    16
+   ],
+   "d1": [
+    -28.5,
+    199.5,
+    16
+   ],
+   "d2": [
+    -28.5,
+    142.5,
+    16
+   ],
+   "d3": [
+    -28.5,
+    85.5,
+    16
+   ],
+   "d4": [
+    -28.5,
+    28.5,
+    16
+   ],
+   "d5": [
+    -28.5,
+    -28.5,
+    16
+   ],
+   "d6": [
+    -28.5,
+    -85.5,
+    16
+   ],
+   "d7": [
+    -28.5,
+    -142.5,
+    16
+   ],
+   "d8": [
+    -28.5,
+    -199.5,
+    16
+   ],
+   "e1": [
+    28.5,
+    199.5,
+    16
+   ],
+   "e2": [
+    28.5,
+    142.5,
+    16
+   ],
+   "e3": [
+    28.5,
+    85.5,
+    16
+   ],
+   "e4": [
+    28.5,
+    28.5,
+    16
+   ],
+   "e5": [
+    28.5,
+    -28.5,
+    16
+   ],
+   "e6": [
+    28.5,
+    -85.5,
+    16
+   ],
+   "e7": [
+    28.5,
+    -142.5,
+    16
+   ],
+   "e8": [
+    28.5,
+    -199.5,
+    16
+   ],
+   "f1": [
+    85.5,
+    199.5,
+    16
+   ],
+   "f2": [
+    85.5,
+    142.5,
+    16
+   ],
+   "f3": [
+    85.5,
+    85.5,
+    16
+   ],
+   "f4": [
+    85.5,
+    28.5,
+    16
+   ],
+   "f5": [
+    85.5,
+    -28.5,
+    16
+   ],
+   "f6": [
+    85.5,
+    -85.5,
+    16
+   ],
+   "f7": [
+    85.5,
+    -142.5,
+    16
+   ],
+   "f8": [
+    85.5,
+    -199.5,
+    16
+   ],
+   "g1": [
+    142.5,
+    199.5,
+    16
+   ],
+   "g2": [
+    142.5,
+    142.5,
+    16
+   ],
+   "g3": [
+    142.5,
+    85.5,
+    16
+   ],
+   "g4": [
+    142.5,
+    28.5,
+    16
+   ],
+   "g5": [
+    142.5,
+    -28.5,
+    16
+   ],
+   "g6": [
+    142.5,
+    -85.5,
+    16
+   ],
+   "g7": [
+    142.5,
+    -142.5,
+    16
+   ],
+   "g8": [
+    142.5,
+    -199.5,
+    16
+   ],
+   "h1": [
+    199.5,
+    199.5,
+    16
+   ],
+   "h2": [
+    199.5,
+    142.5,
+    16
+   ],
+   "h3": [
+    199.5,
+    85.5,
+    16
+   ],
+   "h4": [
+    199.5,
+    28.5,
+    16
+   ],
+   "h5": [
+    199.5,
+    -28.5,
+    16
+   ],
+   "h6": [
+    199.5,
+    -85.5,
+    16
+   ],
+   "h7": [
+    199.5,
+    -142.5,
+    16
+   ],
+   "h8": [
+    199.5,
+    -199.5,
+    16
+   ]
+  },
+  "tiles": {
+   "about": "each piece alone in each material on a dark and a light square (d4, e4) - the page moves them; the knight faces the other side",
+   "pieces": [
+    "pawn",
+    "rook",
+    "knight",
+    "bishop",
+    "queen",
+    "king"
+   ],
+   "materials": {
+    "w": "glass",
+    "b": "ebony"
+   },
+   "turn": {
+    "knight": {
+     "w": -90,
+     "b": 90
+    }
+   },
+   "on": {
+    "dark": "d4",
+    "light": "e4"
+   },
+   "reach": 2.6,
+   "stage": {
+    "about": "each piece traced alone on one cell at the empty table centre, in the set's own light - its picture with no square of the other kind, frame or props round it to tint it; its shadow and reflection traced on the board, where they fall",
+    "on": {
+     "dark": {
+      "part": "cell",
+      "material": "nero"
+     },
+     "light": {
+      "part": "cell",
+      "material": "calacatta"
+     }
+    }
+   },
+   "lift": 18,
+   "liftTilt": [
+    12,
+    -4
+   ],
+   "refract": {
+    "sides": [
+     "w"
+    ],
+    "samples": 32,
+    "range": 64
+   }
+  },
+  "samples": {
+   "board": 2048,
+   "pieces": 2048,
+   "cover": 256
+  },
+  "bounces": 10,
+  "sizes": [
+   4096,
+   2048
+  ],
+  "outs": {
+   "2048": "../layers",
+   "4096": "../layers4k"
+  },
+  "live": {
+   "about": "the pieces' shadows cast live where they stand: the set's receivers on a 256-pixel grid of their own (4 samples each light), each kind meshed at 1.2 mm to cast them; each side's material as the shadow pass takes it - glass passing light (its tint over 120 mm as absorption a mm), onyx stopping it",
+   "size": 256,
+   "samples": 4,
+   "cell": 1.2,
+   "sides": {
+    "w": {
+     "transmission": 1,
+     "ior": 1.5,
+     "absorption": [
+      0.00072,
+      0.00072,
+      0.00068
+     ]
+    },
+    "b": {
+     "transmission": 0,
+     "ior": 1.5,
+     "absorption": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

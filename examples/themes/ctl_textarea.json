@@ -1,0 +1,191 @@
+{
+ "spec": "0.1",
+ "about": "A multi-line text area with a scrollbar.",
+ "widget": {
+  "size": [
+   260,
+   120
+  ],
+  "role": "textbox",
+  "label": "s.label || s.placeholder",
+  "focusable": true,
+  "aria": {
+   "placeholder": "s.placeholder",
+   "multiline": "true"
+  },
+  "state": {
+   "text": "Release notes\nThe controls follow the platform's own measurements: heights, radii, colours and focus rings, in light and dark. Each platform style is a theme: a set of design tokens, one per appearance. The components draw only from those tokens, so switching the theme changes every control at once, without changing the components themselves.\n\nWhat is new: tabs drawn as each platform draws them, text fields with a caret, selection, undo and the clipboard, a slider whose value shows as you drag, and this text area, which scrolls with the wheel, its scrollbar or the caret.\n\nTry it: select a word with a double click, a paragraph with three, or right-click for Cut, Copy and Paste.",
+   "placeholder": "Name",
+   "top": 0,
+   "textH": 0,
+   "label": "Release notes"
+  },
+  "layers": [
+   {
+    "shape": "rect",
+    "boxExpr": "[0, 0, ui.w, env.tokens[\"textarea.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.fill}"
+     }
+    ],
+    "radius": "{input.radius}",
+    "opacityExpr": "1 - (m.hov || 0)",
+    "when": "!ui.focused"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, 0, ui.w, env.tokens[\"textarea.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.fillHover}"
+     }
+    ],
+    "radius": "{input.radius}",
+    "opacityExpr": "m.hov || 0",
+    "when": "!ui.focused && (m.hov || 0) > 0.002"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, 0, ui.w, env.tokens[\"textarea.height\"]]",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.fillFocus}"
+     }
+    ],
+    "radius": "{input.radius}",
+    "when": "ui.focused"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, 0, ui.w, env.tokens[\"textarea.height\"]]",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{input.borderWidth}",
+      "color": "{input.border}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{input.radius}",
+    "when": "!ui.focused && env.tokens[\"input.borderWidth\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "[0, 0, ui.w, env.tokens[\"textarea.height\"]]",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{input.borderWidth}",
+      "color": "{input.borderFocus}",
+      "position": "inside"
+     }
+    ],
+    "radius": "{input.radius}",
+    "when": "ui.focused && env.tokens[\"input.borderWidth\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const f = [0, 0, ui.w, env.tokens[\"textarea.height\"]], u = env.tokens[\"input.underline\"], i = env.tokens[\"input.underlineInset\"]; return [f[0] + i, f[1] + f[3] - u, f[2] - 2 * i, u] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.underlineColor}"
+     }
+    ],
+    "when": "!ui.focused && env.tokens[\"input.underline\"] > 0"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const f = [0, 0, ui.w, env.tokens[\"textarea.height\"]], u = env.tokens[\"input.underlineFocus\"], i = env.tokens[\"input.underlineInset\"]; return [f[0] + i, f[1] + f[3] - u, f[2] - 2 * i, u] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{input.underlineColorFocus}"
+     }
+    ],
+    "when": "ui.focused && env.tokens[\"input.underlineFocus\"] > 0"
+   },
+   {
+    "boxExpr": "(() => { const f = [0, 0, ui.w, env.tokens[\"textarea.height\"]], p = env.tokens[\"input.padX\"]; return [f[0] + p, f[1] + p * 0.6, f[2] - 2 * p - env.tokens[\"scrollbar.size\"], f[3] - p * 1.2] })()",
+    "size": "{input.textSize}",
+    "font": "{font.family}",
+    "color": "{input.text}",
+    "input": {
+     "text": true,
+     "value": "s.text",
+     "commit": "({ text: v })",
+     "caret": "{input.caret}",
+     "selection": "{color.accent}",
+     "multiline": true,
+     "scroll": "top",
+     "contentHeight": "textH"
+    }
+   },
+   {
+    "text": "s.placeholder",
+    "boxExpr": "(() => { const f = [0, 0, ui.w, env.tokens[\"textarea.height\"]], p = env.tokens[\"input.padX\"]; return [f[0] + p, f[1] + p * 0.6, f[2] - 2 * p, 20] })()",
+    "size": "{input.textSize}",
+    "font": "{font.family}",
+    "color": "{input.placeholder}",
+    "when": "!s.text && !ui.focused"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const vis = (ui.h - env.tokens[\"input.padX\"] * 1.2), all = Math.max(vis, s.textH || 0), room = Math.max(1, all - vis), a = (env.tokens[\"scrollbar.arrows\"] > 0 ? 14 : 2), run = ui.h - 2 * a, len = Math.max(16, run * vis / all), w = env.tokens[\"scrollbar.thumb\"] + (env.tokens[\"scrollbar.thumbHover\"] - env.tokens[\"scrollbar.thumb\"]) * (m.hov || 0), mid = ui.w - env.tokens[\"scrollbar.inset\"] - env.tokens[\"scrollbar.thumbHover\"] / 2; return [mid - w / 2, a + (run - len) * Math.min(1, (s.top || 0) / room), w, len] })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{scrollbar.thumbColor}"
+     }
+    ],
+    "radius": "calc(min({scrollbar.radius}, {scrollbar.thumbHover} / 2))",
+    "when": "(s.textH || 0) > (ui.h - env.tokens[\"input.padX\"] * 1.2) + 0.5"
+   },
+   {
+    "pathExpr": "(() => { const c = ui.w - env.tokens[\"scrollbar.inset\"] - env.tokens[\"scrollbar.thumbHover\"] / 2; return `M${c - 3} 9 L${c} 5 L${c + 3} 9 Z M${c - 3} ${ui.h - 9} L${c} ${ui.h - 5} L${c + 3} ${ui.h - 9} Z` })()",
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{scrollbar.arrowColor}"
+     }
+    ],
+    "opacityExpr": "m.hov || 0",
+    "when": "env.tokens[\"scrollbar.arrows\"] > 0 && (s.textH || 0) > (ui.h - env.tokens[\"input.padX\"] * 1.2) + 0.5 && (m.hov || 0) > 0.01"
+   },
+   {
+    "shape": "rect",
+    "boxExpr": "(() => { const o = env.tokens[\"focus.offset\"] + env.tokens[\"focus.width\"], b = [0, 0, ui.w, env.tokens[\"textarea.height\"]]; return [b[0] - o, b[1] - o, b[2] + 2 * o, b[3] + 2 * o] })()",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": "{focus.width}",
+      "color": "{focus.color}",
+      "position": "inside"
+     }
+    ],
+    "radius": "calc({input.radius} + {focus.offset} + {focus.width})",
+    "when": "ui.focusVisible && env.tokens[\"input.focusRing\"] > 0"
+   }
+  ],
+  "regions": {
+   "bar": {
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 14
+   }
+  },
+  "interaction": "({ wheel(s, d, ui) { const room = Math.max(0, (s.textH || 0) - (ui.h - env.tokens[\"input.padX\"] * 1.2)); const to = Math.min(room, Math.max(0, (s.top || 0) - d * 48)); if (to !== (s.top || 0)) return { top: to } }, drag(s0, dx, dy, ui) { if (ui.region !== 'bar') return; const vis = ui.h - env.tokens[\"input.padX\"] * 1.2, all = Math.max(vis, s0.textH || 0), room = all - vis; const a = env.tokens[\"scrollbar.arrows\"] > 0 ? 14 : 2, run = ui.h - 2 * a, len = Math.max(16, run * vis / all), travel = Math.max(1, run - len); return { top: Math.min(room, Math.max(0, (s0.top || 0) + dy * room / travel)) } }, press(s, ui) { if (ui.region !== 'bar') return; const room = Math.max(0, (s.textH || 0) - (ui.h - env.tokens[\"input.padX\"] * 1.2)); if (ui.y < 16) return { top: Math.max(0, (s.top || 0) - 20) }; if (ui.y > ui.h - 16) return { top: Math.min(room, (s.top || 0) + 20) } } })",
+  "motions": {
+   "hov": {
+    "follow": "ui.hover ? 1 : 0",
+    "duration": "{motion.expand}",
+    "easing": "{motion.easing}"
+   }
+  }
+ }
+}

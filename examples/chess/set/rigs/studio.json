@@ -1,0 +1,67 @@
+{
+ "about": "the chess set's studio, a product shot's light: one key on the left, the shadows' direction; a fill on the right about a quarter of it, so the shadows stay soft but read; a rim behind for the pieces' edges; a faint box overhead; a dim room. None where the polished squares mirror (from the set's camera: azimuth -110, elevation 65), or the whole board wears it as a white film; no ambient term, light from nowhere that lifts every shadow",
+ "ambient": 0.0,
+ "environment": 0.2,
+ "exposure": 0.65,
+ "lights": [
+  {
+   "about": "the key: a large box low on the left - the shadows fall away from it, long and soft",
+   "az": 150,
+   "el": 40,
+   "w": 70,
+   "h": 55,
+   "radiance": 9.0,
+   "intensity": 1,
+   "diffuser": 14,
+   "round": 0.85,
+   "size": 0.5,
+   "temperature": 6500
+  },
+  {
+   "about": "the fill: a box on the right, about a quarter of the key - the shadows' sides lifted, not filled",
+   "az": -40,
+   "el": 30,
+   "w": 60,
+   "h": 45,
+   "radiance": 2.6,
+   "intensity": 1,
+   "diffuser": 14,
+   "round": 0.85,
+   "size": 0.5,
+   "temperature": 6500
+  },
+  {
+   "about": "the rim: a narrow box behind on the left - the pieces' far edges and the glass caught from behind",
+   "az": -150,
+   "el": 30,
+   "w": 40,
+   "h": 30,
+   "radiance": 4.0,
+   "intensity": 1,
+   "diffuser": 14,
+   "round": 0.85,
+   "size": 0.5,
+   "temperature": 6500
+  },
+  {
+   "about": "the top: a large box over the board, tipped toward the camera - the board lit from above, the tops of the pieces",
+   "az": 95,
+   "el": 66,
+   "w": 70,
+   "h": 60,
+   "radiance": 4.0,
+   "intensity": 1,
+   "diffuser": 14,
+   "round": 0.85,
+   "size": 0.5,
+   "temperature": 6500
+  }
+ ],
+ "panel": {
+  "about": "the panel lit by the rig, path traced (Front.cpp panelLitMaps): the bare plate traced white and matte (its light) and black and glossy (what it mirrors); the drawn paint and print lit by them",
+  "roughness": 0.3,
+  "specular": 2.0,
+  "strength": 0.15,
+  "trace": true
+ }
+}

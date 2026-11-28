@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes · Ooidget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&family=Noto+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap">
+<style>
+  :root { color-scheme: light dark; --bar: #1c1c1f; --bar-ink: #e8e8ea; --bar-dim: #9a9aa2; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font: 14px/1.4 system-ui, sans-serif; background: var(--page, #f3f3f3); transition: background 200ms ease; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px;
+    background: var(--bar); color: var(--bar-ink); }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0 8px 0 0; }
+  .group { display: flex; flex-wrap: wrap; gap: 4px; }
+  .group button { font: inherit; color: var(--bar-dim); background: transparent; border: 1px solid #ffffff1f; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .group button[aria-pressed="true"] { color: var(--bar-ink); background: #ffffff1a; border-color: #ffffff3d; }
+  .group button:focus-visible { outline: 2px solid #ffffffb3; outline-offset: 1px; }
+  @media (hover: hover) { .group button:hover { color: var(--bar-ink); } }
+  main { display: grid; place-items: center; padding: 24px 16px 48px; }
+  #stage { width: min(640px, 100%); }
+  p.note { max-width: 640px; margin: 8px auto 0; color: var(--note, #666); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ooidget themes</h1>
+  <div class="group" id="styles" role="group" aria-label="Platform style"></div>
+  <div class="group" id="modes" role="group" aria-label="Appearance">
+    <button type="button" data-mode="light" aria-pressed="true">Light</button>
+    <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+<main>
+  <div id="stage"></div>
+  <p class="note" id="note">One dialog, one set of components. Each platform style is a theme: the platform's own measurements as design tokens.</p>
+</main>
+<script type="module">
+import { mountWidget, resolveTokens } from "./ooidget.js?v=c78d128748";
+const bundle = await (await fetch("./themes.json?v=4c0bc11ee5")).json();
+let style = new URLSearchParams(location.search).get("style") || "fluent";
+let mode = new URLSearchParams(location.search).get("mode") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const theme = () => [`Style/${style}-${mode}`];
+const w = mountWidget(document.getElementById("stage"), bundle, "ctl_dialog", { themes: theme(), fit: true });
+const stylesEl = document.getElementById("styles");
+for (const s of bundle.styles) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = s.label; b.dataset.style = s.key; stylesEl.append(b);
+}
+const show = () => {
+  w.setThemes(theme());
+  const { values } = resolveTokens({ set: bundle.tokens[`${style}-${mode}`] }, ["set"]);
+  document.body.style.setProperty("--page", values["color.window"]);
+  document.body.style.setProperty("--note", values["color.textSecondary"]);
+  for (const b of document.querySelectorAll("[data-style]")) b.setAttribute("aria-pressed", String(b.dataset.style === style));
+  for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  history.replaceState(null, "", `?style=${style}&mode=${mode}`);
+};
+document.querySelector("header").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.style) style = b.dataset.style; if (b.dataset.mode) mode = b.dataset.mode; show();
+});
+show();
+window.example = w;
+</script>
+</body>
+</html>

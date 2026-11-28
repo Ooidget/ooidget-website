@@ -1,0 +1,26 @@
+{
+ "about": "a definition as text under the panel's fields",
+ "folder": "Core",
+ "widget": {
+  "size": [
+   320,
+   100
+  ],
+  "state": {
+   "lines": []
+  },
+  "layout": {
+   "dir": "column"
+  },
+  "children": [
+   {
+    "use": "code_line",
+    "each": "lines",
+    "basis": 13,
+    "bindItem": {
+     "line": "line"
+    }
+   }
+  ]
+ }
+}

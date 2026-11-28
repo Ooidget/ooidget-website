@@ -1,0 +1,172 @@
+{
+ "widget": {
+  "layers": [
+   {
+    "box": [
+     0,
+     0,
+     66.5,
+     30
+    ],
+    "use": "fl_pill"
+   },
+   {
+    "box": [
+     0.5,
+     0,
+     65,
+     29
+    ],
+    "clip": [
+     0,
+     0,
+     32,
+     29
+    ],
+    "effects": [
+     {
+      "color": "#ffffff",
+      "type": "fill"
+     }
+    ],
+    "opacity": 0.06,
+    "ops": [
+     {
+      "op": "bulge",
+      "x": 0.5,
+      "y": 0
+     }
+    ],
+    "radius": 11,
+    "shape": "rect",
+    "when": "ui.hover && !ui.down"
+   },
+   {
+    "box": [
+     0.5,
+     0,
+     65,
+     29
+    ],
+    "clip": [
+     0,
+     0,
+     32,
+     29
+    ],
+    "effects": [
+     {
+      "linear": {
+       "angle": 180,
+       "stops": [
+        [
+         0,
+         "#30393e"
+        ],
+        [
+         0.55,
+         "#3b444a"
+        ],
+        [
+         1,
+         "#464f55"
+        ]
+       ]
+      },
+      "type": "fill"
+     },
+     {
+      "blur": 3,
+      "color": "#161d21",
+      "opacity": 0.85,
+      "spread": 0,
+      "type": "innerShadow",
+      "x": 0,
+      "y": 1.5
+     },
+     {
+      "color": "#3e484d",
+      "linear": {
+       "angle": 180,
+       "stops": [
+        [
+         0,
+         "#3e484d"
+        ],
+        [
+         0.5,
+         "#343d42"
+        ],
+        [
+         1,
+         "#222c31"
+        ]
+       ]
+      },
+      "opacity": 1,
+      "position": "inside",
+      "type": "stroke",
+      "width": 1
+     }
+    ],
+    "ops": [
+     {
+      "op": "bulge",
+      "x": 0.5,
+      "y": 0
+     }
+    ],
+    "radius": 11,
+    "shape": "rect",
+    "when": "ui.down"
+   },
+   {
+    "box": [
+     0,
+     0,
+     32,
+     29
+    ],
+    "use": "fl_play_icon",
+    "when": "!s.playing && !ui.down"
+   },
+   {
+    "box": [
+     0,
+     0,
+     32,
+     29
+    ],
+    "use": "fl_play_icon_on",
+    "when": "s.playing && !ui.down"
+   },
+   {
+    "box": [
+     0,
+     0.5,
+     32,
+     29
+    ],
+    "use": "fl_play_icon",
+    "when": "!s.playing && ui.down"
+   },
+   {
+    "box": [
+     0,
+     0.5,
+     32,
+     29
+    ],
+    "use": "fl_play_icon_on",
+    "when": "s.playing && ui.down"
+   }
+  ],
+  "size": [
+   31,
+   29
+  ],
+  "state": {
+   "playing": false
+  }
+ }
+}

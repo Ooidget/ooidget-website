@@ -1,0 +1,10 @@
+{
+  "about": "Over the board, under the pieces: where a held piece may go - the squares merged into one area (or a few), its corners rounded, its border dashed and marching slowly. Drawn in the board's own millimetres, the camera's projection its transform, so it lies on the board as the board is seen; the page sets it as the piece is held.",
+  "widget": {
+    "size": [600, 600],
+    "state": { "svg": "" },
+    "layers": [
+      { "svgExpr": "s.svg" }
+    ]
+  }
+}

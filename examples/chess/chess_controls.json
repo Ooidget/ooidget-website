@@ -1,0 +1,15 @@
+{
+  "about": "The game's controls, as a transport's: undo and redo (your move with Stockfish's answer), then pause or resume, surrender, offer or accept a draw (on when Stockfish would agree to one - lit when it offers), and start again; then tips, on or off (a bulb, lit when on). Its icons drawn as strokes, light on the dark pill; the one under the pointer lit by a soft disc, pressed a little brighter; one that cannot be used now dimmed. Its state set by the page; pressing one sends its name to the page.",
+  "widget": {
+    "size": [326, 48],
+    "state": { "undo": false, "redo": false, "paused": false, "playing": false, "tips": false, "draw": false, "offer": false },
+    "regions": { "undo": [6, 4, 40, 40], "redo": [48, 4, 40, 40], "pause": [104, 4, 40, 40], "resign": [146, 4, 40, 40], "draw": [188, 4, 40, 40], "restart": [230, 4, 40, 40], "tips": [280, 4, 40, 40] },
+    "layers": [
+      { "shape": "rect", "frame": { "l": 0, "t": 0, "w": 326, "h": 48 }, "radius": 24, "effects": [{ "type": "fill", "color": "#1c1b1a", "opacity": 0.88 }] },
+      { "shape": "rect", "frame": { "l": 95.5, "t": 14, "w": 1, "h": 20 }, "effects": [{ "type": "fill", "color": "#f4f1ea", "opacity": 0.22 }] },
+      { "shape": "rect", "frame": { "l": 274.5, "t": 14, "w": 1, "h": 20 }, "effects": [{ "type": "fill", "color": "#f4f1ea", "opacity": 0.22 }] },
+      { "svgExpr": "(() => { const on = { undo: s.undo, redo: s.redo, pause: s.playing, resign: s.playing, draw: s.draw, restart: true, tips: true }; const at = { undo: 26, redo: 68, pause: 124, resign: 166, draw: 208, restart: 250, tips: 300 }; const icon = { undo: 'M8.5 5.75 4.5 9.25 8.5 12.75M4.5 9.25H15a4.5 4.5 0 0 1 0 9h-3', redo: 'M15.5 5.75 19.5 9.25 15.5 12.75M19.5 9.25H9a4.5 4.5 0 0 0 0 9h3', pause: s.paused ? 'M9 6.5v11l9-5.5z' : 'M9 6.5v11M15 6.5v11', resign: 'M7 20V4.5M7 5h10l-2.6 3.6L17 12.2H7', draw: 'M6.5 9.5h11M6.5 14.5h11', restart: 'M18.4 12.8a6.4 6.4 0 1 1-1.9-4.6M17.5 4.8v3.8h-3.8', tips: 'M9.5 17.5h5M10.5 20.5h3M12 3.5a5.6 5.6 0 0 0-3.4 10.1c.6.5 1 1.1 1 1.9v.5h4.8v-.5c0-.8.4-1.4 1-1.9A5.6 5.6 0 0 0 12 3.5z' }; let o = ''; for (const k of Object.keys(at)) { const lit = on[k] && (ui.region === k); const a = !on[k] ? 0.3 : k === 'tips' && !s.tips ? 0.5 : 1; if (k === 'draw' && s.offer && s.draw) o += `<circle cx=\"${at[k]}\" cy=\"24\" r=\"17\" fill=\"none\" stroke=\"#f4f1ea\" stroke-width=\"1.4\" opacity=\".75\"/>`; if (lit) o += `<circle cx=\"${at[k]}\" cy=\"24\" r=\"17\" fill=\"#f4f1ea\" opacity=\"${ui.down ? 0.2 : 0.11}\"/>`; o += `<path transform=\"translate(${at[k] - 12} 12)\" d=\"${icon[k]}\" fill=\"${(k === 'pause' && s.paused) || (k === 'tips' && s.tips) ? '#f4f1ea' : 'none'}\" fill-opacity=\"${k === 'tips' ? 0.3 : 1}\" stroke=\"#f4f1ea\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"${a}\"/>` } return o })()" }
+    ],
+    "interaction": "({ press(s, ui) { const on = { undo: s.undo, redo: s.redo, pause: s.playing, resign: s.playing, draw: s.draw, restart: true, tips: true }; return ui.region && on[ui.region] ? { $cmd: ui.region } : null } })"
+  }
+}

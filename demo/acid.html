@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'nonce-{{csp-nonce}}' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:">
+<title>The Ooidget Acid test · Ooidget example</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0d10; color: #c9d1d9; font: 13px/1.5 system-ui, sans-serif; }
+  main { display: grid; justify-items: center; gap: 12px; padding: 16px; width: min(560px, 100%); box-sizing: border-box; }
+  #widget { width: 100%; }
+  #widget svg { width: 100% !important; height: auto !important; display: block; overflow: visible; }   /* (a widget may draw past its box: a scale's labels) */
+  output { font-variant-numeric: tabular-nums; color: #8a96a3; min-height: 1.5em; }
+</style>
+<script type="module" src="./acid.js?v=bfe7f06969"></script>
+</head>
+<body>
+<main>
+  <div id="widget"></div>
+  <output id="out"></output>
+</main>
+</body>
+</html>

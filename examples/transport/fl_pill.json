@@ -1,0 +1,153 @@
+{
+ "widget": {
+  "layers": [
+   {
+    "box": [
+     0.5,
+     0,
+     65,
+     29
+    ],
+    "effects": [
+     {
+      "blur": 0,
+      "color": "#586268",
+      "opacity": 1,
+      "spread": 0,
+      "type": "dropShadow",
+      "x": 0,
+      "y": 1
+     },
+     {
+      "linear": {
+       "angle": 180,
+       "stops": [
+        [
+         0,
+         "#4c555a"
+        ],
+        [
+         0.5,
+         "#454e54"
+        ],
+        [
+         1,
+         "#353e44"
+        ]
+       ]
+      },
+      "type": "fill"
+     },
+     {
+      "blur": 0,
+      "color": "#222c31",
+      "opacity": 1,
+      "spread": 0,
+      "type": "innerShadow",
+      "x": 0,
+      "y": -1.5
+     },
+     {
+      "color": "#3e484d",
+      "linear": {
+       "angle": 180,
+       "stops": [
+        [
+         0,
+         "#3e484d"
+        ],
+        [
+         0.5,
+         "#343d42"
+        ],
+        [
+         1,
+         "#222c31"
+        ]
+       ]
+      },
+      "opacity": 1,
+      "position": "inside",
+      "type": "stroke",
+      "width": 1
+     }
+    ],
+    "ops": [
+     {
+      "op": "bulge",
+      "x": 0.5,
+      "y": 0
+     }
+    ],
+    "radius": 11,
+    "shape": "rect"
+   },
+   {
+    "box": [
+     1.5,
+     1,
+     63,
+     27
+    ],
+    "effects": [
+     {
+      "color": "#5d656b",
+      "linear": {
+       "angle": 180,
+       "stops": [
+        [
+         0,
+         "#5d656b",
+         1
+        ],
+        [
+         0.3,
+         "#5d656b",
+         0
+        ],
+        [
+         1,
+         "#5d656b",
+         0
+        ]
+       ]
+      },
+      "opacity": 1,
+      "position": "inside",
+      "type": "stroke",
+      "width": 1
+     }
+    ],
+    "ops": [
+     {
+      "op": "bulge",
+      "x": 0.5,
+      "y": 0
+     }
+    ],
+    "radius": 10,
+    "shape": "rect"
+   },
+   {
+    "box": [
+     32,
+     0,
+     2,
+     29
+    ],
+    "effects": [
+     {
+      "color": "#30393e",
+      "type": "fill"
+     }
+    ],
+    "radius": 0,
+    "shape": "rect"
+   }
+  ],
+  "size": [
+   66.5,
+   30
+  ]
+ }
+}

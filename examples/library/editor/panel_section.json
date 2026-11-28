@@ -1,0 +1,420 @@
+{
+ "about": "a section of the panel: a title row (a click folds it; its note; reset, its options - a list's item duplicated or removed there - its grip), its fields flush below, a hairline under it",
+ "folder": "Core",
+ "widget": {
+  "size": [
+   320,
+   120
+  ],
+  "state": {
+   "heading": "",
+   "note": "",
+   "nw": 0,
+   "shut": false,
+   "changed": false,
+   "item": false,
+   "drop": false,
+   "dropBelow": false,
+   "dragging": false,
+   "fields": [],
+   "accent": "#f4b43c"
+  },
+  "motions": {
+   "open": {
+    "follow": "s.shut ? 0 : 1",
+    "duration": 200,
+    "easing": "ease-out"
+   }
+  },
+  "regions": {
+   "head": {
+    "l": 0,
+    "t": 0,
+    "r": 64,
+    "h": 24
+   },
+   "grip": {
+    "r": 0,
+    "t": 0,
+    "w": 20,
+    "h": 24
+   },
+   "more": {
+    "r": 20,
+    "t": 2,
+    "w": 22,
+    "h": 20
+   },
+   "reset": {
+    "r": 42,
+    "t": 2,
+    "w": 22,
+    "h": 20
+   }
+  },
+  "cursor": "ui.region === 'grip' ? (ui.down ? 'grabbing' : 'grab') : ''",
+  "tooltip": "ui.region === 'more' ? 'Options' : ui.region === 'grip' ? 'Drag to move this section' : ui.region === 'reset' && s.changed ? 'Reset this section to saved' : ''",
+  "zIndex": "s.dragging ? 1 : 0",
+  "layers": [
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "b": 0
+    },
+    "radius": 0,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.panel.body}"
+     }
+    ]
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "h": 24
+    },
+    "radius": 0,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.panel.title}"
+     }
+    ]
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "h": 24
+    },
+    "radius": 0,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.glint}"
+     }
+    ],
+    "when": "ui.region === 'head'",
+    "opacity": 0.03
+   },
+   {
+    "shape": "path",
+    "pathExpr": "(() => { const t = -(1 - (m.open ?? (s.shut ? 0 : 1))) * Math.PI / 2, c = Math.cos(t), n = Math.sin(t), p = (x, y) => (14 + (x - 6) * c - (y - 6) * n).toFixed(2) + ' ' + (12 + (x - 6) * n + (y - 6) * c).toFixed(2); return 'M' + p(3, 4.5) + 'L' + p(6, 7.5) + 'L' + p(9, 4.5) })()",
+    "effects": [
+     {
+      "type": "stroke",
+      "width": 1.5,
+      "color": "{color.text.label}",
+      "position": "center"
+     }
+    ]
+   },
+   {
+    "text": "s.heading",
+    "frame": {
+     "l": 26,
+     "t": 0,
+     "r": 66,
+     "h": 24
+    },
+    "size": "{font.size.body}",
+    "color": "{color.text.main}",
+    "align": "left",
+    "bold": true
+   },
+   {
+    "text": "s.note",
+    "frame": {
+     "r": "s.changed ? 66 : 44",
+     "t": 0,
+     "w": "s.nw + 2",
+     "h": 24
+    },
+    "size": "{font.size.small}",
+    "color": "{color.text.hint}",
+    "align": "left",
+    "when": "s.note"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "r": 42,
+     "t": 2,
+     "w": 22,
+     "h": 20
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.glint}"
+     }
+    ],
+    "when": "(s.changed) && ui.region === 'reset'",
+    "opacity": 0.08
+   },
+   {
+    "use": "icon_rotate_ccw",
+    "frame": {
+     "r": 47,
+     "t": 6,
+     "w": 12,
+     "h": 12
+    },
+    "props": {
+     "ink": "$accent"
+    },
+    "when": "s.changed"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "r": 20,
+     "t": 2,
+     "w": 22,
+     "h": 20
+    },
+    "radius": 4,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.glint}"
+     }
+    ],
+    "when": "(ui.hover) && ui.region === 'more'",
+    "opacity": 0.08
+   },
+   {
+    "use": "icon_ellipsis",
+    "frame": {
+     "r": 25,
+     "t": 6,
+     "w": 12,
+     "h": 12
+    },
+    "props": {
+     "ink": "{color.text.label}"
+    },
+    "when": "ui.hover"
+   },
+   {
+    "shape": "ellipse",
+    "frame": {
+     "r": 8,
+     "t": 9,
+     "w": 2,
+     "h": 2
+    },
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.text.hint}"
+     }
+    ]
+   },
+   {
+    "shape": "ellipse",
+    "frame": {
+     "r": 12,
+     "t": 9,
+     "w": 2,
+     "h": 2
+    },
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.text.hint}"
+     }
+    ]
+   },
+   {
+    "shape": "ellipse",
+    "frame": {
+     "r": 8,
+     "t": 13,
+     "w": 2,
+     "h": 2
+    },
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.text.hint}"
+     }
+    ]
+   },
+   {
+    "shape": "ellipse",
+    "frame": {
+     "r": 12,
+     "t": 13,
+     "w": 2,
+     "h": 2
+    },
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.text.hint}"
+     }
+    ]
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "r": 0,
+     "b": 0,
+     "h": 1
+    },
+    "radius": 0,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "{color.line}"
+     }
+    ],
+    "opacity": 0.6
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "b": 0
+    },
+    "effects": [
+     {
+      "type": "stroke",
+      "width": 1,
+      "color": "$accent",
+      "opacity": 0.6,
+      "position": "inside"
+     }
+    ],
+    "when": "s.dragging"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "r": 0,
+     "t": 0,
+     "h": 2
+    },
+    "radius": 0,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "$accent"
+     }
+    ],
+    "when": "s.drop"
+   },
+   {
+    "shape": "rect",
+    "frame": {
+     "l": 0,
+     "r": 0,
+     "b": 0,
+     "h": 2
+    },
+    "radius": 0,
+    "effects": [
+     {
+      "type": "fill",
+      "color": "$accent"
+     }
+    ],
+    "when": "s.dropBelow"
+   }
+  ],
+  "children": [
+   {
+    "use": "panel_field",
+    "each": "fields",
+    "when": "!s.shut && s.kind === 'number'",
+    "frameItem": {
+     "l": 0,
+     "r": 0,
+     "t": "32 + s.index * 22",
+     "h": 22
+    },
+    "bindItem": {
+     "kind": "kind",
+     "label": "label",
+     "ptr": "ptr",
+     "value": "value",
+     "lo": "lo",
+     "hi": "hi",
+     "decimals": "decimals",
+     "step": "step",
+     "text": "text",
+     "token": "token",
+     "locked": "locked",
+     "changed": "changed"
+    },
+    "bind": {
+     "accent": "accent",
+     "shut": "shut"
+    }
+   },
+   {
+    "use": "panel_value",
+    "each": "fields",
+    "when": "!s.shut && s.kind === 'value'",
+    "frameItem": {
+     "l": 0,
+     "r": 0,
+     "t": "32 + s.index * 22",
+     "h": 22
+    },
+    "bindItem": {
+     "kind": "kind",
+     "label": "label",
+     "ptr": "ptr",
+     "text": "text",
+     "swatch": "swatch"
+    },
+    "bind": {
+     "accent": "accent",
+     "shut": "shut"
+    }
+   },
+   {
+    "use": "panel_choice",
+    "each": "fields",
+    "when": "!s.shut && s.kind === 'choice'",
+    "frameItem": {
+     "l": 0,
+     "r": 0,
+     "t": "32 + s.index * 22",
+     "h": 22
+    },
+    "bindItem": {
+     "kind": "kind",
+     "label": "label",
+     "ptr": "ptr",
+     "n": "n",
+     "labels": "labels",
+     "values": "values",
+     "sel": "sel",
+     "changed": "changed"
+    },
+    "bind": {
+     "accent": "accent",
+     "shut": "shut"
+    }
+   }
+  ],
+  "behaviour": "({ click(s, ui) { const r = ui.region, a = { heading: s.heading }; if (r === 'more') return { $cmd: 'context_open', $args: { kind: 'section', heading: s.heading } }; if (r === 'reset' && s.changed) return { $cmd: 'section_reset', $args: a }; if (r === 'head') return { $cmd: 'section_toggle', $args: a } }, context(s) { return { $cmd: 'context_open', $args: { kind: 'section', heading: s.heading } } }, drag(s0, dx, dy, ui) { if (ui.region === 'grip') return { $cmd: 'section_drag', $args: { heading: s0.heading, dy } } }, release(s, ui) { if (ui.region === 'grip') return { $cmd: 'section_drop', $args: { heading: s.heading } } } })"
+ }
+}
