@@ -59,6 +59,24 @@ painter compiled ahead of time if it produces the same pixels as the source.
 
 The host receives each [command](/spec/interaction#commands) an interaction returns.
 
+## Clipboard
+
+The runtime reads and writes the platform's clipboard through the host, as text. When the user copies - an edited
+field's selection ([Text input](/spec/layers#text-input)), or selected text
+([Text selection](/spec/layers#text-selection)) by a key, the context menu or the host's own Copy command - the
+host's **copy** hook receives the copied text, and the host puts it on the clipboard. When the user pastes into an
+edited field, the runtime asks the host for the clipboard's text.
+
+*Informative.* The reference core's C API keeps the copied text for the host to take (`oo_widget_get` with
+`OO_GET_COPIED`), as it keeps commands; its web runtime calls the page's clipboard port.
+
+## Cursor
+
+The runtime tells the host the pointer's cursor, a CSS `cursor` keyword: an instance's own
+([`cursor`](/spec/document#the-widget-object)); else `"text"`, an I-beam, over selectable text and while a selection is
+dragged; else `"default"` over the runtime's context menu; else none, the host's own. A host with a pointer SHOULD show
+it.
+
 ## Diagnostics
 
 A runtime SHOULD report the following to the host, without stopping:

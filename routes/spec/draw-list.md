@@ -78,6 +78,10 @@ has no `fallback` ([Fallbacks](/spec/extensions#fallbacks)), or it is a host-dra
 component, and a layer of an [extension's kind](/spec/extensions#names) that is drawn, give a group. Groups nest to
 any depth.
 
+While the runtime's [context menu](/spec/layers#context-menu) over selected text is open, it is the last of the groups
+drawn over everything else, after the root's own ops: a group whose `path` is `"#menu"`, its `rect` the menu's box, its
+ops shape and text ops.
+
 ## Compositing
 
 **Opacity.** An op's `opacity`, 0 to 1, is its layer's ([Common properties](/spec/layers#common-properties)), an
@@ -166,8 +170,9 @@ A `runs` op has the members of a `text` op except `text` and `wrap`, and:
 
 | Member | Type | Description |
 |---|---|---|
-| `runs` | array | The spans, in order. Each is the layer's members other than `runs`, with the span's own over them, `text` its expression evaluated (as a `text` op's), and `color` the colour it is drawn in, as a `text` op's. |
+| `runs` | array | The spans, in order. Each is the layer's members other than `runs`, with the span's own over them, `text` the characters it draws, as UTF-8: its expression evaluated, less a soft hyphen (U+00AD) it is not broken at - a line of runs breaks at none -, a soft hyphen it is broken at given as the hyphen-minus it draws, and a multi-line input's lines joined by U+000A, as below; a paragraph's spans keep their texts as evaluated, soft hyphens and all, which its `lines` index. And `color`, the colour it is drawn in, as a `text` op's. |
 | `lines` | array | A [paragraph](/spec/layers#paragraph-layout)'s lines, in order; absent for any other op. Each is `{ start, end, x, baseline, delta, hyphen }`: the UTF-16 positions in the spans' texts, one after another, of its first unit and of the end of its last one drawn; where its first unit's origin is placed, and its baseline, in the units of `rect`; `δ`, what each of its spaces' advances grows by (negative: shrinks by); and whether it ends at a soft hyphen, drawn as a hyphen-minus after its last unit. |
+| `fills` | array | Boxes drawn under its glyphs, in order, before them; absent when there are none. Each is `{ rect, color, alpha, radius }`: the box, in the units of `rect`; its colour, `"#rrggbb"`; its opacity, 0 to 1; its corners' radius. They are a [selection](/spec/layers#text-selection)'s lines, and an edited field's selection and caret ([Text input](/spec/layers#text-input)). |
 
 A `runs` op's `align` is `"center"` when the layer gives none, as [Text](/spec/layers#text) has it: the spans' line is
 centred in `rect`. A [multi-line input](/spec/layers#multi-line-input)'s op is its one span, its `text` the lines it

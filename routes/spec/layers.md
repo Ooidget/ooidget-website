@@ -170,16 +170,20 @@ of its angle; the page writes the outline as a path, the window fills the same p
 | `weight` | number | no | The CSS `font-weight`, from 1 to 1000. Defaults to `400`. |
 | `style` | string | no | The CSS `font-style`: `"normal"` or `"italic"`. Defaults to `"normal"`. |
 | `align` | string | no | The horizontal alignment within the box, one of `"left"`, `"center"` or `"right"`, or `"justify"` ([Paragraph layout](#paragraph-layout)). Defaults to `"left"`, and to `"center"` for a layer with `runs` that is not laid out in lines (as a [multi-line input](#multi-line-input) or a [paragraph](#paragraph-layout) is). |
+| `alignBy` | string | no | What a line of `runs` is aligned by: `"ink"`, its glyphs' ink - from the left edge of its first glyph's ink to the right edge of its last's, their outer side bearings left out -, or `"advance"`, their advances - from its first glyph's origin to the end of its last one's advance, as CSS aligns text. Defaults to `"ink"` for a layer with `runs` set on one line, and to `"advance"` for a text layer and for lines a runtime lays out (a [paragraph](#paragraph-layout)'s, a [multi-line input](#multi-line-input)'s). |
 | `valign` | string | no | The vertical alignment, one of `"top"`, `"middle"` or `"bottom"`; `"center"` is read as `"middle"`. Defaults to `"middle"`, and to `"top"` for a layer that wraps. |
 | `wrap` | boolean | no | If true, the text wraps to the width of the box. If absent, the text is a single line. |
 | `breaking` | string | no | `"greedy"` or `"optimal"`: the text is a [paragraph](#paragraph-layout), its lines broken so. Any other value is read as `"greedy"`, as another `align` or `valign` is read as its default. |
 | `lineHeight` | number | no | The distance between a wrapped text's baselines, in ems of its `size`. Defaults to `1.35`. |
 | `runs` | array | no | Styled spans used instead of `text`. Each span is `{ "text": Expression<string>, ...text properties }`. |
+| `selectable` | boolean | no | If true, the text can be selected and copied, as [Text selection](#text-selection) defines. |
 
 The text's line box - the face's ascent and descent at the size, as CSS `line-height: normal` has it for one line - is
 placed at the top of the box, in its middle or at its bottom, as `valign` says; a wrapped text's lines are placed so, as
 one block, `lineHeight × size` apart (CSS `line-height` with that number). A layer with `runs` sets its spans on one
-line, centred across its box unless its `align` says otherwise; a paragraph's spans are set in its lines.
+line, centred across its box unless its `align` says otherwise; a paragraph's spans are set in its lines. A soft hyphen
+(U+00AD) is drawn only where a line breaks at it, as a hyphen-minus; a line of runs, which breaks nowhere, draws none, and
+the soft hyphen has no advance: it moves nothing after it.
 
 Text is shaped and laid out as CSS would lay out the same string in the same font, size and weight
 [[CSS-TEXT](/spec/references#css-text)]. A runtime MUST use the first available family of `font`, then the
@@ -371,6 +375,98 @@ edited or not. A layer with `runs` is laid out in its first run's style, as its 
   in design units, to the members `scroll` and `contentHeight` name, as a state patch after that frame.
 - **Draw list.** Each line's glyphs are placed on its own baseline in the layer's [runs op](/spec/draw-list#runs), and
   each line of the selection and the caret is a fill. A runtime MAY leave out of the op the lines outside the box.
+
+## Text selection
+
+A text or runs layer with `selectable: true` holds text that the user can select and copy, as in a reader of documents.
+`selectable` is ignored on a layer with an `input`: an edited field has a selection of its own ([Text input](#text-input)),
+and a field being edited keeps it. It is ignored too on an instance that is a **control** - one whose interaction has a
+`press`, `drag`, `release`, `click` or `dblclick` handler, or that is `focusable`, or has an `input` -: a control's text
+is the control's, and the pointer and the keys are its as they would be without `selectable`.
+
+- **Layout.** A selectable layer is a [paragraph](#paragraph-layout): the runtime lays out its text, so that it knows
+  where each character is drawn. One that wraps, gives `breaking` or is justified is broken at its box's width (greedily
+  unless it gives `breaking`) and placed as a paragraph is: by default at the left and from the top. Any other is broken
+  only at its line feeds, as the line it would otherwise be, and keeps its alignment: `align` and `valign` as the layer
+  gives them, else [Text](#text)'s defaults - `"left"` for a text layer, `"center"` for a runs layer; a text layer placed
+  by its advances, as text is, a runs layer by its ink unless its `alignBy` says otherwise -, and its line is
+  drawn where it would be without `selectable`, across and down. Selectable changes where the pointer finds characters,
+  not where they are drawn. Its op is a paragraph's [runs op](/spec/draw-list#runs).
+- **The selection.** A root has at most one selection. Its selectable layers are ordered as they are drawn: an
+  instance's layers in the order of its `layers`, then its children as they are drawn
+  ([Order and grouping](/spec/draw-list#order-and-grouping)). The selection runs from an **anchor** to a **focus**,
+  each a place `{ path, layer, offset }`: the instance's path, the layer's index in its `layers`, and an offset in
+  UTF-16 code units into the layer's text (its runs' texts one after another, as [Paragraph layout](#paragraph-layout)
+  counts them, a line feed one unit). It covers the text between them in that order, whichever comes first, and
+  nothing while they meet. Each frame, before it is drawn, a selection with an end in a layer that frame does not draw
+  (its instance gone or hidden, its `when` false) is dropped, and the context menu over it closed; an offset past the end
+  of a text that grew shorter is kept at its end.
+- **Places.** A point in a selectable layer's box is at the [caret stop](#multi-line-input) nearest it on the line under
+  it (the first line when it is above them, the last when below). On a justified or shrunk line each stop is where its
+  character is drawn: its line's `δ` added for each of the line's spaces before it.
+- **Press and drag.** A press is on selectable text when, from the instance under the pointer up through its ancestors,
+  an instance that is not a control has a selectable layer whose box holds the point, and no instance before it on the
+  way up is a control. Such a press puts the anchor and the focus there, and a drag moves the focus with the pointer. During a drag, a point outside every selectable
+  layer is at the end of the last layer in drawing order whose box starts above the point, when the point is below that
+  box, and at its nearest place when beside it; above them all, it is at the first layer's start. A drag past the edge of
+  an ancestor of the anchor's instance that scrolls (it gives `wheelScroll`) scrolls it by as far as the pointer is past
+  the edge, within its content; the innermost that can scroll does.
+- **Clicks.** A press on selectable text is not given to the instances' handlers while it may become a selection. One
+  released without having been a drag is a plain click: nothing is selected, and the instances are given its press,
+  release and click as if the runtime had not held it back. A second press soon after the first and near it (a double
+  click) selects the word under it - from after the white space before the place to the white space after it, as a
+  multi-line input's double click does -, and a third the layer's whole text. With Shift held, a press on selectable text
+  moves the focus there and keeps the anchor.
+- **Clearing.** A press where no selectable text is clears the selection, and goes on to the instances as before.
+- **Keys.** While nothing is edited, a key that no instance takes ([Events](/spec/interaction#events)) is the
+  selection's: Ctrl or Cmd with A selects all the root's selectable text, from the first layer's start to the last
+  one's end; with C it copies the selection; Escape clears it. The host's own Copy and Select All commands, while
+  nothing is edited, do the same.
+- **Highlight.** The selected part of each line is drawn under the line's glyphs, as a fill of its runs op: from where
+  the selection starts on the line, or the line's start, to where it ends, or the line's end with the spaces it breaks
+  at - and 0.3 em past it when the line ends a paragraph whose line feed is selected -, the line's pitch high. Its colour
+  is the `selection` design token's, drawn at that colour's alpha when it is below 1 and at 0.35 otherwise; without the
+  token, `#3d7bd9` at 0.35.
+- **Copy.** The copied text is each selectable layer's selected part, in order, two line feeds (U+000A) between two
+  parts; a layer the selection leaves nothing of gives none. A part is its characters as UTF-8, a line feed between two
+  of its paragraphs, with its soft hyphens (U+00AD) left out: a line broken at one shows a hyphen-minus, but the word is
+  whole in the copy. The runtime gives the copied text to the host's [clipboard](/spec/host#clipboard).
+- **Cursor.** Over selectable text, and while a selection is dragged, the [cursor](/spec/host#cursor) is `"text"` (an
+  I-beam), unless an instance under the pointer gives its own.
+
+### Context menu
+
+A secondary press ([Input model](/spec/input#input-model): a right-click, a long press) on selectable text opens the
+runtime's **context menu** at the pointer, and no `context` event is given. On the selection, the menu's Copy is
+enabled; anywhere else on selectable text, the selection is first cleared and Copy is disabled. A secondary press where
+no selectable text is, is the instances' `context` event, as before. While something is selected, Shift+F10 or the menu key (`ContextMenu`) opens the menu at the selection's
+focus, at the bottom of its line.
+
+- **Items.** Copy, enabled only while something is selected (shown disabled otherwise); a separator; Select All. Then,
+  for the instance whose text it opened on and each of its ancestors to the root, each that gives `contextItems`: a
+  separator and those items. Copy's shortcut is labelled `"⌘C"` and Select All's `"⌘A"` when `env.platform` is
+  `"macos"` or `"ios"`, and `"Ctrl+C"` and `"Ctrl+A"` otherwise.
+- **`contextItems`**, a member of a component's widget, is an array of items: `{ label, command, shortcut?, enabled? }`
+  (`enabled` defaults to `true`; `shortcut` is a label only, not a binding), or `{ separator: true }`. An entry with no
+  label or no command is left out. Choosing an item gives the host the [command](/spec/interaction#commands)
+  `{ "method": command, "params": { "text": t }, "from": path }`, `t` the copied text of the selection (`""` when
+  nothing is selected) and `path` the instance's whose text the menu opened on.
+- **Place.** The menu's top-left corner is at the point it opens at. Where it would cross the window's right edge it
+  opens to the point's left, and where it would cross the bottom edge, above it; it is then moved to lie in the window
+  as far as it fits.
+- **Pointer and keys.** The pointer highlights the item under it that can be chosen (not a separator, not a disabled
+  one); a press and a release on such an item chooses it. Up and Down move the highlight to the next item that can be
+  chosen, round; Enter or Space chooses the highlighted item. Escape or Tab closes the menu; another key closes it and is
+  then handled as if it had not been open. A press outside it closes it and is given to nothing else. A wheel closes it. Choosing an item
+  closes the menu: Copy copies the selection, Select All selects all, any other gives its command.
+- **Drawing.** The menu is drawn over everything: the last op of the [draw list](/spec/draw-list#order-and-grouping),
+  a group whose `path` is `"#menu"`, its ops the format's own (shape and text ops). Its look is the runtime's, from the
+  design tokens `menu.background`, `menu.text`, `menu.shortcut` (the shortcuts' labels), `menu.highlight` and
+  `menu.highlightBorder` (the highlighted row's fill and outline), `menu.separator`, `menu.shadow`, `menu.radius` and
+  `menu.size` (its labels' size, `13` by default), each defaulting to a light or a dark look as `env.dark` says.
+  *Informative.* The reference core draws a panel with rounded corners and a soft drop shadow; each row its label at the
+  left and its shortcut at the right in the dimmer colour; the highlighted row a rounded fill with an outline; a disabled
+  item at 40% opacity.
 
 ## Image
 

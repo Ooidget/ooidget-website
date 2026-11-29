@@ -11,6 +11,14 @@ order: 91
 
 Changes to the Editor's Draft of 7 November 2026, since 27 October:
 
+- [Text](/spec/layers#text): a soft hyphen on a line of runs - which breaks nowhere - is drawn nowhere and has no
+  advance, as in a paragraph and a multi-line input, where it is drawn only where a line breaks at it. It was drawn as
+  the face draws U+00AD, with its advance: a single-line runs layer's glyphs after one move left by that advance. A
+  [runs op](/spec/draw-list#runs)'s span `text` is the characters it draws (the soft hyphen left out); it said the
+  expression evaluated, which the reference core never gave for a multi-line input's lines. A
+  line's `alignBy` (`"ink"` or `"advance"`) is specified. [Text selection](/spec/layers#text-selection) is added:
+  `selectable`, the selection, its highlight and copy, and the runtime's context menu with a component's `contextItems`.
+
 - The solids and baked components extensions are no longer defined here: they are the vendor extensions
   `ACME_SOLID` and `ACME_BAKE`, specified by their owner and listed in the [extension registry](/spec/registry).
   `OOIDGET_solids` and `OOIDGET_baked` are their earlier names.
