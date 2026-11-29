@@ -51,8 +51,11 @@ type. When both are present, `nameExpr` takes precedence.
   `effects` is its position in the layer as written.
 - The layer's `pathExpr`, `opacityExpr`, `boxExpr` and `svgExpr` are instances of this rule, with the precise
   behaviour their own sections give.
-- `when`, a text layer's `text` and an input's `value` and `commit` are expressions themselves; they have no `Expr`
-  form.
+- `when`, a text layer's `text` and an input's `value`, `commit` and `decorate` are expressions themselves; they have
+  no `Expr` form.
+- **Computed runs.** `runsExpr` computes a layer's spans, as many as it gives, so their number may follow the state. A
+  computed span's members are values, not expressions: its `text` is the string as it is, and a span without a string
+  `text` is empty. The layer still has a `runs` member, which may be `[]`, to be a runs layer.
 
 ## Blending
 
@@ -177,6 +180,10 @@ of its angle; the page writes the outline as a path, the window fills the same p
 | `lineHeight` | number | no | The distance between a wrapped text's baselines, in ems of its `size`. Defaults to `1.35`. |
 | `runs` | array | no | Styled spans used instead of `text`. Each span is `{ "text": Expression<string>, ...text properties }`. |
 | `selectable` | boolean | no | If true, the text can be selected and copied, as [Text selection](#text-selection) defines. |
+| `breaks` | array of number | no | The places the text's lines start, as [Given breaks](#given-breaks) defines: the text is a [paragraph](#paragraph-layout). |
+| `indent` | number | no | A paragraph's: how far each of its paragraphs' first lines is set in, in design units. Defaults to `0`. |
+| `hang` | number | no | A paragraph's: how far each line that continues a paragraph is set in past the paragraph's own indentation, in design units. Defaults to `0`. |
+| `tabSize` | number | no | A paragraph's: the distance between tab stops, in advances of a space. Defaults to `0`, no stops. |
 
 The text's line box - the face's ascent and descent at the size, as CSS `line-height: normal` has it for one line - is
 placed at the top of the box, in its middle or at its bottom, as `valign` says; a wrapped text's lines are placed so, as
@@ -192,10 +199,12 @@ host's default sans-serif face. A family is available when the component declare
 
 ## Paragraph layout
 
-A text or runs layer that gives `breaking`, or whose `align` is `"justify"`, is a **paragraph**: the runtime breaks its
-text into lines itself, as this section defines, whatever its `wrap`, and draws them in its box. Its lines are a
-function of its characters' measured widths and the box's width only, so two runtimes that measure the same widths MUST
-give the same lines. The [multi-line input](#multi-line-input)'s lines are this section's greedy breaking.
+A text or runs layer that gives `breaking` or `breaks`, or whose `align` is `"justify"`, is a **paragraph**: the runtime
+breaks its text into lines itself, as this section defines, whatever its `wrap`, and draws them in its box. A
+[selectable](#text-selection) layer is a paragraph too. A paragraph's lines are a function of its characters' measured
+widths, the box's width and the layer's options only, so two runtimes that measure the same widths MUST give the same
+lines. A layer with an `input` is no paragraph: its lines are its input's, and those of a
+[multi-line input](#multi-line-input) are this section's greedy breaking.
 
 - **Runs.** The text is a list of runs: a text layer's `text` is one run in the layer's style; a runs layer's spans
   are its runs, each in the layer's style with the span's own over it. A run's style is its `font`, `size`, `weight`
@@ -204,6 +213,11 @@ give the same lines. The [multi-line input](#multi-line-input)'s lines are this 
   unit is measured once, in its own run's style: its advance. The units are placed one after another, each by the
   previous one's advance (and `letterSpacing`), or by its ink (`kern: "optical"`), as on a line of runs. A soft hyphen
   (U+00AD) has no advance and moves nothing.
+- **Tab stops.** With `tabSize` above `0`, a tab (U+0009) advances to the next stop instead of by its glyph's
+  advance, and draws nothing. The stops are `tabSize` times the advance of a space, in the tab's run style, apart,
+  counted from the origin of its paragraph's first unit, before any `indent` or `hang`: a tab at `x` ends at the stop
+  `(⌊x / d + 10⁻⁴⌋ + 1) × d`, `d` that distance, so one at a stop goes on to the next. The tab stays a tab in the text,
+  and a break opportunity.
 - **Paragraphs.** A line feed (U+000A) is a forced break: the text is broken there into paragraphs, each laid out on
   its own; a run may span several.
 - **Break opportunities.** A line may break
@@ -284,6 +298,21 @@ Knuth and Plass (*Breaking paragraphs into lines*, 1981), as TeX breaks paragrap
 A layer uses these defaults. They are named so that an interface that lays out text for a script or a host, and the
 conformance suite, can give others.
 
+### Given breaks
+
+A layer's `breaks`, usually computed (`breaksExpr`), is a list of positions in its text, in UTF-16 code units counted
+over the whole text, its runs one after another and each line feed one unit: the units its lines start at. It takes the
+place of `breaking`: an author that breaks lines by its own measure, such as a reader that paginates, keeps its lines
+exactly, while the runtime draws, hits and copies them. The lines of each paragraph run from one start to the next,
+whatever their width. Entries are taken in ascending order, whatever order they are written in; an entry that is not a
+positive number, repeats one, or does not fall after its paragraph's first unit and before its end is passed over.
+Line feeds still end paragraphs.
+
+Spaces and tabs before a start end the line before it as at any break: they hang past it, are not drawn, and stay in
+the text. A start inside a word breaks it there. A given break shows no hyphen, one after a soft hyphen included. A
+line wider than the box is shrunk, and with `align: "justify"` each line but a paragraph's last is set to the box's
+width, as [Justification and placement](#justification-and-placement) says.
+
 ### Justification and placement
 
 - **Justify.** With `align: "justify"`, each line other than a paragraph's last is set to the box's width: each of its
@@ -295,6 +324,11 @@ conformance suite, can give others.
   spaces' advances: an overfull line shrinks its spaces that far and overflows the box. A line with no spaces is set at
   its natural width.
 - **Alignment.** Other than justified, each line is placed across the box as `align` says, by its width as set.
+- **Indents.** A paragraph's first line is set `indent` further in. A line that continues a paragraph is set in by
+  `hang`, when it is not `0`, plus the advance of the spaces and tabs the paragraph begins with, so that a continued
+  line of a listing stays under its own code. An inset is taken from the room a line is aligned in, and moves its
+  places for the pointer and the selection with it. It does not narrow the width the lines are broken at, justified to
+  or shrunk to: a layer that insets lines gives breaks, or a box, that leave the room.
 - **Lines.** The lines are `lineHeight × size` apart, `size` the first run's, and placed as one block in the box (less
   its `padding`) as `valign` says, from the top by default; each line's line box (the face's ascent and descent) is
   centred in its pitch. A unit is drawn at its origin from the line's start plus `δ` for each of the line's spaces
@@ -314,10 +348,11 @@ shows its `value`, as a text layer whose `text` is that expression.
 | `mask` | string | A numeric field's places: `_` holds a digit, any other character is a literal. Defaults to `"________"`. |
 | `live` | boolean | If true, free text is committed at every change, not only when the edit ends. |
 | `selectAll` | boolean | If true, a click begins the edit with all of its text selected, instead of the caret where it was clicked. |
-| `activate` | string | `"click"` (the default): a click begins the edit; `"doubleClick"`: a double click, Enter, Space or F2 does. |
+| `activate` | string | `"click"` (the default): a click begins the edit; `"doubleClick"`: a double click, Enter, Space or F2 does; `"key"`: none of those does ([Beginning an edit](#beginning-an-edit)). |
 | `multiline` | boolean | If true, free text is edited over several lines, as [Multi-line input](#multi-line-input) defines. Ignored without `text`. |
 | `scroll` | string | A multi-line input's: the state member that holds its vertical scroll offset, in design units. |
 | `contentHeight` | string | A multi-line input's: the state member the runtime writes its text's height to, in design units. |
+| `decorate` | Expression or `{ "fn" }` | A multi-line input's: the function that styles its text, as [Decorated input](#decorated-input) defines. |
 | `caret`, `selection`, `selectionText` | Color | The caret's colour, the selection's, and the selected text's. |
 | `selectionAlpha` | number | The selection's opacity. Defaults to `0.35`. |
 
@@ -334,6 +369,16 @@ A press that begins an edit puts the caret where it was pressed, with nothing se
 that has not yet laid out the field's text when it is pressed keeps the press and places the caret there as soon as the
 text is laid out; a key before then acts at the text's end, and MUST NOT replace the text. Select all drops a press
 still to be placed.
+
+### Beginning an edit
+
+Besides a click, a double click or keys, as `activate` says, an edit begins when a handler of the instance asks for it
+with [`$edit`](/spec/interaction#beginning-an-edit), and F2 begins that of a
+[selected option](/spec/input#selected-options). An input with `"activate": "key"` begins an edit in these two ways
+only, as a name that is renamed is: a press on it is its instance's, as if the layer had no input, and Tab, Enter and
+Space do not reach it. Unlike a double-click field's, its edit commits when it ends with the text unchanged too.
+
+While an instance's view has a truthy member `disabled`, none of its inputs begins an edit, in any way.
 
 ### Multi-line input
 
@@ -375,6 +420,81 @@ edited or not. A layer with `runs` is laid out in its first run's style, as its 
   in design units, to the members `scroll` and `contentHeight` name, as a state patch after that frame.
 - **Draw list.** Each line's glyphs are placed on its own baseline in the layer's [runs op](/spec/draw-list#runs), and
   each line of the selection and the caret is a fill. A runtime MAY leave out of the op the lines outside the box.
+
+### Decorated input
+
+A multi-line input with `decorate` draws its text styled - headings, emphasis, code, marks that show only near the
+caret - while its value stays the plain source: the caret, the selection, the clipboard, undo and what is committed are
+places in that text. The format knows nothing of any markup language.
+
+```json
+"input": { "text": true, "multiline": true, "value": "s.body", "commit": "({ body: v })",
+           "decorate": { "fn": "markdown#decorate" } }
+```
+
+`decorate` is an expression in which `text`, `caret` and `state` are in scope, or `{ "fn": … }`, a
+[module's function](/spec/document#code-modules) called `f(text, caret, state)`. It is called for **one paragraph at a
+time**, the text between two line feeds:
+
+| Argument | Value |
+|---|---|
+| `text` | The paragraph, without its line feed. |
+| `caret` | The caret's offset in it, in UTF-16 code units, from 0 to `text.length`; `null` when the caret is in another paragraph, or the input is not edited. |
+| `state` | What the paragraph before returned as its `state`; `null` for the first. |
+
+It returns an array of spans, or `{ "spans": [...], "state": any JSON }`, whose `state` is handed to the next paragraph
+(an open code fence, a list's depth), `null` when it is left out. A span is `{ "from", "to", "style" }`, `from` and
+`to` UTF-16 offsets in the paragraph, held to it. Spans may overlap: each stretch's style is the styles of the spans
+over it laid one on another in the array's order, member by member. Every member of a style is optional, and a value of
+another kind than its member's is ignored:
+
+| `style` member | Value |
+|---|---|
+| `font` | A font family, as a layer's `font`. |
+| `size` | In design units, above 0. |
+| `weight` | 1 to 1000. |
+| `italic` | `true`: the family's italic face. |
+| `color` | A colour, or `"$key"`, the view's member `key`. |
+| `background` | A colour or `"$key"`, filled behind the stretch, line by line, as high as its face's line box. |
+| `radius` | The background's corner radius, in design units. |
+| `hidden` | `true`: the stretch takes no room, is not drawn, is no break opportunity, and has no caret stop inside it; its two edges are stops. |
+| `block` | The paragraph's block, of any span in it, whatever its stretch; later spans' members over earlier ones'. |
+
+A **block** sets a paragraph as a whole:
+
+| `block` member | Value |
+|---|---|
+| `indent` | The inset of its lines from the left, in design units, wrapped lines included. |
+| `before`, `after` | The space above and below the paragraph. |
+| `panel` | `{ "color", "radius", "pad" }`: a fill across the input's box, less its `padding`, behind the paragraph. Paragraphs that follow one another with an equal panel share one. `pad` is the room above its first line, below its last, and left and right of its text, added to `indent`. |
+
+An empty paragraph's line takes the style of all its spans, such as `{ "from": 0, "to": 0, "style": … }`.
+
+**Purity.** The function reads its arguments, its module's constants, `token()` and `env`, and not the component's
+state: a colour that follows the state is written `"$key"`. It MUST give the same answer for the same arguments,
+tokens and environment. A runtime calls it again for a paragraph only when its text, the caret in it or the incoming
+state differs, and for all of them when the definition, the tokens or an `env` it reads change. A call has the
+[budget](/spec/expressions#results-and-errors) of an expression. A call that fails, or returns something else, leaves
+its paragraph plain, handing on the state it got, and is reported.
+
+**Spreading a change.** When a new state reaches far, a runtime MAY spread it over frames: in one update it asks at
+most 64 paragraphs only because their incoming state changed, the others keeping their decoration, and each frame after
+carries the change on until it reaches the end or a paragraph hands on the state it did before. It asks for frames
+until then. A call that exceeds its budget ends that update's calls, and is not made again until its paragraph changes.
+While the pointer is held on the input the decorations stay as they were at the press, so that what is pointed at does
+not move, and follow the caret once it is let go.
+
+**Limits.** A paragraph takes its first 2000 spans, and at each place the last 32 over it apply. A runtime keeps at
+least 1023 distinct styles and 256 distinct panels of the paragraphs shown, and MAY draw further ones plain. Sizes and
+a block's lengths are held to at most 100 000.
+
+**Layout.** A line is as tall as the tallest visible run on it, its size times the layer's `lineHeight`; the runs of a
+line share one baseline, their greatest ascent and descent centred in it. A line with nothing visible is as tall as its
+hidden runs. Left and Right, by characters and by words, step over a hidden stretch. Up, Down, Page Up and Page Down
+keep the goal x across lines of any height. A click takes the nearest caret stop, one of the block's in the space above
+it or in its panel's `pad`; where a hidden stretch ends a line, the stop after it. In the
+[draw list](/spec/draw-list#runs), panels and backgrounds are fills of the runs op, panels first, before the
+selection and the caret, and each distinct style is one of its spans.
 
 ## Text selection
 
@@ -467,6 +587,9 @@ focus, at the bottom of its line.
   *Informative.* The reference core draws a panel with rounded corners and a soft drop shadow; each row its label at the
   left and its shortcut at the right in the dimmer colour; the highlighted row a rounded fill with an outline; a disabled
   item at 40% opacity.
+
+The host reads, sets and clears the selection ([Selection](/spec/host#selection)). A selection it sets is taken as
+`{ anchor, focus }` and is checked by the next frame like any other; clearing it also closes the menu.
 
 ## Image
 

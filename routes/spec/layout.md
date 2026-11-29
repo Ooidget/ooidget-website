@@ -230,6 +230,18 @@ a column with `scroll.x`, the width becomes the larger of *W* and the same measu
 `basis` or, if that is not given, its design size on that axis. Its `min`, `max` and margins are not counted. A grid
 does not change size. Every box is then offset by minus the value of `scroll.x` and `scroll.y`.
 
+### Virtual lists
+
+A widget with `"virtual": true` builds only those of its children that are in sight, so that a list of many rows costs
+what its visible rows do. Its children are listed, their views computed, their `when` evaluated and their boxes placed
+as any widget's are, and every one counts towards the content's size (`ui.contentW`, `ui.contentH`). Then a child whose
+box lies wholly outside the widget's box - past one of its edges, not merely touching it - is not built, with all its
+descendants: it is not drawn, hit, focused or part of the accessibility tree, it hears no events, and a
+[text selection](/spec/layers#text-selection) with an end in it is dropped. State the child has written is kept, as for
+any instance, and it is built again when its box comes back into sight. A runtime MUST NOT build a child that is
+wholly outside, since what is built shows in the draw list. A virtual widget usually also has `clip` and
+[`scroll`](#scrolling).
+
 ### Collapsing
 
 When the items' sizes after growing, together with their gaps, exceed the container's main size, the excess is taken

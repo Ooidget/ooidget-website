@@ -78,7 +78,8 @@ has no `fallback` ([Fallbacks](/spec/extensions#fallbacks)), or it is a host-dra
 component, and a layer of an [extension's kind](/spec/extensions#names) that is drawn, give a group. Groups nest to
 any depth.
 
-While the runtime's [context menu](/spec/layers#context-menu) over selected text is open, it is the last of the groups
+While a menu the runtime draws - its [context menu](/spec/layers#context-menu) over selected text, or a
+[part's](/spec/interaction#part-menus) - is open, it is the last of the groups
 drawn over everything else, after the root's own ops: a group whose `path` is `"#menu"`, its `rect` the menu's box, its
 ops shape and text ops.
 

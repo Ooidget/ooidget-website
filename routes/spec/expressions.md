@@ -79,6 +79,7 @@ An expression is evaluated with exactly these bindings in scope, in addition to 
 | `tokens` | object | Each design token's resolved value, keyed by its dotted name, under the active themes. Read-only. |
 | `platform` | string | The system the host runs on: `"macos"`, `"windows"`, `"linux"`, `"ios"`, `"android"`, `"web"`, or `""` when the host does not say. A component follows its conventions with it (where a window's buttons sit and how they look, which modifier its shortcuts use); it is never a reason to draw content differently. |
 | `desktop` | string | On `"linux"`, the desktop the host runs in, from `XDG_CURRENT_DESKTOP`'s first entry in lower case (`"gnome"`, `"kde"`, …); `""` elsewhere or when unknown. |
+| `windowFrame` | string | Who draws the window's frame, its title bar, buttons, edges and shadow: `"system"`, the platform, so the component draws no window buttons of its own; or `"app"`, the component draws them. Absent when the host does not say, as outside a window. |
 | `windowButtons` | object | Where the system puts a window's own buttons: `{ "side": "left" \| "right", "order": [...] }`, the order a list of `"close"`, `"minimise"` and `"maximise"` from the window's edge inwards, only those the system shows. A host gives what the system is set to (GNOME's button layout, macOS's left close-minimise-zoom, Windows' right close-maximise-minimise); absent when it cannot tell. |
 
 ## Globals
@@ -100,7 +101,7 @@ In addition, the global object MUST provide these functions:
 | `alpha(c, a)` | The colour `c` with its alpha replaced by `a` (0..1), as a `#rrggbbaa` string. |
 | `lighten(c, d)`, `darken(c, d)` | The colour `c` with its OKLCH lightness (CSS Color 4) raised or lowered by `d` (0..1, clamped to 0..1), hue and chroma kept, mapped into sRGB by clipping each channel. |
 | `luminance(c)` | The relative luminance of the colour `c` as WCAG 2 defines it, 0..1, ignoring alpha. |
-| `measure(text, size, family)` | The width of `text` in design units, set at `size` design units in `family` at weight 400: the sum of its characters' advances, as a [text layer](/spec/layers) lays it out, without kerning. `family` is a CSS `font-family` list; when it is absent or empty, the runtime's default family. |
+| `measure(text, size, family, weight)` | The width of `text` in design units, set at `size` design units in `family` at `weight`: the sum of its characters' advances (its UTF-16 code units', each on its own), as a [text](/spec/layers#text) or runs layer of that `font` and `weight` lays it out, without kerning or letter-spacing. `family` is a CSS `font-family` list; when it is absent or empty, the runtime's default family. `weight` is a CSS `font-weight`, its fraction dropped, held to 0..1000; absent or 0, it is 400. |
 | `capHeight(size, family)` | The cap height of `family`'s first available face at `size` design units, weight 400, in design units: the height of a flat capital above the baseline. `family` as for `measure`. |
 
 The two text functions MUST give the same numbers as the runtime's own text layout gives the same text, so a drawing

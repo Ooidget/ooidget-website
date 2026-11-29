@@ -43,6 +43,7 @@ document MUST NOT use both names in one object.
 | `key(s, k)` | view, key event | A key is pressed while the instance has focus. `k` is `{ key, code, shift, ctrl, alt, meta }` with the values of the DOM `KeyboardEvent` [[UIEVENTS](/spec/references#uievents)]. |
 | `focus(s)`, `blur(s)` | view | The instance gains or loses focus. |
 | `context(s, ui)` | view, pointer state | A secondary press or a long press occurs on the instance. |
+| `menu(s, id, ui)` | view, the item's `id`, pointer state | An item of the instance's [part menu](#part-menus) is chosen. |
 
 A handler returns a [state patch](/spec/terminology), or `undefined` for no change. A returned value that is not an
 object is ignored. An event is delivered to the topmost instance under the pointer whose interaction has a handler
@@ -53,6 +54,36 @@ for it. An instance without such a handler lets the event pass to its parent.
 A state patch MAY carry a **command** for the host in two members: `$cmd`, a string, and `$args`, any JSON value.
 The runtime removes them from the patch, applies the rest, and passes the host `{ "method": $cmd, "params": $args,
 "from": path }`. A host that does not know the command ignores it.
+
+## Part menus
+
+A returned patch MAY carry `$menu`, an array of items, which asks for a menu for the instance, usually from its
+`context` handler:
+
+```js
+({ context() { return { $menu: [{ id: "rename", label: "Rename" }, { separator: true }, { id: "drop", label: "Remove" }] } },
+   menu(s, id) { return id === "rename" ? { $edit: true } : { $cmd: "remove", $args: { id: s.id } } } })
+```
+
+An item is `{ id, label, shortcut?, enabled? }`, `id` and `label` strings, `enabled` true by default and `shortcut` a
+label only; or `{ separator: true }`. The runtime removes `$menu` from the patch and either
+
+- **draws it**, as it draws its [context menu](/spec/layers#context-menu) - the same look, place, pointer and keys -,
+  leaving out an item with no `id` or no `label`. It opens at the pointer while the pointer is in the root's area, and
+  otherwise (a menu asked for by a key) at the centre of the instance. Or
+- **gives it to the host** as the [command](#commands) `{ "method": "$menu", "params": { "items", "x", "y" }, "from":
+  path }`, `items` as returned and `x`, `y` the pointer's position in the root's design units.
+
+Choosing an item, in either, calls the instance's `menu(s, id, ui)` with its `id`; closing the menu calls nothing.
+
+## Beginning an edit
+
+A returned patch MAY carry `$edit: true`, which begins the edit of the instance's input - its first layer with an
+`input`, one with [`"activate": "key"`](/spec/layers#beginning-an-edit) included - as when a menu or a key renames
+something. The runtime removes `$edit`, applies the rest of the patch and its command, then begins the edit, with the
+input's `value` read from the view as the patch left it, free text all selected. An edit under way is committed
+first. Nothing happens for an instance with no input, or whose view's `disabled` is truthy, or for a value of
+`$edit` other than `true`.
 
 ## Shared interactions
 

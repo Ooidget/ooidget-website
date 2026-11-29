@@ -11,6 +11,13 @@ order: 91
 
 Changes to the Editor's Draft of 7 November 2026, since 27 October:
 
+- Specified what the reference core had and the text lacked: [`measure`](/spec/expressions#globals) with a weight;
+  [given breaks](/spec/layers#given-breaks), `indent`, `hang`, `tabSize` and computed runs;
+  [part menus](/spec/interaction#part-menus) (`$menu`) and [`$edit`](/spec/interaction#beginning-an-edit); inputs
+  activated by key, and disabled instances not edited; the [selected option's keys](/spec/input#selected-options) and
+  the `aria` member; [motions](/spec/motion#motions-and-children) in children's frames and `when`;
+  `env.windowFrame`; the host's [reading and setting of a selection](/spec/host#selection) and the `input.menu`
+  command; [virtual lists](/spec/layout#virtual-lists); and [decorated input](/spec/layers#decorated-input).
 - [Text](/spec/layers#text): a soft hyphen on a line of runs - which breaks nowhere - is drawn nowhere and has no
   advance, as in a paragraph and a multi-line input, where it is drawn only where a line breaks at it. It was drawn as
   the face draws U+00AD, with its advance: a single-line runs layer's glyphs after one move left by that advance. A

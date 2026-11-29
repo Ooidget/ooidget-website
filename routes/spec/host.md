@@ -59,6 +59,19 @@ painter compiled ahead of time if it produces the same pixels as the source.
 
 The host receives each [command](/spec/interaction#commands) an interaction returns.
 
+A host that shows menus itself receives a part's menu as the command
+[`$menu`](/spec/interaction#part-menus) and answers with the item chosen. A secondary press that is not on
+[selectable text](/spec/layers#context-menu), on the field being edited or on a focusable instance whose input a click
+begins, gives the command `input.menu`, from that instance, with `{ x, y, cut, copy, paste, selectAll, undo }`: the
+point in the host's units, and whether each of those commands can act now. A field not yet edited begins its edit
+first, its caret at the point. The host shows its own menu and gives the choice back to the runtime as an editing
+command.
+
+## Selection
+
+A runtime MUST let its host read the root's [text selection](/spec/layers#text-selection) - its anchor and focus, or
+none - and the text a copy of it would give, and set or clear it.
+
 ## Clipboard
 
 The runtime reads and writes the platform's clipboard through the host, as text. When the user copies - an edited

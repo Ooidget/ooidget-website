@@ -8,7 +8,8 @@ order: 32
 # Motion
 
 A widget's `motions` member names values that follow a target in the view over time. These values are used for
-drawing only. Examples are an indicator that eases to a new position and a meter's falling peak.
+drawing and for [placing children](#motions-and-children). Examples are an indicator that eases to a new position, a
+meter's falling peak and a sidebar that slides out.
 
 ```json
 "motions": {
@@ -34,6 +35,14 @@ The steps below are normative, so that every runtime draws the same value at the
 cases of the [conformance suite](/spec/conformance) step them on a fixed clock. The host supplies the time *now*, in
 milliseconds, and each frame reports whether anything is still moving. Numbers are IEEE 754 double-precision values
 [[IEEE-754](/spec/references#ieee-754)].
+
+## Motions and children
+
+A widget's motions are `m` also in its children's entries: in each member of a child's `frame` and `frameItem`, and in
+its `when` (a repeated child's evaluated against its item's view, with the parent's `m`). So a part can slide to a new
+place, and stay until it has left. Each frame, a runtime steps the motions before it evaluates these, and while one is
+moving, it places the children again at every frame. `m` is not in scope in a child's `x`, `y` or `basis`, in the
+parent's `scroll`, or in its `layout`.
 
 ## Stepping a motion
 

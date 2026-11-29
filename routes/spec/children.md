@@ -17,9 +17,9 @@ A widget's `children` are interactive instances of other components, drawn after
 | `use` | string | yes | The component's name. |
 | `props` | object | no | Values placed over the child's initial state. |
 | `bind` | object | no | An object of the form `{ childKey: parentKey }`. The child's member `childKey` *is* the parent view's member `parentKey`, for both reading and writing. |
-| `when` | Expression&lt;boolean&gt; | no | The child exists only while this is true. It is evaluated against the parent's view, or against the item's view for a repeated child. |
+| `when` | Expression&lt;boolean&gt; | no | The child exists only while this is true. It is evaluated against the parent's view, or against the item's view for a repeated child, with the parent's [motions](/spec/motion#motions-and-children) as `m`. |
 | `x`, `y` | Expression&lt;number&gt; | no | The child's position at its design size, used when it has no `frame` and the parent has no `layout`. Defaults to `0`. |
-| `frame` | [Frame](/spec/layers#frames) | no | The child's box, anchored to the parent's edges and evaluated against the parent's view. |
+| `frame` | [Frame](/spec/layers#frames) | no | The child's box, anchored to the parent's edges and evaluated against the parent's view, with its [motions](/spec/motion#motions-and-children) as `m`. |
 | `each` | string | no | The name of an array member of the parent view. The child is repeated once for each element of that array. |
 | `bindItem` | object | no | For a repeated child, an object of the form `{ childKey: itemField }` that binds a child member to a field of its array element. |
 | `frameItem` | Frame | no | For a repeated child, its frame, evaluated against the item's view. |

@@ -206,6 +206,8 @@ embedding, and SHOULD keep the font's `license` asset beside it.
 | `defs` | string | no | An SVG fragment of definitions (gradients, patterns, filters) that this widget's SVG layers share. |
 | `role` | string | no | The instance's [WAI-ARIA role](/spec/input#accessibility). |
 | `label` | Expression&lt;string&gt; | no | The instance's accessible name. |
+| `aria` | object | no | WAI-ARIA states and properties of the instance, each an Expression or a literal, named without `aria-`, such as `{ "selected": "s.id === s.current" }`. See [Accessibility](/spec/input#accessibility). |
+| `virtual` | boolean | no | If true, only the children in sight are built, as [Virtual lists](/spec/layout#virtual-lists) defines. Defaults to `false`. |
 | `minSize`, `maxSize`, `aspect` | | no | The smallest and largest layout of a root instance, and the proportions it keeps. See [Adapting to the container](/spec/layout#adapting-to-the-container). |
 | `scaling` | object | no | `{ min, max, base? }`, which sets how far the instance scales as a whole with its area. |
 
