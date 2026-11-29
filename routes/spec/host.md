@@ -81,8 +81,8 @@ as an editing command. Any other secondary press the text menu does not take is 
 A runtime MUST let its host read the root's [text selection](/spec/layers#text-selection) - its anchor and focus, or
 none - and the text a copy of it would give, and set or clear it.
 
-*Informative.* The reference core's C API and WebAssembly module do not yet give or set the selection, so neither they
-nor the web runtime, whose build of the core has no text selection, meet this. The core's C++ interface does.
+*Informative.* The reference core's C++ and C interfaces and its WebAssembly module give and set it. The web runtime
+does not meet this: its committed build of the core, on 29 November 2026, predates text selection.
 
 ## Clipboard
 

@@ -23,12 +23,13 @@ each operation a name and types of its own. State, patches, commands, environmen
 *This table and the notes marked "Today" are informative.* They describe two implementations on 29 November 2026, read
 from their sources: **native**, the C interface `ooidget_app` over ooidget-native (Windows, macOS, and Linux on
 Wayland), which at that date lives in an application's repository and not yet in ooidget-native; and **web**,
-`@ooidget/web`, which mounts one component in an element of a page and has no application host. The web runtime's build
-of the core also predates, and so lacks: multi-line input, paragraph layout, text selection and its menu, `$edit`,
-inputs activated by key, disabled fields, the selected option's keys, given breaks, `indent`, `hang`, `tabSize`,
-computed runs, `measure`'s weight, motions in children's places and decorated input. **Yes** means the operation works
-as this section says unless a note says otherwise; **part** means some of it does; **no** means it is specified here and
-not implemented.
+`@ooidget/web`, which mounts one component in an element of a page and has no application host. The web runtime is being
+rebuilt; what is said of it is its committed build on that date. That build's core predates, and so lacks: multi-line
+input, paragraph layout, italic text, text selection and its menu, `$edit`, inputs activated by double click (a single
+click edits an `"activate": "doubleClick"` field) or by key, the selected option's keys, given breaks, `indent`, `hang`,
+`tabSize`, computed runs, `measure`'s weight, motions in children's places and decorated input. **Yes** means the
+operation works as this section says unless a note says otherwise; **part** means some of it does; **no** means it is
+specified here and not implemented.
 
 | Operation | Native | Web |
 |---|---|---|

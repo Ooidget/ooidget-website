@@ -369,6 +369,9 @@ those of its ancestors, as when nothing is edited, and the edit goes on: a compo
 is edited. Typed control characters are ignored. Pasted free text loses its control characters except tabs, and, in a
 single-line field, its line breaks.
 
+*Informative.* The reference core counts a Backspace at the text's start, or a Delete at its end, as a change, so such
+an edit commits its unchanged text: a defect.
+
 A press that begins an edit puts the caret where it was pressed, with nothing selected (unless `selectAll`). A runtime
 that has not yet laid out the field's text when it is pressed keeps the press and places the caret there as soon as the
 text is laid out; a key before then acts at the text's end, and MUST NOT replace the text. Select all drops a press
@@ -475,13 +478,13 @@ A **block** sets a paragraph as a whole:
 An empty paragraph's line takes the style of all its spans, such as `{ "from": 0, "to": 0, "style": … }`.
 
 **Purity.** The function reads its arguments, its module's constants, `token()` and `env`, and not the component's
-state: a colour that follows the state is written `"$key"`. It MUST give the same answer for the same arguments,
-tokens and environment. A runtime calls it again for a paragraph only when its text, the caret in it or the incoming
-state differs, and for all of them when the definition, the tokens or an `env` it reads change. A call has the
+state: a colour that follows the state is written `"$key"`. It MUST give the same answer for the same arguments, tokens
+and environment. A runtime calls it again for a paragraph only when its text, the caret in it or the incoming state
+differs, and for all of them when the definition, the tokens or an `env` it reads change. A call has the
 [budget](/spec/expressions#results-and-errors) of an expression. A call that throws, exceeds its budget or returns
 nothing (`undefined`) leaves its paragraph plain and hands on the state it got. A call that returns a value of another
 shape - neither an array nor an object, or an object whose `spans` is not an array - leaves its paragraph plain and
-hands on `null`. A runtime reports both.
+hands on `null`. A runtime reports a call that throws, exceeds its budget or returns another shape.
 
 **Spreading a change.** When a new state reaches far, a runtime MAY spread it over frames: in one update it asks at
 most 64 paragraphs only because their incoming state changed, the others keeping their decoration, and each frame after
