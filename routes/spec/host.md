@@ -12,6 +12,9 @@ behaviour, not an API. The reference implementation, the web runtime, is one bin
 [draw list](/spec/draw-list), what the host draws is a [`host` op](/spec/draw-list#host) with its box, its layer and
 the view.
 
+What a platform runtime gives an application that uses it - windows, a loop, files, timers - is the
+[application host interface](/spec/app-host).
+
 ## Component resolver
 
 Given a component name, the host returns the component file, or nothing. A runtime calls the resolver for names that

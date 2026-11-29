@@ -11,6 +11,7 @@ order: 91
 
 Changes to the Editor's Draft of 7 November 2026, since 27 October:
 
+- Added the [application host interface](/spec/app-host): what a platform runtime gives an application.
 - Specified what the reference core had and the text lacked: [`measure`](/spec/expressions#globals) with a weight;
   [given breaks](/spec/layers#given-breaks), `indent`, `hang`, `tabSize` and computed runs;
   [part menus](/spec/interaction#part-menus) (`$menu`) and [`$edit`](/spec/interaction#beginning-an-edit); inputs

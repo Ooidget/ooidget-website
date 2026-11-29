@@ -1,0 +1,323 @@
+---
+title: Application host interface
+description: What a platform runtime gives an application - windows, the app loop, state and commands, input, the clipboard, files, timers, text measuring, images, modules, selection, snapshots and the environment.
+section: Runtimes
+order: 40.5
+---
+
+# Application host interface
+
+An **application** shows components in windows and holds the logic behind them. A **platform runtime** runs it: a
+native one on a desktop, or a web one in a page. This section defines the **application host interface**, the one
+interface that every platform runtime gives an application, so that an application written to it runs on each. It is
+the layer above the [host interface](/spec/host), which is what a runtime's core asks of whatever embeds it.
+
+This section names operations and their behaviour. It defines no programming interface: a binding for a language gives
+each operation a name and types of its own. State, patches, commands, environments and selections are JSON values.
+
+## Status
+
+*This table and the notes marked "Today" are informative.* They describe two implementations on 29 November 2026, read
+from their sources: **native**, the C interface `ooidget_app` over ooidget-native (Windows, macOS, and Linux on
+Wayland), which at that date lives in an application's repository and not yet in ooidget-native; and **web**,
+`@ooidget/web`, which mounts one component in an element of a page and has no application host. The web runtime's build
+of the core also predates multi-line input, paragraph layout, text selection, `$edit` and decorated input. **Yes**
+means the operation works as this section says unless a note says otherwise; **part** means some of it does; **no**
+means it is specified here and not implemented.
+
+| Operation | Native | Web |
+|---|---|---|
+| [App loop](#the-app-loop) and posting to the UI thread | yes | no (the page's own loop) |
+| [Windows](#windows): create, title, size, minimum size, close, headless | yes | no |
+| Window frame the application asks for (`"app"`) | no | no |
+| [Root component](#the-root-component): choose, switch, themes | yes | part: chosen at mounting; themes |
+| [State](#state): set, get, change reporting | part | part |
+| Calling a component's [method](/spec/interface#methods) | no | yes |
+| [Commands](#commands) | part | yes |
+| [Resize reporting](#resizing) | yes | part: the element's size followed, not reported |
+| [Pointer, wheel, keys, typed text](#input) | part | part |
+| Input method composition (IME) | part | no |
+| [Field menu and host menus](#menus) | no | part |
+| [Clipboard](#clipboard) | yes | part |
+| [File dialogs](#file-dialogs) | no | no |
+| [File drop](#file-drop) | no | no |
+| [Timers](#timers) | no | no (the page's own) |
+| [Text measuring](#text-measuring) | yes | no |
+| [Images and the image root](#images) | part | part: an asset base address |
+| [Module calls](#module-calls) | yes | no |
+| [Selection and copy](#selection) | yes | no |
+| [Offscreen snapshots](#snapshots) | yes | no |
+| [Environment](#environment) | yes | part |
+
+*Today.* ooidget-native has file dialogs (the system's panels, through its Win32 layer: the settings portal's file
+chooser on Linux, `NSOpenPanel` and `NSSavePanel` on macOS) and a file-drop helper. `ooidget_app` exposes neither.
+
+## General rules
+
+- **The UI thread** is the thread that created the application. Every operation is called on it, except
+  [posting](#the-app-loop) and [module calls](#module-calls), which any thread may call. Every callback the host makes
+  runs on it.
+- **Errors.** An operation that fails does nothing, answers that it failed, and gives the reason. No operation throws
+  across the interface.
+- **Units.** Sizes and positions are in design units; one design unit is a device-independent pixel at a window's zoom
+  of 1.
+- **Reentrancy.** A callback may call any operation, including closing its window or
+  [switching its root](#the-root-component).
+
+## The app loop
+
+| Operation | Meaning |
+|---|---|
+| create (name, interface face?) | The application, one to a process. The interface face is a font file used as the default family; without one, the platform's. |
+| add font (file, family?) | Another face components may name, by the family the file carries or by the one given. Added before the windows that use it open. |
+| run | Handles input, frames and posted work until the last window closes, or until quit. |
+| quit | Ends the loop. |
+| post (work) | Runs `work` once on the UI thread, soon. Callable from any thread. It answers false, and never runs the work, when the host cannot run it (there is no window). Work it accepts runs exactly once: by the loop, or, if the last window closed first, when the application is freed. |
+
+An application frees its host after the loop ends. A web host's loop is the page's: **run** returns at once, and
+**quit** closes the application's windows.
+
+## Windows
+
+A **window** shows one root component of a [bundle](/spec/document#bundles) and its descendants, filling its area as an
+application root [adapts to its container](/spec/layout#adapting-to-the-container).
+
+| Operation | Meaning |
+|---|---|
+| open (title, width, height, bundle, root) | A shown window of the root, its area `width` × `height`. Fails when the bundle cannot be read or has no component `root`. |
+| open headless (width, height, bundle, root) | A window that is never shown, with its state, commands, measuring and lifetime: for tests and hosts without a screen. |
+| set title (text) | The window's title. |
+| size | Its area's size now. |
+| close | Closes it. The close callback is called once, whoever closed the window, and no callback of the window is called after it; the window is not used again. |
+| on close | The window is going away. |
+
+**Minimum size.** A host MUST NOT let the user resize a window below its root's
+[`minSize`](/spec/document#the-widget-object), when it has one. *Today*, on Wayland and macOS the minimum is read once,
+from the root the window opened with, and a later [root](#the-root-component) does not change it; Windows reads the
+current root's.
+
+**Frame.** A window's **frame** is its title bar, buttons, edges and shadow. It is the **system**'s, drawn by the
+platform as the user set it, or the **application**'s, drawn by the root. The host gives each window which one it has
+as [`env.windowFrame`](/spec/expressions#the-environment). With `"app"`, the root draws the window's buttons, and the
+window's edges resize it. With either, a press on a [region](/spec/input#regions) named `"drag"` moves the window, and
+the [commands](/spec/interaction#commands) `window.minimise`, `window.maximise` and `window.close` do what they name;
+the host performs them and does not pass them to the application. A host MAY define further `window.` commands.
+
+*Today*, native windows have the system's frame, and `"app"` only on a Wayland compositor that draws none (it lacks
+`xdg-decoration`), which is known once the window is shown. An application cannot ask for its own frame. Native hosts
+also perform `window.tile` (the system's tiling menu) and, on Wayland, `window.maximise` with
+`{ "fullScreen": true }` as full screen.
+
+## The root component
+
+| Operation | Meaning |
+|---|---|
+| set root (root, state?) | Shows another component of the window's bundle in place of the root, with `state` as its whole state, or its initial state when none is given. Layouts, focus, the press under way, an edit, the selection and open menus of the old root are let go of. Nothing of the new state is [reported](#state) back. Giving back what **state** answered when a root was last shown returns to it as it was left. |
+| set themes (names) | The bundle's [themes](/spec/styles-tokens#themes) that apply. |
+
+A root switched from inside a callback made while the window handles input or draws a frame takes effect when that
+returns. Until then **set state** and **state** act on the waiting root. State the old root wrote in the same input and
+not yet reported is not reported.
+
+## State
+
+| Operation | Meaning |
+|---|---|
+| set state (patch) | Each member of the patch replaces the root's member of that name; the window is drawn again. The host checks the patch against the root's [props](/spec/interface#props). |
+| state | The root's state now. |
+| call (method, arguments?) | Calls a [method](/spec/interface#methods) the root declares. |
+| on change (patch) | The root's state members that the interface itself wrote - typing, a drag, a toggle, a runtime's own writes such as a multi-line input's [scroll](/spec/layers#multi-line-input) -, as one patch of the members that differ from what the application last saw. Reported after the input or frame that wrote them. A change the application set is never reported. |
+
+Only the root's own members are state to the application; a child's own state is not reported, though **state** MAY
+include it in a member whose name begins with `#`, which an application keeps and gives back unread.
+
+*Today*, native hosts do not check a patch against the props, report no member that was removed, and report what a frame
+wrote with the next input or timed frame. They have no **call**. The web runtime reports the whole state rather than a
+patch.
+
+## Commands
+
+**on command (method, params, from)** gives the application each [command](/spec/interaction#commands) the root or a
+descendant sends, after the host has performed those that are its own ([Windows](#windows), [Menus](#menus)). Besides
+a component's commands, the host sends:
+
+| Method | Params | Meaning |
+|---|---|---|
+| `clipboardFailed` | `{}` | The runtime's own copy (a selection's) did not reach the clipboard. Given from the loop, never from inside the input that copied. |
+
+*Today*, native hosts pass the method and the params, and not `from`.
+
+## Resizing
+
+**on resize (width, height)** reports a window's area when it changes: at most once a frame, with the latest size, just
+before the frame that shows it, so that a state the application sets in answer is drawn in that frame. While the
+user resizes, the host SHOULD set `env.resizing`.
+
+*Today*, native hosts do not set `env.resizing`.
+
+## Input
+
+The host maps the platform's input to the [input model](/spec/input#input-model) and gives it to the runtime. A host
+MUST give it:
+
+- the pointer's moves, presses and releases, with the button, the modifiers held and the pointer's leaving;
+- a secondary press ([Context menu](/spec/layers#context-menu), `context`);
+- the wheel;
+- keys down and up with their modifiers;
+- typed text, apart from keys, as the characters the platform's text input produces;
+- the loss of the window's keyboard focus, which ends an edit.
+
+The runtime returns whether anything changed; the host then draws a frame, and draws further frames while the frame
+says something is [animating](/spec/draw-list#the-draw-list-object), and at the caret's blink while a field is edited.
+It SHOULD show the runtime's [cursor](/spec/host#cursor).
+
+*Today*, native hosts give the left button's presses, the right button's release as the secondary press, vertical wheel
+notches, keys and characters. They give no middle button, horizontal wheel or touch; they do not give the runtime the
+modifiers held during pointer input, so Shift with a press does not extend a selection; and they show no
+[tooltip](/spec/document#the-widget-object), expose no accessibility tree, and pass no focus out of a window's root.
+
+### Input method composition
+
+Text composed by an input method MUST reach an edited field as typed characters when it is committed. A host SHOULD
+show the composition at the caret while it is under way. This version specifies no operation by which the runtime draws
+a composition or tells the host where the caret is.
+
+*Today*, the core has no composition operation. On Wayland, native hosts type what `text-input-v3` commits and show no
+preedit. On Windows they take the system's character messages, which its input methods commit through; this has not
+been checked with an input method. On macOS they type a key's characters and do not use the system's text input
+protocol, so input methods do not compose. The web runtime handles no composition events.
+
+## Menus
+
+- **The text menu** over selected text is the runtime's ([Context menu](/spec/layers#context-menu)).
+- **A part's menu** ([`$menu`](/spec/interaction#part-menus)) is drawn by the runtime, or the host shows it and answers
+  with the item chosen. Native runtimes draw it. A host that shows it receives the command `$menu`.
+- **A field's menu.** A secondary press on an [edited field](/spec/layers#text-input) gives the command
+  [`input.menu`](/spec/host#commands). The host shows its own menu from it and gives the user's choice back to the
+  runtime as an editing command: cut, copy, paste, delete, select all, undo or redo.
+
+*Today*, native hosts draw part menus; they pass `input.menu` to the application and have no operation to give an editing
+command back. The web runtime passes `input.menu` to its page, which can answer it, and shows a part's menu with a
+menu component of the bundle or the page's own menu.
+
+## Clipboard
+
+The host connects the runtime's [clipboard](/spec/host#clipboard) to the system's, as text, for copying and pasting.
+**copy text (text)** puts a text there for the application (a command's "Copy" button), and answers whether the
+clipboard took it. A copy the runtime itself made and the clipboard refused is told as the command
+[`clipboardFailed`](#commands).
+
+*Today*, native Linux uses Wayland's clipboard only. A web host's clipboard answers later, and gives no failure.
+
+## File dialogs
+
+| Operation | Meaning |
+|---|---|
+| open files (window?, title?, filters?, many?, folders?) | The platform's dialog to choose files, or folders. |
+| save file (window?, title?, filters?, suggested name) | The platform's dialog to choose where to save. |
+
+A filter is a label and a list of file name extensions. The answer comes later, on the UI thread: the chosen files, or
+none when the user cancelled. A chosen file has a **name** and gives its bytes to read, and, for a save, takes bytes to
+write. A native host also gives its path. A web host has no paths: an application that is to run on both uses the name
+and the bytes. A dialog belongs to its window and is placed over it.
+
+*Not implemented by any application host.*
+
+## File drop
+
+**on file hover (window, over)** says that files dragged from outside the application are over a window, or have left it.
+**on file drop (window, files)** gives the files dropped there, each as [File dialogs](#file-dialogs) gives a chosen
+file.
+
+*Not implemented by any application host.*
+
+## Timers
+
+| Operation | Meaning |
+|---|---|
+| after (milliseconds, work) | Runs `work` once on the UI thread, no sooner than that. |
+| every (milliseconds, work) | Runs it repeatedly; runs that would pile up while the thread is busy are joined into one. |
+| cancel (timer) | The timer runs no more. |
+
+Timers end with the application. Components have no timers of their own ([Globals](/spec/expressions#globals)).
+
+*Not implemented by any application host*: an application uses its own threads and [post](#the-app-loop).
+
+## Text measuring
+
+| Operation | Meaning |
+|---|---|
+| text width (text, size, family?, weight?) | The width a component's [`measure`](/spec/expressions#globals) gives for the same arguments, with the application's faces. Available without a window, and from a window. |
+| paragraph height (window, text, size, width, family?) | The height the platform's text takes, wrapped at `width`. |
+
+An application that breaks text into lines itself uses **text width**, so that its lines are those the component draws
+([Given breaks](/spec/layers#given-breaks)).
+
+*Today*, native **paragraph height** is the platform canvas's own wrapping, which need not be the runtime's
+[paragraph layout](/spec/layers#paragraph-layout).
+
+## Images
+
+The runtime asks the host for each [asset](/spec/host#assets) by name. **set image root (directory)** lets windows and
+snapshots made afterwards show images from files: a name that is an absolute path is served when it resolves, links
+included, to a regular file under the root; any other is not, and its layer keeps its box and draws nothing.
+**image in root (path)** answers whether a path would be served, without opening the file.
+
+*Today*, native hosts serve no other asset name, bundle's assets included, and refuse a file over 64 MiB. A web host
+resolves names against a bundle's assets or a base address, and has no image root.
+
+## Module calls
+
+| Operation | Meaning |
+|---|---|
+| add modules (bundle) | The bundle's [code modules](/spec/document#code-modules), in place of any added before. |
+| call (module, function, argument) | The module's exported function called with the argument, a JSON value; its result as JSON. |
+
+Calls may come from any thread and run one at a time. The modules run apart from the components', with no access to
+the host, its files or its network, and without the components' text functions and `token`. A call that does not
+exist, or fails, answers why. A host SHOULD allow a call far more time and memory than a component's expression, since
+an application calls with whole documents.
+
+*Today*, native calls have 512 MB of memory and 30 seconds, and the language's standard built-ins, `Date.now` and
+`Math.random` among them.
+
+## Selection
+
+| Operation | Meaning |
+|---|---|
+| selection (window) | The root's [text selection](/spec/layers#text-selection), `{ anchor, focus, text }`, each end `{ path, layer, offset }`, `text` what a copy would give; `null` while nothing is selected. |
+| select (window, selection or `null`) | Sets it, `text` ignored, or clears it; the text menu closes when it is cleared. The next frame drops a selection with an end where no selectable text is. |
+
+An application clears the selection when it replaces what is shown under the same instances, such as a reader turning
+a page.
+
+## Snapshots
+
+**snapshot (bundle, root, state?, themes, width, height, scale, steps, file)** draws a root offscreen, without a window,
+into a PNG `width × scale` by `height × scale` pixels: what a window would show, with the application's faces, image
+root and environment, `state` its whole state. A first frame lays it out and a second draws what settled; then each
+**step** is given to the root and followed by a frame:
+
+- a key by name - `"Tab"`, `"Enter"`, `"Escape"`, `"Home"`, `"End"`, `"Left"`, `"Right"`, `"Up"`, `"Down"`, `"F2"`,
+  `"Menu"` (the context menu key) -, with `"Shift+"` or `"Ctrl+"` before it or not;
+- `{ "click": [x, y] }`, `{ "move": [x, y] }`, `{ "menu": [x, y] }` (a secondary press);
+- `{ "type": text }`;
+- `{ "select": selection }`, or `{ "select": null }`.
+
+An unknown step fails the snapshot, with the reason. The caret is shown for the first blink period after an edit begins
+or its caret moves.
+
+## Environment
+
+The host gives each window the members of [`env`](/spec/expressions#the-environment) that only it knows: `platform`,
+`desktop`, `windowFrame`, `windowButtons`, `dark`, `hover`, `rotary`, `shape` and the user's reduced-motion setting.
+
+| Operation | Meaning |
+|---|---|
+| environment | The members the host gives. `windowFrame` is `"system"` here; a window's own may differ. |
+| override environment (members) | Members that replace the host's for every window and snapshot after, such as another `platform` to preview its conventions. |
+| on environment (environment) | The system's settings changed while the application runs. Every window already has the change and is drawn again. |
+
+*Today*, native hosts give `platform`, `desktop`, `windowFrame` and `windowButtons`; `dark` and changes while running
+only on Linux, from the settings portal; and not reduced motion. The web runtime gives `dark`, `hover` and reduced
+motion, and no `platform`, `desktop`, `windowFrame` or `windowButtons`.
