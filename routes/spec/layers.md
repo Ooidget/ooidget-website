@@ -171,7 +171,7 @@ of its angle; the page writes the outline as a path, the window fills the same p
 | `color` | Color | no | The text colour, a [CSS colour](/spec/effects#colour). Defaults to `#000000`. |
 | `font` | string | no | A CSS `font-family` list [[CSS-FONTS](/spec/references#css-fonts)]. |
 | `weight` | number | no | The CSS `font-weight`, from 1 to 1000. Defaults to `400`. |
-| `style` | string | no | The CSS `font-style`: `"normal"` or `"italic"`. Defaults to `"normal"`. |
+| `italic` | boolean | no | If true, the text is set in the family's italic face (CSS `font-style: italic`). Defaults to `false`. |
 | `align` | string | no | The horizontal alignment within the box, one of `"left"`, `"center"` or `"right"`, or `"justify"` ([Paragraph layout](#paragraph-layout)). Defaults to `"left"`, and to `"center"` for a layer with `runs` that is not laid out in lines (as a [multi-line input](#multi-line-input) or a [paragraph](#paragraph-layout) is). |
 | `alignBy` | string | no | What a line of `runs` is aligned by: `"ink"`, its glyphs' ink - from the left edge of its first glyph's ink to the right edge of its last's, their outer side bearings left out -, or `"advance"`, their advances - from its first glyph's origin to the end of its last one's advance, as CSS aligns text. Defaults to `"ink"` for a layer with `runs` set on one line, and to `"advance"` for a text layer and for lines a runtime lays out (a [paragraph](#paragraph-layout)'s, a [multi-line input](#multi-line-input)'s). |
 | `valign` | string | no | The vertical alignment, one of `"top"`, `"middle"` or `"bottom"`; `"center"` is read as `"middle"`. Defaults to `"middle"`, and to `"top"` for a layer that wraps. |
@@ -208,7 +208,7 @@ lines. A layer with an `input` is no paragraph: its lines are its input's, and t
 
 - **Runs.** The text is a list of runs: a text layer's `text` is one run in the layer's style; a runs layer's spans
   are its runs, each in the layer's style with the span's own over it. A run's style is its `font`, `size`, `weight`
-  and `style` (italic), and its `letterSpacing` and `kern`.
+  and `italic`, and its `letterSpacing` and `kern`.
 - **Units and widths.** The text is a sequence of UTF-16 code units, and the positions in it are counted in them. Each
   unit is measured once, in its own run's style: its advance. The units are placed one after another, each by the
   previous one's advance (and `letterSpacing`), or by its ink (`kern: "optical"`), as on a line of runs. A soft hyphen
@@ -328,7 +328,9 @@ width, as [Justification and placement](#justification-and-placement) says.
   `hang`, when it is not `0`, plus the advance of the spaces and tabs the paragraph begins with, so that a continued
   line of a listing stays under its own code. An inset is taken from the room a line is aligned in, and moves its
   places for the pointer and the selection with it. It does not narrow the width the lines are broken at, justified to
-  or shrunk to: a layer that insets lines gives breaks, or a box, that leave the room.
+  or shrunk to: a layer that insets lines gives breaks, or a box, that leave the room. The one line of a
+  [selectable](#text-selection) layer that is not broken at its box's width takes no `indent`: it is drawn where it
+  would be without `selectable`.
 - **Lines.** The lines are `lineHeight × size` apart, `size` the first run's, and placed as one block in the box (less
   its `padding`) as `valign` says, from the top by default; each line's line box (the face's ascent and descent) is
   centred in its pitch. A unit is drawn at its origin from the line's start plus `δ` for each of the line's spaces
@@ -357,13 +359,15 @@ shows its `value`, as a text layer whose `text` is that expression.
 | `selectionAlpha` | number | The selection's opacity. Defaults to `0.35`. |
 
 While a field is edited, a press elsewhere or Tab commits the edit; Enter commits it, except in a multi-line input;
-Escape ends it without a commit. Left and Right move the caret by a character, with Ctrl (Cmd) by a word; Home and End
-to the text's ends; Backspace and Delete remove a character, with Ctrl a word; Shift with a caret key extends the
-selection. Ctrl (Cmd) with A selects all, with C, X and V copies, cuts and pastes, with Z undoes, and with Shift+Z or
-Y redoes. A runtime MUST pass any other key held with Ctrl or Cmd on as a [key event](/spec/interaction#events), to the
-edited instance's `key` handler and then those of its ancestors, as when nothing is edited, and the edit goes on: a
-component's Cmd+S reaches it while its text is edited. Typed control characters are ignored. Pasted free text loses
-its control characters except tabs, and, in a single-line field, its line breaks.
+Escape ends it without a commit. A commit runs `commit` whether or not the text changed, with one exception: a
+double-click field's free-text edit that ends with no change made to its text, or every change undone, commits nothing.
+Left and Right move the caret by a character, with Ctrl (Cmd) by a word; Home and End to the text's ends; Backspace and
+Delete remove a character, with Ctrl a word; Shift with a caret key extends the selection. Ctrl (Cmd) with A selects
+all, with C, X and V copies, cuts and pastes, with Z undoes, and with Shift+Z or Y redoes. A runtime MUST pass any other
+key held with Ctrl or Cmd on as a [key event](/spec/interaction#events), to the edited instance's `key` handler and then
+those of its ancestors, as when nothing is edited, and the edit goes on: a component's Cmd+S reaches it while its text
+is edited. Typed control characters are ignored. Pasted free text loses its control characters except tabs, and, in a
+single-line field, its line breaks.
 
 A press that begins an edit puts the caret where it was pressed, with nothing selected (unless `selectAll`). A runtime
 that has not yet laid out the field's text when it is pressed keeps the press and places the caret there as soon as the
@@ -375,8 +379,8 @@ still to be placed.
 Besides a click, a double click or keys, as `activate` says, an edit begins when a handler of the instance asks for it
 with [`$edit`](/spec/interaction#beginning-an-edit), and F2 begins that of a
 [selected option](/spec/input#selected-options). An input with `"activate": "key"` begins an edit in these two ways
-only, as a name that is renamed is: a press on it is its instance's, as if the layer had no input, and Tab, Enter and
-Space do not reach it. Unlike a double-click field's, its edit commits when it ends with the text unchanged too.
+only, as a name that is renamed is: a press on it is its instance's, as if the layer had no input, and Enter, Space or
+F2 on that instance, while it has focus, does not begin it.
 
 While an instance's view has a truthy member `disabled`, none of its inputs begins an edit, in any way.
 
@@ -474,8 +478,10 @@ An empty paragraph's line takes the style of all its spans, such as `{ "from": 0
 state: a colour that follows the state is written `"$key"`. It MUST give the same answer for the same arguments,
 tokens and environment. A runtime calls it again for a paragraph only when its text, the caret in it or the incoming
 state differs, and for all of them when the definition, the tokens or an `env` it reads change. A call has the
-[budget](/spec/expressions#results-and-errors) of an expression. A call that fails, or returns something else, leaves
-its paragraph plain, handing on the state it got, and is reported.
+[budget](/spec/expressions#results-and-errors) of an expression. A call that throws, exceeds its budget or returns
+nothing (`undefined`) leaves its paragraph plain and hands on the state it got. A call that returns a value of another
+shape - neither an array nor an object, or an object whose `spans` is not an array - leaves its paragraph plain and
+hands on `null`. A runtime reports both.
 
 **Spreading a change.** When a new state reaches far, a runtime MAY spread it over frames: in one update it asks at
 most 64 paragraphs only because their incoming state changed, the others keeping their decoration, and each frame after
@@ -485,16 +491,15 @@ While the pointer is held on the input the decorations stay as they were at the 
 not move, and follow the caret once it is let go.
 
 **Limits.** A paragraph takes its first 2000 spans, and at each place the last 32 over it apply. A runtime keeps at
-least 1023 distinct styles and 256 distinct panels of the paragraphs shown, and MAY draw further ones plain. Sizes and
-a block's lengths are held to at most 100 000.
+least 1023 distinct styles and 256 distinct panels of the paragraphs shown, and MAY draw further ones plain. A style's
+`size` over 100 000 is ignored, like a value of another kind; a block's lengths and a `radius` are held to 0..100 000.
 
 **Layout.** A line is as tall as the tallest visible run on it, its size times the layer's `lineHeight`; the runs of a
 line share one baseline, their greatest ascent and descent centred in it. A line with nothing visible is as tall as its
 hidden runs. Left and Right, by characters and by words, step over a hidden stretch. Up, Down, Page Up and Page Down
 keep the goal x across lines of any height. A click takes the nearest caret stop, one of the block's in the space above
-it or in its panel's `pad`; where a hidden stretch ends a line, the stop after it. In the
-[draw list](/spec/draw-list#runs), panels and backgrounds are fills of the runs op, panels first, before the
-selection and the caret, and each distinct style is one of its spans.
+it or in its panel's `pad`; where a hidden stretch ends a line, the stop after it. The
+[draw list](/spec/draw-list#runs) says what its runs op holds.
 
 ## Text selection
 
@@ -556,11 +561,12 @@ is the control's, and the pointer and the keys are its as they would be without 
 
 ### Context menu
 
-A secondary press ([Input model](/spec/input#input-model): a right-click, a long press) on selectable text opens the
-runtime's **context menu** at the pointer, and no `context` event is given. On the selection, the menu's Copy is
-enabled; anywhere else on selectable text, the selection is first cleared and Copy is disabled. A secondary press where
-no selectable text is, is the instances' `context` event, as before. While something is selected, Shift+F10 or the menu key (`ContextMenu`) opens the menu at the selection's
-focus, at the bottom of its line.
+While nothing is edited, a secondary press ([Input model](/spec/input#input-model): a right-click, a long press) on
+selectable text opens the runtime's **context menu** at the pointer, and no `context` event is given. On the selection,
+the menu's Copy is enabled; anywhere else on selectable text, the selection is first cleared and Copy is disabled. A
+secondary press where the menu does not open is the instances' `context` event, or the field's
+[`input.menu`](/spec/host#commands). While something is selected, Shift+F10 or the menu key (`ContextMenu`) opens the
+menu at the selection's focus, at the bottom of its line.
 
 - **Items.** Copy, enabled only while something is selected (shown disabled otherwise); a separator; Select All. Then,
   for the instance whose text it opened on and each of its ancestors to the root, each that gives `contextItems`: a

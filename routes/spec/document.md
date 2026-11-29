@@ -95,7 +95,12 @@ painter, belongs in the component's **code module**. The code module is an ECMAS
 
 Wherever this specification accepts an Expression&lt;T&gt;, a document MAY instead give `{ "fn": "name" }`. This
 refers to the code module's export of that name, which is called with the expression's parameters (`s`, `ui`, `m`,
-`env`) and returns the value.
+`env`) and returns the value. An [input](/spec/layers#text-input)'s `commit` and `decorate` have parameters of their own
+([The scope](/spec/expressions#the-scope)): a `commit` export is called `f(s, v)` and a `decorate` export
+`f(text, caret, state)`.
+
+*Informative.* The reference core does not pass `v` to a `commit` export: a defect. A `commit` written as an expression
+has it.
 
 Example: a road drawn from state.
 

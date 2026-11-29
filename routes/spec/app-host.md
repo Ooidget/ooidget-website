@@ -12,6 +12,9 @@ native one on a desktop, or a web one in a page. This section defines the **appl
 interface that every platform runtime gives an application, so that an application written to it runs on each. It is
 the layer above the [host interface](/spec/host), which is what a runtime's core asks of whatever embeds it.
 
+**This section is a draft.** No [conformance profile](/spec/conformance#profiles) includes it, and its requirements
+bind no runtime of this version.
+
 This section names operations and their behaviour. It defines no programming interface: a binding for a language gives
 each operation a name and types of its own. State, patches, commands, environments and selections are JSON values.
 
@@ -21,19 +24,20 @@ each operation a name and types of its own. State, patches, commands, environmen
 from their sources: **native**, the C interface `ooidget_app` over ooidget-native (Windows, macOS, and Linux on
 Wayland), which at that date lives in an application's repository and not yet in ooidget-native; and **web**,
 `@ooidget/web`, which mounts one component in an element of a page and has no application host. The web runtime's build
-of the core also predates multi-line input, paragraph layout, text selection, `$edit` and decorated input. **Yes**
-means the operation works as this section says unless a note says otherwise; **part** means some of it does; **no**
-means it is specified here and not implemented.
+of the core also predates, and so lacks: multi-line input, paragraph layout, text selection and its menu, `$edit`,
+inputs activated by key, disabled fields, the selected option's keys, given breaks, `indent`, `hang`, `tabSize`,
+computed runs, `measure`'s weight, motions in children's places and decorated input. **Yes** means the operation works
+as this section says unless a note says otherwise; **part** means some of it does; **no** means it is specified here and
+not implemented.
 
 | Operation | Native | Web |
 |---|---|---|
 | [App loop](#the-app-loop) and posting to the UI thread | yes | no (the page's own loop) |
 | [Windows](#windows): create, title, size, minimum size, close, headless | yes | no |
-| Window frame the application asks for (`"app"`) | no | no |
-| [Root component](#the-root-component): choose, switch, themes | yes | part: chosen at mounting; themes |
+| [Root component](#the-root-component): choose, switch, themes | part | part: chosen at mounting; themes |
 | [State](#state): set, get, change reporting | part | part |
 | Calling a component's [method](/spec/interface#methods) | no | yes |
-| [Commands](#commands) | part | yes |
+| [Commands](#commands) | part | part: no `clipboardFailed` |
 | [Resize reporting](#resizing) | yes | part: the element's size followed, not reported |
 | [Pointer, wheel, keys, typed text](#input) | part | part |
 | Input method composition (IME) | part | no |
@@ -49,8 +53,9 @@ means it is specified here and not implemented.
 | [Offscreen snapshots](#snapshots) | yes | no |
 | [Environment](#environment) | yes | part |
 
-*Today.* ooidget-native has file dialogs (the system's panels, through its Win32 layer: the settings portal's file
-chooser on Linux, `NSOpenPanel` and `NSSavePanel` on macOS) and a file-drop helper. `ooidget_app` exposes neither.
+*Today.* ooidget-native has file dialogs (the system's panels, through its Win32 layer: the desktop portal's
+`org.freedesktop.portal.FileChooser` on Linux, `NSOpenPanel` and `NSSavePanel` on macOS) and a file-drop helper.
+`ooidget_app` exposes neither.
 
 ## General rules
 
@@ -61,8 +66,12 @@ chooser on Linux, `NSOpenPanel` and `NSSavePanel` on macOS) and a file-drop help
   across the interface.
 - **Units.** Sizes and positions are in design units; one design unit is a device-independent pixel at a window's zoom
   of 1.
-- **Reentrancy.** A callback may call any operation, including closing its window or
-  [switching its root](#the-root-component).
+- **Reentrancy.** A callback may call operations, closing its window or [switching its root](#the-root-component)
+  among them. What would replace what the runtime is working on takes effect after the runtime returns.
+
+*Today*, native hosts defer only a root switch. Setting themes from a command's callback made during input frees the
+tree the core is still using: a defect (a use after free). An application sets themes from [posted](#the-app-loop)
+work instead.
 
 ## The app loop
 
@@ -102,11 +111,11 @@ as [`env.windowFrame`](/spec/expressions#the-environment). With `"app"`, the roo
 window's edges resize it. With either, a press on a [region](/spec/input#regions) named `"drag"` moves the window, and
 the [commands](/spec/interaction#commands) `window.minimise`, `window.maximise` and `window.close` do what they name;
 the host performs them and does not pass them to the application. A host MAY define further `window.` commands.
+This version has no operation by which an application asks for a frame.
 
 *Today*, native windows have the system's frame, and `"app"` only on a Wayland compositor that draws none (it lacks
-`xdg-decoration`), which is known once the window is shown. An application cannot ask for its own frame. Native hosts
-also perform `window.tile` (the system's tiling menu) and, on Wayland, `window.maximise` with
-`{ "fullScreen": true }` as full screen.
+`xdg-decoration`), which is known once the window is shown. Native hosts also perform `window.tile` (the system's tiling
+menu) and, on Wayland, `window.maximise` with `{ "fullScreen": true }` as full screen.
 
 ## The root component
 
@@ -118,6 +127,10 @@ also perform `window.tile` (the system's tiling menu) and, on Wayland, `window.m
 A root switched from inside a callback made while the window handles input or draws a frame takes effect when that
 returns. Until then **set state** and **state** act on the waiting root. State the old root wrote in the same input and
 not yet reported is not reported.
+
+*Today*, native hosts commit an edit under way as they let the old root go: its command reaches the application in the
+middle of the switch, and the state it writes is discarded. They report the new root's initial members with the next
+input, as if the interface had written them.
 
 ## State
 
@@ -132,8 +145,11 @@ Only the root's own members are state to the application; a child's own state is
 include it in a member whose name begins with `#`, which an application keeps and gives back unread.
 
 *Today*, native hosts do not check a patch against the props, report no member that was removed, and report what a frame
-wrote with the next input or timed frame. They have no **call**. The web runtime reports the whole state rather than a
-patch.
+wrote with the next input or timed frame. Until a window's first frame, **state** holds only what the application set,
+or `null`, and a headless window draws no frame, so its **state** never gains the root's initial members. A shown
+window's initial members are reported by **on change** with its first input or timed frame. They have no **call**. The
+web runtime reports the whole state rather than a patch, and its `setState` reports the application's own change unless
+asked to be silent (its `set` does not).
 
 ## Commands
 
@@ -192,13 +208,14 @@ protocol, so input methods do not compose. The web runtime handles no compositio
 - **The text menu** over selected text is the runtime's ([Context menu](/spec/layers#context-menu)).
 - **A part's menu** ([`$menu`](/spec/interaction#part-menus)) is drawn by the runtime, or the host shows it and answers
   with the item chosen. Native runtimes draw it. A host that shows it receives the command `$menu`.
-- **A field's menu.** A secondary press on an [edited field](/spec/layers#text-input) gives the command
-  [`input.menu`](/spec/host#commands). The host shows its own menu from it and gives the user's choice back to the
-  runtime as an editing command: cut, copy, paste, delete, select all, undo or redo.
+- **A field's menu.** A secondary press on a field, when the [host interface](/spec/host#commands) says, gives the
+  command `input.menu`. The host shows its own menu from it and gives the user's choice back to the runtime as an
+  editing command: cut, copy, paste, delete, select all, undo or redo.
 
 *Today*, native hosts draw part menus; they pass `input.menu` to the application and have no operation to give an editing
 command back. The web runtime passes `input.menu` to its page, which can answer it, and shows a part's menu with a
-menu component of the bundle or the page's own menu.
+menu component of the bundle or the page's own menu; its menu component reads an item's `disabled`, not
+[`enabled`](/spec/interaction#part-menus), so an item with `"enabled": false` can be chosen there.
 
 ## Clipboard
 

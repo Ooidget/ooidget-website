@@ -63,17 +63,26 @@ painter compiled ahead of time if it produces the same pixels as the source.
 The host receives each [command](/spec/interaction#commands) an interaction returns.
 
 A host that shows menus itself receives a part's menu as the command
-[`$menu`](/spec/interaction#part-menus) and answers with the item chosen. A secondary press that is not on
-[selectable text](/spec/layers#context-menu), on the field being edited or on a focusable instance whose input a click
-begins, gives the command `input.menu`, from that instance, with `{ x, y, cut, copy, paste, selectAll, undo }`: the
-point in the host's units, and whether each of those commands can act now. A field not yet edited begins its edit
-first, its caret at the point. The host shows its own menu and gives the choice back to the runtime as an editing
-command.
+[`$menu`](/spec/interaction#part-menus) and answers with the item chosen.
+
+A field has a menu of the host's too. A secondary press that does not open the runtime's
+[text menu](/spec/layers#context-menu) gives the command `input.menu`, and no `context` event, in two cases:
+
+- while a field is edited, a press on the edited instance;
+- while nothing is edited, a press on a focusable instance whose input a click begins
+  (`"activate": "click"`). Its edit begins first, its caret at the point.
+
+The command is from that instance, with `{ x, y, cut, copy, paste, selectAll, undo }`: the point in the host's units,
+and whether each of those commands can act now. The host shows its own menu and gives the choice back to the runtime
+as an editing command. Any other secondary press the text menu does not take is the instances' `context` event.
 
 ## Selection
 
 A runtime MUST let its host read the root's [text selection](/spec/layers#text-selection) - its anchor and focus, or
 none - and the text a copy of it would give, and set or clear it.
+
+*Informative.* The reference core's C API and WebAssembly module do not yet give or set the selection, so neither they
+nor the web runtime, whose build of the core has no text selection, meet this. The core's C++ interface does.
 
 ## Clipboard
 

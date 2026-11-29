@@ -54,7 +54,7 @@ Changes to the Editor's Draft of 7 November 2026, since 27 October:
   steps may type `text` ([Conformance](/spec/conformance#tests)).
 - Added [Paragraph layout](/spec/layers#paragraph-layout): a text or runs layer with `breaking` (`"greedy"` or
   `"optimal"`, Knuth and Plass's total fit, with its parameters and their defaults) or `align: "justify"` is broken
-  into lines by the runtime, its runs measured each in its own style (the new `style`, italic or normal), at spaces,
+  into lines by the runtime, its runs measured each in its own style (the new `italic`), at spaces,
   tabs and soft hyphens; an optimal breaking that fits nothing within `tolerance` is searched again within
   `finalTolerance`, TeX's final pass, which sets a word wider than the box on an overfull line, and only then breaks
   greedily. A wrapped text's lines are `lineHeight × size` apart, `1.35` by default, which settles the line pitch of

@@ -30,6 +30,8 @@ A **conforming runtime** implements one of the profiles below completely, applie
 A runtime states the profile it conforms to and the version of this specification, for example
 "Ooidget 0.1 Interactive".
 
+The [application host interface](/spec/app-host) is a draft that is part of no profile.
+
 ## Tests
 
 The conformance suite (`conformance/` in the repository) holds the following for each test: one or more documents, a

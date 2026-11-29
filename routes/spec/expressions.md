@@ -43,6 +43,10 @@ An expression is evaluated with exactly these bindings in scope, in addition to 
 | `m` | The current values of the instance's [motions](/spec/motion), by name. |
 | `env` | The [environment](#the-environment). |
 
+The expressions of an [input](/spec/layers#text-input) have scopes of their own, without `ui` and `m`: its `value` has
+`s`; its `commit` has `s` and `v`, the edited text; its [`decorate`](/spec/layers#decorated-input) has `text`, `caret`
+and `state`, and no `s`. `env` is in all of them.
+
 ### The pointer state
 
 | Member | Type | Description |

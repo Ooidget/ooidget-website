@@ -157,6 +157,7 @@ whose `type` it does not know.
 | `align` | string | `"left"`, `"center"`, `"right"` or `"justify"`: the layer's, else `"left"`. A justified op is a [paragraph](/spec/layers#paragraph-layout)'s runs op, its lines each set to the width by its `delta`. |
 | `valign` | string | `"top"`, `"middle"` or `"bottom"`: where the text's line box, or a wrapped text's lines, are placed in `rect` ([Text](/spec/layers#text)). The layer's, `"center"` written as `"middle"`; when it gives none or another value, `"top"` for a text that wraps and `"middle"` otherwise. A `runs` op's is the layer's, else `"middle"`, and a paragraph's `"top"`. |
 | `wrap` | boolean | Whether the text wraps to the width of `rect`. |
+| `italic` | boolean | Present, and true, when the layer sets its text in italic. |
 | `clip` | boolean | Present, and true, when the layer clips its text to its box. |
 | `opacity` | number | The layer's opacity. |
 
@@ -171,16 +172,23 @@ A `runs` op has the members of a `text` op except `text` and `wrap`, and:
 
 | Member | Type | Description |
 |---|---|---|
-| `runs` | array | The spans, in order. Each is the layer's members other than `runs`, with the span's own over them, `text` the characters it draws, as UTF-8: its expression evaluated, less a soft hyphen (U+00AD) it is not broken at - a line of runs breaks at none -, a soft hyphen it is broken at given as the hyphen-minus it draws, and a multi-line input's lines joined by U+000A, as below; a paragraph's spans keep their texts as evaluated, soft hyphens and all, which its `lines` index. And `color`, the colour it is drawn in, as a `text` op's. |
+| `runs` | array | The spans, in order. Each is the layer's members other than `runs`, with the span's own over them, `text` the characters it draws, as UTF-8: its expression evaluated, less a soft hyphen (U+00AD) it is not broken at - a line of runs breaks at none -, a soft hyphen it is broken at given as the hyphen-minus it draws, and a multi-line input's lines joined by U+000A, as below (a decorated one's spans are given there too); a paragraph's spans keep their texts as evaluated, soft hyphens and all, which its `lines` index. And `color`, the colour it is drawn in, as a `text` op's. |
 | `lines` | array | A [paragraph](/spec/layers#paragraph-layout)'s lines, in order; absent for any other op. Each is `{ start, end, x, baseline, delta, hyphen }`: the UTF-16 positions in the spans' texts, one after another, of its first unit and of the end of its last one drawn; where its first unit's origin is placed, and its baseline, in the units of `rect`; `δ`, what each of its spaces' advances grows by (negative: shrinks by); and whether it ends at a soft hyphen, drawn as a hyphen-minus after its last unit. |
-| `fills` | array | Boxes drawn under its glyphs, in order, before them; absent when there are none. Each is `{ rect, color, alpha, radius }`: the box, in the units of `rect`; its colour, `"#rrggbb"`; its opacity, 0 to 1; its corners' radius. They are a [selection](/spec/layers#text-selection)'s lines, and an edited field's selection and caret ([Text input](/spec/layers#text-input)). |
+| `fills` | array | Boxes drawn under its glyphs, in order, before them; absent when there are none. Each is `{ rect, color, alpha, radius }`: the box, in the units of `rect`; its colour, `"#rrggbb"`; its opacity, 0 to 1; its corners' radius. They are a [selection](/spec/layers#text-selection)'s lines; a [decorated input](/spec/layers#decorated-input)'s panels, from the top, then its backgrounds, line by line and left to right, one for each stretch of a line with the same background and radius, as high as the line boxes of the faces in it; and an edited field's selection and caret ([Text input](/spec/layers#text-input)), after those. |
 
 A `runs` op's `align` is `"center"` when the layer gives none, as [Text](/spec/layers#text) has it: the spans' line is
-centred in `rect`. A [multi-line input](/spec/layers#multi-line-input)'s op is its one span, its `text` the lines it
-draws, each followed by the next after a U+000A. A paragraph's op (a text layer's is its one span, in the layer's
-style) has its spans' texts as evaluated and its `lines`, and its `align` is `"left"` when the layer gives none; the
-renderer draws each line's units from `start` to `end` in their spans' styles, from `x` on `baseline`, each space
-widened by `delta`, leaving out its soft hyphens, and then its hyphen.
+centred in `rect`. A [multi-line input](/spec/layers#multi-line-input)'s op without `decorate` is its one span, its
+`text` the lines it draws, each followed by the next after a U+000A. A paragraph's op (a text layer's is its one span,
+in the layer's style) has its spans' texts as evaluated and its `lines`, and its `align` is `"left"` when the layer
+gives none; the renderer draws each line's units from `start` to `end` in their spans' styles, from `x` on `baseline`,
+each space widened by `delta`, leaving out its soft hyphens, and then its hyphen.
+
+A [decorated input](/spec/layers#decorated-input)'s op has a span for each distinct style it is drawn in, the input's
+style with the decoration's members over it, its `text` the characters drawn in that style, hidden ones left out. This
+version does not specify the order of those spans, whether spans with no text are given, or among which texts the line
+breaks (U+000A) go. Such an op therefore does not say where each character is drawn.
+
+*Informative.* The reference core's own renderers draw from its structures, which place every character.
 
 ### image
 

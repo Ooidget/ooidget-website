@@ -42,7 +42,7 @@ document MUST NOT use both names in one object.
 | `rotate(s, detents, ui)` | view, detents (positive clockwise), pointer state | A rotary input, such as a crown, bezel or encoder, turns while the instance has focus. If this handler is absent, `wheel` is called with the same value. |
 | `key(s, k)` | view, key event | A key is pressed while the instance has focus. `k` is `{ key, code, shift, ctrl, alt, meta }` with the values of the DOM `KeyboardEvent` [[UIEVENTS](/spec/references#uievents)]. |
 | `focus(s)`, `blur(s)` | view | The instance gains or loses focus. |
-| `context(s, ui)` | view, pointer state | A secondary press or a long press occurs on the instance. |
+| `context(s, ui)` | view, pointer state | A secondary press or a long press occurs on the instance, and opens neither the [text menu](/spec/layers#context-menu) nor a field's [`input.menu`](/spec/host#commands). |
 | `menu(s, id, ui)` | view, the item's `id`, pointer state | An item of the instance's [part menu](#part-menus) is chosen. |
 
 A handler returns a [state patch](/spec/terminology), or `undefined` for no change. A returned value that is not an
