@@ -355,7 +355,9 @@ puts the base address before the name; without one, a name is an address relativ
 | add modules (bundle) | The bundle's [code modules](/spec/document#code-modules), in place of any added before. |
 | call (module, function, argument) | The module's exported function called with the argument, a JSON value; its result as JSON. |
 
-Calls may come from any thread and run one at a time. The modules run apart from the components', with no access to
+Calls may come from any thread. The calls of one module run one at a time; those of different modules MAY run at the
+same time, so an application MUST NOT count on state that one called module shares with another through a module both
+import. The modules run apart from the components', with no access to
 the host, its files or its network, and without the components' text functions and `token`. A call that does not
 exist, or fails, answers why. A host SHOULD allow a call far more time and memory than a component's expression, since
 an application calls with whole documents.

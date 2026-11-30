@@ -178,7 +178,7 @@ of its angle; the page writes the outline as a path, the window fills the same p
 | `wrap` | boolean | no | If true, the text wraps to the width of the box. If absent, the text is a single line. |
 | `breaking` | string | no | `"greedy"` or `"optimal"`: the text is a [paragraph](#paragraph-layout), its lines broken so. Any other value is read as `"greedy"`, as another `align` or `valign` is read as its default. |
 | `lineHeight` | number | no | The distance between a wrapped text's baselines, in ems of its `size`. Defaults to `1.35`. |
-| `runs` | array | no | Styled spans used instead of `text`. Each span is `{ "text": Expression<string>, ...text properties }`. |
+| `runs` | array | no | Styled spans used instead of `text`. Each span is `{ "text": Expression<string>, ...text properties }`; in a [paragraph](#paragraph-layout) a span may be an [inline box](#inline-boxes). |
 | `selectable` | boolean | no | If true, the text can be selected and copied, as [Text selection](#text-selection) defines. |
 | `breaks` | array of number | no | The places the text's lines start, as [Given breaks](#given-breaks) defines: the text is a [paragraph](#paragraph-layout). |
 | `indent` | number | no | A paragraph's: how far each of its paragraphs' first lines is set in, in design units. Defaults to `0`. |
@@ -313,6 +313,32 @@ the text. A start inside a word breaks it there. A given break shows no hyphen, 
 line wider than the box is shrunk, and with `align: "justify"` each line but a paragraph's last is set to the box's
 width, as [Justification and placement](#justification-and-placement) says.
 
+### Inline boxes
+
+A span of a paragraph's `runs` with an `inlineBox` is drawn as a drawing in its line - a formula, an icon, a chip - in
+place of its characters:
+
+| Member | Type | Required | Description |
+|---|---|---|---|
+| `width`, `ascent`, `descent` | number | yes | The box: its advance, and how far it reaches above and below the baseline, in design units. Each is finite and at least `0` (at most `100000`), `ascent + descent` above `0`; a span whose box lacks that is a span of text. |
+| `svg` | string | no | The [SVG fragment](/spec/effects#svg-subset) drawn in the box. Its `currentColor` is the span's `color`, as is the fill it inherits. |
+| `viewBox` | array of 4 numbers | no | The part of the fragment's coordinates drawn onto the box, `[x, y, width, height]`, stretched to it. Without it, the fragment is in design units, its origin at the box's start on the baseline. |
+
+A computed span (`runsExpr`) gives these as values.
+
+- **One unit.** The span's characters are one unbreakable unit, `width` wide: none is measured or drawn as text, there
+  is no break opportunity and no caret stop among them, no space among them stretches, a line feed among them ends no
+  paragraph, and a [given break](#given-breaks) among them is passed over. The characters stay the layer's text: the positions of [Given breaks](#given-breaks) count them, the
+  [selection](#text-selection) takes them whole and copies them, and a double click takes them with the word they stand
+  in. A span with an empty `text` has no box.
+- **Line height.** With `p` the paragraph's pitch (`lineHeight × size`) and `s` its `size`, a line holds a box that
+  reaches at most `p / 2 + 0.3 s` above its baseline and `p / 2 − 0.3 s` below it. A line with a box that reaches
+  further is as much higher on that side - by the greatest such excess of its boxes -, its baseline that much lower for
+  an excess above; the lines after it follow. The rule uses no face's metrics, so an author that paginates by its own
+  measure has the same heights.
+- **Drawing.** The box stands on the line's baseline at its unit's place. A layer's boxes are one [svg
+  op](/spec/draw-list#svg) after its runs op, so over the selection's highlight.
+
 ### Justification and placement
 
 - **Justify.** With `align: "justify"`, each line other than a paragraph's last is set to the box's width: each of its
@@ -331,8 +357,8 @@ width, as [Justification and placement](#justification-and-placement) says.
   or shrunk to: a layer that insets lines gives breaks, or a box, that leave the room. The one line of a
   [selectable](#text-selection) layer that is not broken at its box's width takes no `indent`: it is drawn where it
   would be without `selectable`.
-- **Lines.** The lines are `lineHeight × size` apart, `size` the first run's, and placed as one block in the box (less
-  its `padding`) as `valign` says, from the top by default; each line's line box (the face's ascent and descent) is
+- **Lines.** The lines are `lineHeight × size` apart, `size` the first run's - one with taller
+  [boxes](#inline-boxes) further -, and placed as one block in the box (less its `padding`) as `valign` says, from the top by default; each line's line box (the face's ascent and descent) is
   centred in its pitch. A unit is drawn at its origin from the line's start plus `δ` for each of the line's spaces
   before it; the spaces that hang and the soft hyphens not broken at are not drawn.
 - **Draw list.** A paragraph is a [runs op](/spec/draw-list#runs), with its lines.
@@ -574,7 +600,8 @@ is the control's, and the pointer and the keys are its as they would be without 
   nothing is edited, do the same.
 - **Highlight.** The selected part of each line is drawn under the line's glyphs, as a fill of its runs op: from where
   the selection starts on the line, or the line's start, to where it ends, or the line's end with the spaces it breaks
-  at - and 0.3 em past it when the line ends a paragraph whose line feed is selected -, the line's pitch high. Its colour
+  at - and 0.3 em past it when the line ends a paragraph whose line feed is selected -, the line's height (its pitch,
+  and what its [inline boxes](#inline-boxes) add). Its colour
   is the `selection` design token's, drawn at that colour's alpha when it is below 1 and at 0.35 otherwise; without the
   token, `#3d7bd9` at 0.35.
 - **Copy.** The copied text is each selectable layer's selected part, in order, two line feeds (U+000A) between two
