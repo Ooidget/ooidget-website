@@ -200,9 +200,11 @@ breaks (U+000A) go. Such an op therefore does not say where each character is dr
 | `frames` | integer | The number of frames, `1` for a single image. |
 | `fit` | string | How the image fills `rect`, as CSS `object-fit`: `"fill"`, `"contain"` or `"cover"`; `"fill"` when the layer gives none or another value. |
 | `opacity` | number | The layer's opacity. |
+| `radius` | number or array | The corner radii of `rect`, as the layer gives them. `0` when it has none. |
 
 The renderer draws the asset the host resolves `name` to ([Assets](/spec/host#assets)), fitted to `rect` by `fit`: for a
-filmstrip, the `frame`th of `frames` equal bands from the top. A missing asset draws nothing.
+filmstrip, the `frame`th of `frames` equal bands from the top. What it draws is clipped to `rect` with its corners cut by
+`radius`, as [Image](/spec/layers#image) defines. A missing asset draws nothing.
 
 ### svg
 

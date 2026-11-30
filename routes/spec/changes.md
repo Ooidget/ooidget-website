@@ -12,6 +12,8 @@ order: 91
 Changes to the Editor's Draft of 7 November 2026, since 27 October:
 
 - Added the [application host interface](/spec/app-host): what a platform runtime gives an application.
+- An [image](/spec/layers#image) layer takes `radius`, rounding its box's corners as a rect's, and its
+  [draw list op](/spec/draw-list#image) gives it.
 - Application host: an application may ask for [windows of its own frame](/spec/app-host#windows); `env.windowFrame`
   may be `"overlay"`; `env.windowActive` and `env.windowMaximised` are added, and the region name `"maximise"`.
 - A change of [themes](/spec/styles-tokens#themes) releases a press or key held; an edit under way, the focus and the

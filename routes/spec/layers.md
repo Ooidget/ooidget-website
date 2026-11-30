@@ -612,8 +612,12 @@ The host reads, sets and clears the selection ([Selection](/spec/host#selection)
 | `frames` | integer | no | The number of frames when the image is a **filmstrip**, a stack of frames of equal height from top to bottom. Defaults to `1`. |
 | `frameBy` | string | no | The view member, a number in 0..1, that picks the frame. The frame drawn is `round(v × (frames − 1))`. |
 | `fit` | string | no | The CSS `object-fit`, one of `"fill"` (the default), `"contain"` or `"cover"`. |
+| `radius` | number or [number, number, number, number] | no | The corner radii of the layer's box, as a [shape](#shape)'s `radius` gives a rect's. The picture is clipped to the box with its corners so cut. If absent, the corners are square. |
 
 Assets are PNG, JPEG, WebP or SVG. A missing asset draws nothing.
+
+An image's corners are the `"round"` ones of [Corners](#shape). They are the box's, not the picture's: where `fit` leaves
+a part of the box empty, as `"contain"` may, a corner of the picture within it stays as it is.
 
 ## SVG
 
