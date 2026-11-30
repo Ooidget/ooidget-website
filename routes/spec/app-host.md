@@ -24,8 +24,9 @@ each operation a name and types of its own. State, patches, commands, environmen
 **native**, the C interface `ooidget_app` over ooidget-native (Windows, macOS, and Linux on Wayland); and **web**,
 `@ooidget/web/app`, its application host in a page and, headless, without one. Both run the shared cases of the spec's
 [repository](https://github.com/Ooidget/ooidget-spec) (`conformance/app`) through headless windows, native on Linux;
-the web host was also tried in a window shown by Chrome. Native's windows on screen, Windows and macOS were not part of
-that run: what is said of them is read from the sources. **Yes** means the operation works as this section says unless a
+the web host was also tested in windows shown by a headless Chrome, with the browser's file pickers stood in for. Native's
+windows on screen, Windows, macOS, other browsers and a person's input method were not part of that run: what is said of
+them is read from the sources. **Yes** means the operation works as this section says unless a
 note says otherwise; **part** means some of it does; **no** means it is specified here and not implemented.
 
 | Operation | Native | Web |
@@ -38,17 +39,17 @@ note says otherwise; **part** means some of it does; **no** means it is specifie
 | [Commands](#commands) | part | yes |
 | [Resize reporting](#resizing) | yes | yes |
 | [Pointer, wheel, keys, typed text](#input) | part | part |
-| Input method composition (IME) | part | no |
+| Input method composition (IME) | part | yes |
 | [Field menu and host menus](#menus) | no | part |
 | [Clipboard](#clipboard) | yes | yes |
-| [File dialogs](#file-dialogs) | no | no |
-| [File drop](#file-drop) | no | no |
+| [File dialogs](#file-dialogs) | no | part |
+| [File drop](#file-drop) | no | yes |
 | [Timers](#timers) | no | yes |
-| [Text measuring](#text-measuring) | yes | part: text width; no paragraph height |
-| [Images and the image root](#images) | part | part: no image root; the rest not checked |
-| [Module calls](#module-calls) | yes | no |
+| [Text measuring](#text-measuring) | yes | part: paragraph height needs a page |
+| [Images and the image root](#images) | part | yes: no image root |
+| [Module calls](#module-calls) | yes | part: on the page's thread |
 | [Selection and copy](#selection) | yes | yes |
-| [Offscreen snapshots](#snapshots) | yes | no |
+| [Offscreen snapshots](#snapshots) | yes | part: needs a page; the PNG's bytes |
 | [Environment](#environment) | part | yes |
 
 *Today.* ooidget-native has file dialogs (the system's panels, through its Win32 layer: the desktop portal's
@@ -220,7 +221,9 @@ a composition or tells the host where the caret is.
 *Today*, the core has no composition operation. On Wayland, native hosts type what `text-input-v3` commits and show no
 preedit. On Windows they take the system's character messages, which its input methods commit through; this has not
 been checked with an input method. On macOS they type a key's characters and do not use the system's text input
-protocol, so input methods do not compose. The web runtime handles no composition events.
+protocol, so input methods do not compose. While a field is edited, the web runtime gives the page's focus to a hidden
+text input of its own at the caret: the browser composes into it, it shows the composition there, and what is committed
+is typed into the field. Assistive technology is then given that input rather than the field's part of the drawing.
 
 ## Menus
 
@@ -255,18 +258,25 @@ a promise of whether the clipboard took the text. Without a page (node), the app
 
 A filter is a label and a list of file name extensions. The answer comes later, on the UI thread: the chosen files, or
 none when the user cancelled. A chosen file has a **name** and gives its bytes to read, and, for a save, takes bytes to
-write. A native host also gives its path. A web host has no paths: an application that is to run on both uses the name
-and the bytes. A dialog belongs to its window and is placed over it.
+write. A chosen folder has a name and gives the files in it, those of its folders among them, each named by its path
+within the folder, with `/` between. A native host also gives a path. A web host has no paths: an application that is to
+run on both uses the name and the bytes. A dialog belongs to its window and is placed over it.
 
-*Not implemented by any application host.*
+*Today*, no native application host has them. The web host's dialogs are the browser's: they must be asked for from a
+person's input, take no title and are not placed over a window; one folder is chosen at a time. With the File System
+Access API its pickers are used. Without it, a file input chooses: a cancel is known only where the browser says so
+(elsewhere no answer comes until another dialog is asked for), the filters' extensions are one list without their
+labels, and an empty folder answers none. A save is then a download: the file is given at once, whether or not the
+person wants it, and whether it was saved, and where, cannot be told.
 
 ## File drop
 
 **on file hover (window, over)** says that files dragged from outside the application are over a window, or have left it.
 **on file drop (window, files)** gives the files dropped there, each as [File dialogs](#file-dialogs) gives a chosen
-file.
+file, a dropped folder as a chosen one.
 
-*Not implemented by any application host.*
+*Today*, no native application host has them. The web host says a window has been left before it gives a drop, and takes
+a drop only in a window whose application hears drops.
 
 ## Timers
 
@@ -291,9 +301,10 @@ refuses a delay below 0, above 2147483647 milliseconds (about 24 days, the longe
 An application that breaks text into lines itself uses **text width**, so that its lines are those the component draws
 ([Given breaks](/spec/layers#given-breaks)).
 
-*Today*, native **paragraph height** is the platform canvas's own wrapping, which need not be the runtime's
-[paragraph layout](/spec/layers#paragraph-layout). The web host has no paragraph height. In a page it measures with the
-browser's text; without one it estimates each unit as half the size, except in faces the application added.
+*Today*, **paragraph height** is the platform's own wrapping - a native canvas's, a web host's the browser's -, which
+need not be the runtime's [paragraph layout](/spec/layers#paragraph-layout); the web host has it only in a page. In a
+page the web host measures with the browser's text; without one it estimates each unit as half the size, except in faces
+the application added.
 
 ## Images
 
@@ -302,8 +313,11 @@ snapshots made afterwards show images from files: a name that is an absolute pat
 included, to a regular file under the root; any other is not, and its layer keeps its box and draws nothing.
 **image in root (path)** answers whether a path would be served, without opening the file.
 
-*Today*, native hosts serve no other asset name, bundle's assets included, and refuse a file over 64 MiB. A web host
-resolves names against a bundle's assets or a base address, and has no image root.
+A web host has no image root: it resolves a name against the bundle's [assets](/spec/document#bundles), and any other
+against a base address the application gives.
+
+*Today*, native hosts serve no other asset name, bundle's assets included, and refuse a file over 64 MiB. The web host
+puts the base address before the name; without one, a name is an address relative to the page.
 
 ## Module calls
 
@@ -317,8 +331,9 @@ the host, its files or its network, and without the components' text functions a
 exist, or fails, answers why. A host SHOULD allow a call far more time and memory than a component's expression, since
 an application calls with whole documents.
 
-*Today*, native calls have 512 MB of memory and 30 seconds, and the language's standard built-ins, `Date.now` and
-`Math.random` among them.
+*Today*, calls have 512 MB of memory and 30 seconds, and the language's standard built-ins, `Date.now` and
+`Math.random` among them, in the same code on native hosts and the web. A web call runs on the page's thread, which
+waits for it, and may come from no other.
 
 ## Selection
 
@@ -344,7 +359,12 @@ root and environment, `state` its whole state. A first frame lays it out and a s
 - `{ "select": selection }`, or `{ "select": null }`.
 
 An unknown step fails the snapshot, with the reason. The caret is shown for the first blink period after an edit begins
-or its caret moves.
+or its caret moves. A host without paths gives the PNG's bytes in place of writing `file`.
+
+*Today*, the web host draws a snapshot in a page, and without one answers why it cannot. It draws the runtime's SVG with
+the browser, with the application's and the bundle's faces - a family the application or a window has already is drawn
+with theirs -; an image the page may not read, and a procedural field not yet made, are left out. Nothing a step copies
+reaches a clipboard.
 
 ## Environment
 
