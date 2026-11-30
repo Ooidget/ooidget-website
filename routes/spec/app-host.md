@@ -70,9 +70,8 @@ specified here and not implemented.
 - **Reentrancy.** A callback may call operations, closing its window or [switching its root](#the-root-component)
   among them. What would replace what the runtime is working on takes effect after the runtime returns.
 
-*Today*, native hosts defer only a root switch. Setting themes from a command's callback made during input frees the
-tree the core is still using: a defect (a use after free). An application sets themes from [posted](#the-app-loop)
-work instead.
+*Today*, native hosts defer a root switch and a change of themes until the runtime returns. A change of themes releases
+a press or key held, and ends an edit without committing it: a defect.
 
 ## The app loop
 
@@ -201,7 +200,7 @@ It SHOULD show the runtime's [cursor](/spec/host#cursor).
 
 *Today*, native hosts give the left button's presses, the right button's release as the secondary press, vertical wheel
 notches, keys and characters, and Shift, Ctrl (on macOS, Command too) and Alt as held with the pointer, the wheel and
-keys. They give no middle button, horizontal wheel or touch; they show no
+keys - a wheel notch's for that notch alone -, none once the window is no longer the active one. They give no middle button, horizontal wheel or touch; they show no
 [tooltip](/spec/document#the-widget-object), expose no accessibility tree, and pass no focus out of a window's root. On
 Linux and macOS they are not told the loss of the window's keyboard focus, so it ends no edit: a defect.
 
