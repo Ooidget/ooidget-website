@@ -122,16 +122,27 @@ menu) and, on Wayland, `window.maximise` with `{ "fullScreen": true }` as full s
 
 | Operation | Meaning |
 |---|---|
-| set root (root, state?) | Shows another component of the window's bundle in place of the root, with `state` as its whole state, or its initial state when none is given. Layouts, focus, the press under way, an edit, the selection and open menus of the old root are let go of. Nothing of the new state is [reported](#state) back. Giving back what **state** answered when a root was last shown returns to it as it was left. |
+| set root (root, state?) | Shows another component of the window's bundle in place of the root, with `state` as its whole state, or its initial state when none is given. The old root is [left](#leaving-a-root) first; then its layouts, focus, the press under way, the selection and open menus are let go of. Nothing of the new state is [reported](#state) back. Giving back what **state** answered when a root was last shown returns to it as it was left. |
+| on root (root) | A root asked for by **set root** is shown. Every **on command** and **on change** before it was the old root's; those after it are the new one's. |
 | set themes (names) | The bundle's [themes](/spec/styles-tokens#themes) that apply. |
 
 A root switched from inside a callback made while the window handles input or draws a frame takes effect when that
-returns. Until then **set state** and **state** act on the waiting root. State the old root wrote in the same input and
-not yet reported is not reported.
+returns; any other, before **set root** returns.
 
-*Today*, native hosts commit an edit under way as they let the old root go: its command reaches the application in the
-middle of the switch, and the state it writes is discarded. They report the new root's initial members with the next
-input, as if the interface had written them.
+### Leaving a root
+
+A switch MUST NOT lose what the person typed. Before the old root is replaced, the host:
+
+1. ends an edit under way with a [commit](/spec/layers#text-input), as the window's loss of keyboard focus does, giving
+   the application its commands ([Commands](#commands));
+2. [reports](#state) every member the old root wrote and the application has not yet been told of, those written in the
+   input that asked for the switch among them.
+
+From the call of **set root** on, in these callbacks too, **set state** and **state** act on the waiting root: what is
+told here comes from the commands' params and the change's patch. A root asked for in them is shown in place of the one
+waiting.
+
+*Today*, native hosts report the new root's initial members with the next input, as if the interface had written them.
 
 ## State
 
@@ -189,9 +200,10 @@ says something is [animating](/spec/draw-list#the-draw-list-object), and at the 
 It SHOULD show the runtime's [cursor](/spec/host#cursor).
 
 *Today*, native hosts give the left button's presses, the right button's release as the secondary press, vertical wheel
-notches, keys and characters. They give no middle button, horizontal wheel or touch; they do not give the runtime the
-modifiers held during pointer input, so Shift with a press does not extend a selection; and they show no
-[tooltip](/spec/document#the-widget-object), expose no accessibility tree, and pass no focus out of a window's root.
+notches, keys and characters, and Shift, Ctrl (on macOS, Command too) and Alt as held with the pointer, the wheel and
+keys. They give no middle button, horizontal wheel or touch; they show no
+[tooltip](/spec/document#the-widget-object), expose no accessibility tree, and pass no focus out of a window's root. On
+Linux and macOS they are not told the loss of the window's keyboard focus, so it ends no edit: a defect.
 
 ### Input method composition
 
