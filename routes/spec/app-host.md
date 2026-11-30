@@ -20,39 +20,36 @@ each operation a name and types of its own. State, patches, commands, environmen
 
 ## Status
 
-*This table and the notes marked "Today" are informative.* They describe two implementations on 29 November 2026, read
-from their sources: **native**, the C interface `ooidget_app` over ooidget-native (Windows, macOS, and Linux on
-Wayland), which at that date lives in an application's repository and not yet in ooidget-native; and **web**,
-`@ooidget/web`, which mounts one component in an element of a page and has no application host. The web runtime is being
-rebuilt; what is said of it is its committed build on that date. That build's core predates, and so lacks: multi-line
-input, paragraph layout, italic text, text selection and its menu, `$edit`, inputs activated by double click (a single
-click edits an `"activate": "doubleClick"` field) or by key, the selected option's keys, given breaks, `indent`, `hang`,
-`tabSize`, computed runs, `measure`'s weight, motions in children's places and decorated input. **Yes** means the
-operation works as this section says unless a note says otherwise; **part** means some of it does; **no** means it is
-specified here and not implemented.
+*This table and the notes marked "Today" are informative.* They describe two implementations on 30 November 2026:
+**native**, the C interface `ooidget_app` over ooidget-native (Windows, macOS, and Linux on Wayland); and **web**,
+`@ooidget/web/app`, its application host in a page and, headless, without one. Both run the shared cases of the spec's
+[repository](https://github.com/Ooidget/ooidget-spec) (`conformance/app`) through headless windows, native on Linux;
+the web host was also tried in a window shown by Chrome. Native's windows on screen, Windows and macOS were not part of
+that run: what is said of them is read from the sources. **Yes** means the operation works as this section says unless a
+note says otherwise; **part** means some of it does; **no** means it is specified here and not implemented.
 
 | Operation | Native | Web |
 |---|---|---|
-| [App loop](#the-app-loop) and posting to the UI thread | yes | no (the page's own loop) |
-| [Windows](#windows): create, title, size, minimum size, close, headless | yes | no |
-| [Root component](#the-root-component): choose, switch, themes | part | part: chosen at mounting; themes |
-| [State](#state): set, get, change reporting | part | part |
+| [App loop](#the-app-loop) and posting to the UI thread | yes | part: no application name; a face is added under a given family |
+| [Windows](#windows): create, title, size, minimum size, close, headless | yes | part: no minimise or maximise |
+| [Root component](#the-root-component): choose, switch, themes | part | yes |
+| [State](#state): set, get, change reporting | part | yes |
 | Calling a component's [method](/spec/interface#methods) | no | yes |
-| [Commands](#commands) | part | part: no `clipboardFailed` |
-| [Resize reporting](#resizing) | yes | part: the element's size followed, not reported |
+| [Commands](#commands) | part | yes |
+| [Resize reporting](#resizing) | yes | yes |
 | [Pointer, wheel, keys, typed text](#input) | part | part |
 | Input method composition (IME) | part | no |
 | [Field menu and host menus](#menus) | no | part |
-| [Clipboard](#clipboard) | yes | part |
+| [Clipboard](#clipboard) | yes | yes |
 | [File dialogs](#file-dialogs) | no | no |
 | [File drop](#file-drop) | no | no |
-| [Timers](#timers) | no | no (the page's own) |
-| [Text measuring](#text-measuring) | yes | no |
-| [Images and the image root](#images) | part | part: an asset base address |
+| [Timers](#timers) | no | yes |
+| [Text measuring](#text-measuring) | yes | part: text width; no paragraph height |
+| [Images and the image root](#images) | part | part: no image root; the rest not checked |
 | [Module calls](#module-calls) | yes | no |
-| [Selection and copy](#selection) | yes | no |
+| [Selection and copy](#selection) | yes | yes |
 | [Offscreen snapshots](#snapshots) | yes | no |
-| [Environment](#environment) | yes | part |
+| [Environment](#environment) | part | yes |
 
 *Today.* ooidget-native has file dialogs (the system's panels, through its Win32 layer: the desktop portal's
 `org.freedesktop.portal.FileChooser` on Linux, `NSOpenPanel` and `NSSavePanel` on macOS) and a file-drop helper.
@@ -71,7 +68,8 @@ specified here and not implemented.
   among them. What would replace what the runtime is working on takes effect after the runtime returns.
 
 *Today*, native hosts defer a root switch and a change of themes until the runtime returns. A change of themes releases
-a press or key held, and ends an edit without committing it: a defect.
+a press or key held, and ends an edit without committing it: a defect. The web host defers a root switch asked for from
+a callback; a change of themes there commits an edit under way, then applies.
 
 ## The app loop
 
@@ -85,6 +83,9 @@ a press or key held, and ends an edit without committing it: a defect.
 
 An application frees its host after the loop ends. A web host's loop is the page's: **run** returns at once, and
 **quit** closes the application's windows.
+
+*Today*, the web host posts from the page's own thread alone (a worker has no way to post to it). It has one
+application to each instance of the core, and refuses another until that one is freed.
 
 ## Windows
 
@@ -115,7 +116,9 @@ This version has no operation by which an application asks for a frame.
 
 *Today*, native windows have the system's frame, and `"app"` only on a Wayland compositor that draws none (it lacks
 `xdg-decoration`), which is known once the window is shown. Native hosts also perform `window.tile` (the system's tiling
-menu) and, on Wayland, `window.maximise` with `{ "fullScreen": true }` as full screen.
+menu) and, on Wayland, `window.maximise` with `{ "fullScreen": true }` as full screen. A web window is an element of
+the page: the web host holds it to the minimum size and performs `window.close`; `window.minimise` and
+`window.maximise` do nothing, and a `"drag"` region moves nothing.
 
 ## The root component
 
@@ -142,6 +145,7 @@ told here comes from the commands' params and the change's patch. A root asked f
 waiting.
 
 *Today*, native hosts report the new root's initial members with the next input, as if the interface had written them.
+The web host reports none.
 
 ## State
 
@@ -157,10 +161,10 @@ include it in a member whose name begins with `#`, which an application keeps an
 
 *Today*, native hosts do not check a patch against the props, report no member that was removed, and report what a frame
 wrote with the next input or timed frame. Until a window's first frame, **state** holds only what the application set,
-or `null`, and a headless window draws no frame, so its **state** never gains the root's initial members. A shown
-window's initial members are reported by **on change** with its first input or timed frame. They have no **call**. The
-web runtime reports the whole state rather than a patch, and its `setState` reports the application's own change unless
-asked to be silent (its `set` does not).
+or `null`, and a headless window draws no frame of its own, so by this interface alone its **state** never gains the
+root's initial members. A root's initial members, those of the root a window opened with among them, are reported by
+**on change** with its first input or timed frame. They have no **call**. The web host reports a member the interface
+removed as `null`, and its headless windows draw a frame as they open and before an input that needs one.
 
 ## Commands
 
@@ -172,7 +176,8 @@ a component's commands, the host sends:
 |---|---|---|
 | `clipboardFailed` | `{}` | The runtime's own copy (a selection's) did not reach the clipboard. Given from the loop, never from inside the input that copied. |
 
-*Today*, native hosts pass the method and the params, and not `from`.
+*Today*, native hosts pass the method and the params, and not `from`. The web host gives `from` as an empty string
+for `clipboardFailed`.
 
 ## Resizing
 
@@ -180,7 +185,7 @@ a component's commands, the host sends:
 before the frame that shows it, so that a state the application sets in answer is drawn in that frame. While the
 user resizes, the host SHOULD set `env.resizing`.
 
-*Today*, native hosts do not set `env.resizing`.
+*Today*, neither host sets `env.resizing`.
 
 ## Input
 
@@ -202,7 +207,9 @@ It SHOULD show the runtime's [cursor](/spec/host#cursor).
 notches, keys and characters, and Shift, Ctrl (on macOS, Command too) and Alt as held with the pointer, the wheel and
 keys - a wheel notch's for that notch alone -, none once the window is no longer the active one. They give no middle button, horizontal wheel or touch; they show no
 [tooltip](/spec/document#the-widget-object), expose no accessibility tree, and pass no focus out of a window's root. On
-Linux and macOS they are not told the loss of the window's keyboard focus, so it ends no edit: a defect.
+Linux and macOS they are not told the loss of the window's keyboard focus, so it ends no edit: a defect. The web host
+takes a page's input as the web runtime's mounting does: pointers, touch among them, the wheel's vertical notches, keys,
+typed characters and the loss of focus; no horizontal wheel.
 
 ### Input method composition
 
@@ -225,8 +232,8 @@ protocol, so input methods do not compose. The web runtime handles no compositio
   editing command: cut, copy, paste, delete, select all, undo or redo.
 
 *Today*, native hosts draw part menus; they pass `input.menu` to the application and have no operation to give an editing
-command back. The web runtime passes `input.menu` to its page, which can answer it, and shows a part's menu with a
-menu component of the bundle or the page's own menu; its menu component reads an item's `disabled`, not
+command back, and so does the web host. The web runtime's mounting of one component passes `input.menu` to its page,
+which can answer it, and shows a part's menu with a menu component of the bundle or the page's own menu; its menu component reads an item's `disabled`, not
 [`enabled`](/spec/interaction#part-menus), so an item with `"enabled": false` can be chosen there.
 
 ## Clipboard
@@ -236,7 +243,8 @@ The host connects the runtime's [clipboard](/spec/host#clipboard) to the system'
 clipboard took it. A copy the runtime itself made and the clipboard refused is told as the command
 [`clipboardFailed`](#commands).
 
-*Today*, native Linux uses Wayland's clipboard only. A web host's clipboard answers later, and gives no failure.
+*Today*, native Linux uses Wayland's clipboard only. The web host's clipboard answers later: its **copy text** answers
+a promise of whether the clipboard took the text. Without a page (node), the application gives the host a clipboard.
 
 ## File dialogs
 
@@ -270,7 +278,8 @@ file.
 
 Timers end with the application. Components have no timers of their own ([Globals](/spec/expressions#globals)).
 
-*Not implemented by any application host*: an application uses its own threads and [post](#the-app-loop).
+*Today*, native hosts have no timers: an application uses its own threads and [post](#the-app-loop). The web host
+refuses a delay below 0, above 2147483647 milliseconds (about 24 days, the longest a page's timer holds) or not finite.
 
 ## Text measuring
 
@@ -283,7 +292,8 @@ An application that breaks text into lines itself uses **text width**, so that i
 ([Given breaks](/spec/layers#given-breaks)).
 
 *Today*, native **paragraph height** is the platform canvas's own wrapping, which need not be the runtime's
-[paragraph layout](/spec/layers#paragraph-layout).
+[paragraph layout](/spec/layers#paragraph-layout). The web host has no paragraph height. In a page it measures with the
+browser's text; without one it estimates each unit as half the size, except in faces the application added.
 
 ## Images
 
@@ -348,5 +358,6 @@ The host gives each window the members of [`env`](/spec/expressions#the-environm
 | on environment (environment) | The system's settings changed while the application runs. Every window already has the change and is drawn again. |
 
 *Today*, native hosts give `platform`, `desktop`, `windowFrame` and `windowButtons`; `dark` and changes while running
-only on Linux, from the settings portal; and not reduced motion. The web runtime gives `dark`, `hover` and reduced
-motion, and no `platform`, `desktop`, `windowFrame` or `windowButtons`.
+only on Linux, from the settings portal; and not reduced motion. Their windows' `env.themes` is empty whatever themes
+apply: a defect. The web host gives `platform` (`"web"`), `desktop` (empty), `windowFrame` (`"system"`), `dark`,
+`hover` and reduced motion, and the themes that apply; a page has no `windowButtons`.
