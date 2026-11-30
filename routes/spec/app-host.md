@@ -33,7 +33,7 @@ note says otherwise; **part** means some of it does; **no** means it is specifie
 |---|---|---|
 | [App loop](#the-app-loop) and posting to the UI thread | yes | part: no application name; a face is added under a given family |
 | [Windows](#windows): create, title, size, minimum size, close, headless | yes | part: no minimise or maximise |
-| [Root component](#the-root-component): choose, switch, themes | part | yes |
+| [Root component](#the-root-component): choose, switch, themes | yes | yes |
 | [State](#state): set, get, change reporting | part | yes |
 | Calling a component's [method](/spec/interface#methods) | no | yes |
 | [Commands](#commands) | part | yes |
@@ -68,9 +68,8 @@ note says otherwise; **part** means some of it does; **no** means it is specifie
 - **Reentrancy.** A callback may call operations, closing its window or [switching its root](#the-root-component)
   among them. What would replace what the runtime is working on takes effect after the runtime returns.
 
-*Today*, native hosts defer a root switch and a change of themes until the runtime returns. A change of themes releases
-a press or key held, and ends an edit without committing it: a defect. The web host defers a root switch asked for from
-a callback; a change of themes there commits an edit under way, then applies.
+*Today*, native hosts defer a root switch and a change of themes until the runtime returns. The web host defers a root
+switch asked for from a callback.
 
 ## The app loop
 
@@ -99,8 +98,12 @@ application root [adapts to its container](/spec/layout#adapting-to-the-containe
 | open headless (width, height, bundle, root) | A window that is never shown, with its state, commands, measuring and lifetime: for tests and hosts without a screen. |
 | set title (text) | The window's title. |
 | size | Its area's size now. |
-| close | Closes it. The close callback is called once, whoever closed the window, and no callback of the window is called after it; the window is not used again. |
+| close | Closes it. However the window is closed - by this operation, **quit**, its close button or the command `window.close` - its root is [left](#leaving-a-root) first. Then the close callback is called once, and no callback of the window is called after it; the window is not used again. Asked from inside the runtime's handling of input or a frame while an edit is under way, the window closes after that returns. |
 | on close | The window is going away. |
+
+*Today*, native hosts, asked to close from inside their handling of input with no edit under way, close at once: what
+that input wrote and had not yet reported is not. Native **quit** ends the loop and closes no window, so an edit under
+way then is not committed.
 
 **Minimum size.** A host MUST NOT let the user resize a window below its root's
 [`minSize`](/spec/document#the-widget-object), when it has one. *Today*, on Wayland and macOS the minimum is read once,
@@ -134,7 +137,8 @@ returns; any other, before **set root** returns.
 
 ### Leaving a root
 
-A switch MUST NOT lose what the person typed. Before the old root is replaced, the host:
+A switch, or a [close](#windows), MUST NOT lose what the person typed. Before the old root is replaced or its window
+goes, the host:
 
 1. ends an edit under way with a [commit](/spec/layers#text-input), as the window's loss of keyboard focus does, giving
    the application its commands ([Commands](#commands));
@@ -145,27 +149,21 @@ From the call of **set root** on, in these callbacks too, **set state** and **st
 told here comes from the commands' params and the change's patch. A root asked for in them is shown in place of the one
 waiting.
 
-*Today*, native hosts report the new root's initial members with the next input, as if the interface had written them.
-The web host reports none.
-
 ## State
 
 | Operation | Meaning |
 |---|---|
-| set state (patch) | Each member of the patch replaces the root's member of that name; the window is drawn again. The host checks the patch against the root's [props](/spec/interface#props). |
-| state | The root's state now. |
+| set state (patch) | Each member of the patch replaces the root's member of that name; the window is drawn again. The host checks the patch against the root's [props](/spec/interface#props), as that section says, and applies none of one that does not fit; a member whose name begins with `#`, which **state** gave, is not checked. |
+| state | The root's state now, its initial members among them from the moment it is shown. |
 | call (method, arguments?) | Calls a [method](/spec/interface#methods) the root declares. |
 | on change (patch) | The root's state members that the interface itself wrote - typing, a drag, a toggle, a runtime's own writes such as a multi-line input's [scroll](/spec/layers#multi-line-input) -, as one patch of the members that differ from what the application last saw. Reported after the input or frame that wrote them. A change the application set is never reported. |
 
 Only the root's own members are state to the application; a child's own state is not reported, though **state** MAY
 include it in a member whose name begins with `#`, which an application keeps and gives back unread.
 
-*Today*, native hosts do not check a patch against the props, report no member that was removed, and report what a frame
-wrote with the next input or timed frame. Until a window's first frame, **state** holds only what the application set,
-or `null`, and a headless window draws no frame of its own, so by this interface alone its **state** never gains the
-root's initial members. A root's initial members, those of the root a window opened with among them, are reported by
-**on change** with its first input or timed frame. They have no **call**. The web host reports a member the interface
-removed as `null`, and its headless windows draw a frame as they open and before an input that needs one.
+*Today*, native hosts report no member that was removed, and report what a frame wrote with the next input or timed
+frame; a headless native window draws no frame of its own. They have no **call**. The web host reports a member the
+interface removed as `null`, and its headless windows draw a frame as they open and before an input that needs one.
 
 ## Commands
 
@@ -207,8 +205,9 @@ It SHOULD show the runtime's [cursor](/spec/host#cursor).
 *Today*, native hosts give the left button's presses, the right button's release as the secondary press, vertical wheel
 notches, keys and characters, and Shift, Ctrl (on macOS, Command too) and Alt as held with the pointer, the wheel and
 keys - a wheel notch's for that notch alone -, none once the window is no longer the active one. They give no middle button, horizontal wheel or touch; they show no
-[tooltip](/spec/document#the-widget-object), expose no accessibility tree, and pass no focus out of a window's root. On
-Linux and macOS they are not told the loss of the window's keyboard focus, so it ends no edit: a defect. The web host
+[tooltip](/spec/document#the-widget-object), expose no accessibility tree, and pass no focus out of a window's root.
+The loss of the window's keyboard focus on Linux is the compositor's keyboard leave; on macOS, the window no longer
+the key one (not checked on a Mac). The web host
 takes a page's input as the web runtime's mounting does: pointers, touch among them, the wheel's vertical notches, keys,
 typed characters and the loss of focus; no horizontal wheel.
 
@@ -377,7 +376,7 @@ The host gives each window the members of [`env`](/spec/expressions#the-environm
 | override environment (members) | Members that replace the host's for every window and snapshot after, such as another `platform` to preview its conventions. |
 | on environment (environment) | The system's settings changed while the application runs. Every window already has the change and is drawn again. |
 
-*Today*, native hosts give `platform`, `desktop`, `windowFrame` and `windowButtons`; `dark` and changes while running
-only on Linux, from the settings portal; and not reduced motion. Their windows' `env.themes` is empty whatever themes
-apply: a defect. The web host gives `platform` (`"web"`), `desktop` (empty), `windowFrame` (`"system"`), `dark`,
-`hover` and reduced motion, and the themes that apply; a page has no `windowButtons`.
+*Today*, native hosts give `platform`, `desktop`, `windowFrame`, `windowButtons` and the themes that apply; `dark`
+and changes while running only on Linux, from the settings portal; and not reduced motion. The web host gives
+`platform` (`"web"`), `desktop` (empty), `windowFrame` (`"system"`), `dark`, `hover` and reduced motion, and the themes
+that apply; a page has no `windowButtons`.

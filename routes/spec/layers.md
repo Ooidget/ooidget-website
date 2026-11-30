@@ -377,6 +377,10 @@ that has not yet laid out the field's text when it is pressed keeps the press an
 text is laid out; a key before then acts at the text's end, and MUST NOT replace the text. Select all drops a press
 still to be placed.
 
+With Shift held, a press on a free-text field while it is edited moves the caret to where it was pressed and extends the
+selection to there, from its anchor, as a drag from it would; soon after another press, it still extends. A drag then
+goes on from the same anchor.
+
 ### Beginning an edit
 
 Besides a click, a double click or keys, as `activate` says, an edit begins when a handler of the instance asks for it

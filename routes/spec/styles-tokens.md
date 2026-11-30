@@ -207,7 +207,8 @@ example `["Style/fluent", "Mode/dark"]`. To compute the tokens of a document wit
 </ol>
 
 A token file without `$themes` is a single token set. A host MAY change the active themes at any time. A runtime MUST then
-resolve every token again and redraw.
+resolve every token again and redraw. It releases a press or key held; an edit under way, the focus and the selection
+go on.
 
 ### Reading themes in expressions
 
