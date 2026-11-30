@@ -110,19 +110,49 @@ way then is not committed.
 from the root the window opened with, and a later [root](#the-root-component) does not change it; Windows reads the
 current root's.
 
-**Frame.** A window's **frame** is its title bar, buttons, edges and shadow. It is the **system**'s, drawn by the
-platform as the user set it, or the **application**'s, drawn by the root. The host gives each window which one it has
-as [`env.windowFrame`](/spec/expressions#the-environment). With `"app"`, the root draws the window's buttons, and the
-window's edges resize it. With either, a press on a [region](/spec/input#regions) named `"drag"` moves the window, and
-the [commands](/spec/interaction#commands) `window.minimise`, `window.maximise` and `window.close` do what they name;
-the host performs them and does not pass them to the application. A host MAY define further `window.` commands.
-This version has no operation by which an application asks for a frame.
+**Frame.** A window's **frame** is its title bar, buttons, edges, corners and shadow. By default it is the **system**'s,
+drawn by the platform as the user set it. An application MAY ask, before it opens a window, for windows **of its own
+frame**: without the system's title bar, their roots filling them and drawing the title bar in a band at their top, whose
+height the application gives.
 
-*Today*, native windows have the system's frame, and `"app"` only on a Wayland compositor that draws none (it lacks
-`xdg-decoration`), which is known once the window is shown. Native hosts also perform `window.tile` (the system's tiling
-menu) and, on Wayland, `window.maximise` with `{ "fullScreen": true }` as full screen. A web window is an element of
-the page: the web host holds it to the minimum size and performs `window.close`; `window.minimise` and
-`window.maximise` do nothing, and a `"drag"` region moves nothing.
+| Operation | Meaning |
+|---|---|
+| use own frame (title bar height) | The windows opened after have the application's frame. Fails when a window is open, or the height is not above 0. |
+
+The host gives each window who draws its frame as [`env.windowFrame`](/spec/expressions#the-environment):
+
+- `"system"`: the platform draws it. A root draws no window buttons.
+- `"app"`: the root draws the window's buttons (where `env.windowButtons` says), and the window's edges resize it.
+- `"overlay"`: the root draws no buttons, but the platform draws its own over the title bar band, where
+  `env.windowButtons` says; the root keeps them room.
+
+A window of its own frame has `"app"` or `"overlay"`, as the platform lets it, and `"system"` where the platform insists
+on drawing the frame. A window without that asking has `"system"`, or `"app"` where the platform draws it no frame. The
+host SHOULD keep the platform's shadow and corners on a window of its own frame, drawn by the platform; it SHOULD NOT
+draw a shadow into the window. It also gives such a window `env.windowActive` and `env.windowMaximised`.
+
+With any of these, a press on a [region](/spec/input#regions) named `"drag"` moves the window, and the
+[commands](/spec/interaction#commands) `window.minimise`, `window.maximise` and `window.close` do what they name; the host
+performs them and does not pass them to the application. A region named `"maximise"` marks a maximise button the root
+draws, for a platform that treats that button specially. A host MAY define further `window.` commands.
+
+*Today*, native windows of their own frame are:
+
+- On Linux (Wayland): `"app"`, asked of the compositor through `xdg-decoration` (`"system"` where it draws one anyway).
+  Their corners are rounded; a double click on a `"drag"` region maximises and a right click asks for the compositor's
+  window menu; the outer 5 units resize them, and so does a 16 × 16 square at their bottom right. On a compositor with KWin's `org_kde_kwin_shadow`, it is given a shadow to
+  draw, made from the desktop's decoration settings (KDE: Breeze's); other compositors (GNOME's) draw none. Corners are
+  square and the shadow gone while a window is maximised, full screen or tiled.
+- On macOS: `"overlay"`, the system's traffic lights over the top left, its corners and shadow.
+- On Windows: `"app"`, with the system's shadow, corners and resizing borders; a `"maximise"` region gives the system's
+  snap layouts.
+
+Native hosts on macOS and Windows were not run. Without asking, native windows have the system's frame, and `"app"` only
+on a Wayland compositor that draws none (it lacks `xdg-decoration`), which is known once the window is shown. Native hosts
+also perform `window.tile` (the system's tiling menu) and, on Wayland, `window.maximise` with `{ "fullScreen": true }` as
+full screen. A web window is an element of the page: the web host holds it to the minimum size and performs
+`window.close`; `window.minimise` and `window.maximise` do nothing, a `"drag"` region moves nothing, and it has no
+operation for a frame of its own.
 
 ## The root component
 
@@ -368,11 +398,12 @@ reaches a clipboard.
 ## Environment
 
 The host gives each window the members of [`env`](/spec/expressions#the-environment) that only it knows: `platform`,
-`desktop`, `windowFrame`, `windowButtons`, `dark`, `hover`, `rotary`, `shape` and the user's reduced-motion setting.
+`desktop`, `windowFrame`, `windowButtons`, `windowActive`, `windowMaximised`, `dark`, `hover`, `rotary`, `shape` and the
+user's reduced-motion setting.
 
 | Operation | Meaning |
 |---|---|
-| environment | The members the host gives. `windowFrame` is `"system"` here; a window's own may differ. |
+| environment | The members the host gives. `windowFrame` is `"system"` here, or the own frame's once [asked for](#windows); a window's own may differ. |
 | override environment (members) | Members that replace the host's for every window and snapshot after, such as another `platform` to preview its conventions. |
 | on environment (environment) | The system's settings changed while the application runs. Every window already has the change and is drawn again. |
 
