@@ -12,6 +12,10 @@ order: 91
 Changes to the Editor's Draft of 7 November 2026, since 27 October:
 
 - Added the [application host interface](/spec/app-host): what a platform runtime gives an application.
+- A [multi-line input](/spec/layers#multi-line-input) takes `goTo`, a place to edit at, and `place`, where its view is
+  ([Places](/spec/layers#places)).
+- A [text input](/spec/layers#text-input) takes `passKeys`, keys its edit passes to the part, and
+  [`$edit`](/spec/interaction#beginning-an-edit) may name a part under the instance.
 - An [image](/spec/layers#image) layer takes `radius`, rounding its box's corners as a rect's, and its
   [draw list op](/spec/draw-list#image) gives it.
 - Application host: an application may ask for [windows of its own frame](/spec/app-host#windows); `env.windowFrame`

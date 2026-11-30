@@ -82,8 +82,9 @@ A returned patch MAY carry `$edit: true`, which begins the edit of the instance'
 `input`, one with [`"activate": "key"`](/spec/layers#beginning-an-edit) included - as when a menu or a key renames
 something. The runtime removes `$edit`, applies the rest of the patch and its command, then begins the edit, with the
 input's `value` read from the view as the patch left it, free text all selected. An edit under way is committed
-first. Nothing happens for an instance with no input, or whose view's `disabled` is truthy, or for a value of
-`$edit` other than `true`.
+first. `$edit` may instead be the path of a part under the instance, as `$focus` takes one, whose input is then edited.
+Nothing happens for an instance with no input, or whose view's `disabled` is truthy, or for any other value of
+`$edit`.
 
 ## Shared interactions
 

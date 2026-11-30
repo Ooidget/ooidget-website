@@ -350,10 +350,13 @@ shows its `value`, as a text layer whose `text` is that expression.
 | `mask` | string | A numeric field's places: `_` holds a digit, any other character is a literal. Defaults to `"________"`. |
 | `live` | boolean | If true, free text is committed at every change, not only when the edit ends. |
 | `selectAll` | boolean | If true, a click begins the edit with all of its text selected, instead of the caret where it was clicked. |
+| `passKeys` | array of string | Free text's: key names ([key events](/spec/interaction#events)) the edit does not use: each goes to the edited instance's `key` handler and then those of its ancestors, with Shift as held, and the edit goes on, as a search field's Enter and Escape. |
 | `activate` | string | `"click"` (the default): a click begins the edit; `"doubleClick"`: a double click, Enter, Space or F2 does; `"key"`: none of those does ([Beginning an edit](#beginning-an-edit)). |
 | `multiline` | boolean | If true, free text is edited over several lines, as [Multi-line input](#multi-line-input) defines. Ignored without `text`. |
 | `scroll` | string | A multi-line input's: the state member that holds its vertical scroll offset, in design units. |
 | `contentHeight` | string | A multi-line input's: the state member the runtime writes its text's height to, in design units. |
+| `goTo` | string | A multi-line input's: a state member through which a place in the text is given, as [Places](#places) defines. |
+| `place` | string | A multi-line input's: the state member the runtime writes the view's place in the text to, as [Places](#places) defines. |
 | `decorate` | Expression or `{ "fn" }` | A multi-line input's: the function that styles its text, as [Decorated input](#decorated-input) defines. |
 | `caret`, `selection`, `selectionText` | Color | The caret's colour, the selection's, and the selected text's. |
 | `selectionAlpha` | number | The selection's opacity. Defaults to `0.35`. |
@@ -431,6 +434,21 @@ edited or not. A layer with `runs` is laid out in its first run's style, as its 
   in design units, to the members `scroll` and `contentHeight` name, as a state patch after that frame.
 - **Draw list.** Each line's glyphs are placed on its own baseline in the layer's [runs op](/spec/draw-list#runs), and
   each line of the selection and the caret is a fill. A runtime MAY leave out of the op the lines outside the box.
+
+#### Places
+
+A place is an offset in the input's text, in UTF-16 code units.
+
+- **`goTo`.** When the member it names holds a number of 0 or more after a frame that lays the input out, and the instance
+  is not disabled, the runtime sets the member to -1, begins the input's edit if it is not under way (an edit under way
+  elsewhere is committed first), gives it the focus, puts the caret at that place (clamped to the text; the second unit
+  of a surrogate pair counts as the first) with nothing selected, and scrolls the line holding it to the top of the box,
+  as far as the text allows.
+- **`place`.** While the input is edited and the caret's line is in sight, the runtime writes the caret's place to the
+  member it names. Otherwise, when the scroll offset changed or the member holds no number of 0 or more, it writes the
+  place at which the first line in sight starts. Else the member keeps its value, so ending an edit without scrolling
+  keeps the caret's place. A change is written as a state patch after the frame. An application that gives the input
+  another text sets the member to -1.
 
 ### Decorated input
 
