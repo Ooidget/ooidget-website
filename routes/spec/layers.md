@@ -627,7 +627,9 @@ selectable text opens the runtime's **context menu** at the pointer, and no `con
 the menu's Copy is enabled; anywhere else on selectable text, the selection is first cleared and Copy is disabled. A
 secondary press where the menu does not open is the instances' `context` event, or the field's
 [`input.menu`](/spec/host#commands). While something is selected, Shift+F10 or the menu key (`ContextMenu`) opens the
-menu at the selection's focus, at the bottom of its line.
+menu at the selection's focus, at the bottom of its line. While the menu is open the pointer is its: a press outside it
+only closes it, and the runtime tells its host of no [region](/spec/input#regions) under a point, so that a press on a
+window's drag region moves no window.
 
 - **Items.** Copy, enabled only while something is selected (shown disabled otherwise); a separator; Select All. Then,
   for the instance whose text it opened on and each of its ancestors to the root, each that gives `contextItems`: a

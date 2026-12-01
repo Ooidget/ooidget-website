@@ -11,6 +11,8 @@ order: 91
 
 Changes to the Editor's Draft of 7 November 2026, since 27 October:
 
+- While a [context menu](/spec/layers#context-menu) is open, no region is under a point: a press closes it, and moves
+  no window.
 - An overlay's interaction has [`shown` and `resized`](/spec/interaction#overlays) handlers: as it comes to be shown,
   and as its size changes while shown.
 
