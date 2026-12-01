@@ -12,6 +12,8 @@ order: 91
 Changes to the Editor's Draft of 7 November 2026, since 27 October:
 
 - Added the [application host interface](/spec/app-host): what a platform runtime gives an application.
+- A [selectable](/spec/layers#text-selection) layer takes `cell`, its table and row: a copy joins a table's cells with
+  tabs and its rows with line feeds.
 - A [multi-line input](/spec/layers#multi-line-input) takes `goTo`, a place to edit at, and `place`, where its view is
   ([Places](/spec/layers#places)).
 - A [text input](/spec/layers#text-input) takes `passKeys`, keys its edit passes to the part, and

@@ -233,8 +233,10 @@ does not change size. Every box is then offset by minus the value of `scroll.x` 
 ### Virtual lists
 
 A widget with `"virtual": true` builds only those of its children that are in sight, so that a list of many rows costs
-what its visible rows do. Its children are listed, their views computed, their `when` evaluated and their boxes placed
-as any widget's are, and every one counts towards the content's size (`ui.contentW`, `ui.contentH`). Then a child whose
+what its visible rows do. Its children are listed, their `when` evaluated and their boxes placed
+as any widget's are, and every one counts towards the content's size (`ui.contentW`, `ui.contentH`). A runtime need
+compute the view of a child it does not build only where the child's `when` or place reads it: a child with neither, its
+`basis` a number, costs its place alone. Then a child whose
 box lies wholly outside the widget's box - past one of its edges, not merely touching it - is not built, with all its
 descendants: it is not drawn, hit, focused or part of the accessibility tree, it hears no events, and a
 [text selection](/spec/layers#text-selection) with an end in it is dropped. State the child has written is kept, as for

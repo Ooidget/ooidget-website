@@ -180,6 +180,7 @@ of its angle; the page writes the outline as a path, the window fills the same p
 | `lineHeight` | number | no | The distance between a wrapped text's baselines, in ems of its `size`. Defaults to `1.35`. |
 | `runs` | array | no | Styled spans used instead of `text`. Each span is `{ "text": Expression<string>, ...text properties }`; in a [paragraph](#paragraph-layout) a span may be an [inline box](#inline-boxes). |
 | `selectable` | boolean | no | If true, the text can be selected and copied, as [Text selection](#text-selection) defines. |
+| `cell` | object | no | A selectable layer's: `{ "table": t, "row": r }`, each a string or a number, saying its text is a cell of row `r` of table `t`, as [Copy](#text-selection) joins them. |
 | `breaks` | array of number | no | The places the text's lines start, as [Given breaks](#given-breaks) defines: the text is a [paragraph](#paragraph-layout). |
 | `indent` | number | no | A paragraph's: how far each of its paragraphs' first lines is set in, in design units. Defaults to `0`. |
 | `hang` | number | no | A paragraph's: how far each line that continues a paragraph is set in past the paragraph's own indentation, in design units. Defaults to `0`. |
@@ -605,9 +606,17 @@ is the control's, and the pointer and the keys are its as they would be without 
   is the `selection` design token's, drawn at that colour's alpha when it is below 1 and at 0.35 otherwise; without the
   token, `#3d7bd9` at 0.35.
 - **Copy.** The copied text is each selectable layer's selected part, in order, two line feeds (U+000A) between two
-  parts; a layer the selection leaves nothing of gives none. A part is its characters as UTF-8, a line feed between two
+  parts, except between cells ([below](#text-selection)); a layer the selection leaves nothing of gives none. A part is its characters as UTF-8, a line feed between two
   of its paragraphs, with its soft hyphens (U+00AD) left out: a line broken at one shows a hyphen-minus, but the word is
   whole in the copy. The runtime gives the copied text to the host's [clipboard](/spec/host#clipboard).
+- **Cells.** A selectable layer whose `cell` is an object with a `table` and a `row`, each a string or a number, is a
+  cell; any other value of `cell` is as if absent. Between two parts that are cells of the same table (equal `table`
+  values, of the same JSON type), the copy puts a tab (U+0009) when their `row` values are equal too, and one line feed
+  when they are not; between any other two parts, two line feeds. An empty cell - its text of no characters - that is
+  after the selection's first layer and before its last one in drawing order gives an empty part, so that its row keeps
+  its columns. A table's cells are so drawn row by row, each row's from its first column. *Informative.* A table copied
+  so pastes into a spreadsheet as its rows and columns; `cellExpr` computes a cell's table and row, as any property is
+  computed.
 - **Cursor.** Over selectable text, and while a selection is dragged, the [cursor](/spec/host#cursor) is `"text"` (an
   I-beam), unless an instance under the pointer gives its own.
 
