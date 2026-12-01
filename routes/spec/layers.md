@@ -574,6 +574,7 @@ root included. A runtime keeps at least 4096, MAY refuse names past those, and r
 | `viewBox` | array of 4 numbers | The part of the fragment's coordinates stretched onto the box. Without it, the fragment is in ems, its origin at the box's start on the baseline. |
 | `center` | boolean | A line that holds nothing visible but this box, spaces and tabs aside, is centred across its block, whatever `align` says. |
 | `error` | boolean | There is no drawing: the stretch stays text, in its `boxError` colour, if it has one. |
+| `minScale` | number | The least the box is scaled to where its line is narrower than it is, held to 0..1; 0 when left out. A box that would have to be scaled below it has no size there: its stretch stays text. |
 
 A span with a `box` is the box's stretch. Other spans may cut it: drawn as its box, it is one box in the style at its
 start, whatever they hide further on; as text, each part keeps its own style. A box span whose stretch is hidden at its
@@ -586,7 +587,7 @@ show the source.
 - **One unit.** A box is laid out as a paragraph's [inline box](#inline-boxes): none of its characters is measured or
   drawn as text, and there is no break opportunity and no caret stop among them; its two edges are stops. A box wider
   than its lines' width (the input's, less the block's `indent` and panel `pad`) is scaled down to it, ascent and
-  descent alike.
+  descent alike - unless that is below its `minScale`: then it is not drawn.
 - **Line height.** With `s` the stretch's size, `h` the layer's `lineHeight`, and `a` and `d` the box's ascent and
   descent as drawn, the box asks of its line a height of the greater of `h × s` and `a + d + (h − 1) × s`, with ascent
   `a` and descent `d`. A line with a box is at least its greatest ascent and descent high.
@@ -598,16 +599,22 @@ show the source.
 #### Folds
 
 A paragraph at a time cannot hide the paragraphs before it, so a result's `fold`, `{ "lines": n, "box": name,
-"error": colour }` (`error` left out: none), asks for its paragraph and the `n` before it to be drawn as one box: a
-formula or a figure written over several lines. A runtime ignores a fold whose paragraphs would begin before the text's
+"from": offset, "error": colour }` (`from` left out: 0; `error` left out: none), asks for its paragraph and the `n`
+before it to be drawn as one box: a formula or a figure written over several lines. With a `from` above 0, the box
+stands for the text from that UTF-16 offset of the first of those paragraphs on (held to the paragraph's end): what is
+before it - a list item's marker, say - stays text as decorated, before the box. A runtime ignores a fold whose paragraphs would begin before the text's
 first, or at or before the last paragraph of a fold before it.
 
 - It is **taken** while the box of that name has a size, the caret is in none of its paragraphs (their ends included)
   and the anchor is not strictly inside them. Else the paragraphs are drawn as decorated; while the box of that name
   says it failed, all their text is in the `error` colour.
-- A taken fold is one paragraph holding one box, its stretch the folded paragraphs' text, the line feeds between them
-  included, in the input's own style: the box's ems are of the input's `size`. Its block has the last paragraph's
-  `indent` (less its panel's `pad`), the first's `before`, the last's `after`, and no panel.
+- A taken fold is one paragraph holding one box, its stretch the folded paragraphs' text from `from`, the line feeds
+  between them included, in the input's own style: the box's ems are of the input's `size`. Before the box it holds the
+  first paragraph's text up to `from`, in its spans' styles. Its block has the last paragraph's `indent` (less its
+  panel's `pad`) - the first's where `from` is above 0 -, the first's `before`, the last's `after`, and no panel. The
+  caret is in it, and opens it, anywhere in its paragraphs, what is before `from` included. The box's line is the lines'
+  width less that text's advance: a wider box is scaled to it (and judged against its `minScale` by it), so that
+  it stays on that line. A box span that reaches past `from` is text there.
 - **Up and Down** (and Page Up and Page Down) that reach it put the caret at its start from above and at its end from
   below, whatever the goal x, which is kept. Left, Right, a click and a drag take its stops as any box's.
 
