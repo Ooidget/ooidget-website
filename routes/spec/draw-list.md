@@ -186,7 +186,9 @@ each space widened by `delta`, leaving out its soft hyphens, and then its hyphen
 A [decorated input](/spec/layers#decorated-input)'s op has a span for each distinct style it is drawn in, the input's
 style with the decoration's members over it, its `text` the characters drawn in that style, hidden ones left out. This
 version does not specify the order of those spans, whether spans with no text are given, or among which texts the line
-breaks (U+000A) go. Such an op therefore does not say where each character is drawn.
+breaks (U+000A) go. Such an op therefore does not say where each character is drawn. The characters drawn as a
+[box](/spec/layers#boxes) are in no span's text; when any box is in sight, one [svg op](#svg) follows the runs op, its
+document drawing the boxes, clipped to the layer's box.
 
 *Informative.* The reference core's own renderers draw from its structures, which place every character.
 

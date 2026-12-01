@@ -25,6 +25,11 @@ are not found in the current bundle.
 Given an asset name from an `image` layer, the host returns the asset's bytes and media type, or nothing. Names
 are opaque to the runtime. Hosts typically resolve them against the project's folder.
 
+## Boxes
+
+A host MAY give an instance drawings by name, which its decorated inputs draw in place of stretches of their text, as
+[Boxes](/spec/layers#boxes) defines: the `#boxes` member of a state patch it applies.
+
 ## Use
 
 For a `use` layer whose name is not a component, the runtime gives the host the name, the layer and its box in

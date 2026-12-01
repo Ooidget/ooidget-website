@@ -183,7 +183,7 @@ waiting.
 
 | Operation | Meaning |
 |---|---|
-| set state (patch) | Each member of the patch replaces the root's member of that name; the window is drawn again. The host checks the patch against the root's [props](/spec/interface#props), as that section says, and applies none of one that does not fit; a member whose name begins with `#`, which **state** gave, is not checked. |
+| set state (patch) | Each member of the patch replaces the root's member of that name; the window is drawn again. The host checks the patch against the root's [props](/spec/interface#props), as that section says, and applies none of one that does not fit; a member whose name begins with `#`, which **state** gave, is not checked. The member `#boxes` is no member of the state: it is merged into the window's [boxes](/spec/layers#boxes), which a change of root keeps and **state** does not give. |
 | state | The root's state now, its initial members among them from the moment it is shown. |
 | call (method, arguments?) | Calls a [method](/spec/interface#methods) the root declares. |
 | on change (patch) | The root's state members that the interface itself wrote - typing, a drag, a toggle, a runtime's own writes such as a multi-line input's [scroll](/spec/layers#multi-line-input) -, as one patch of the members that differ from what the application last saw. Reported after the input or frame that wrote them. A change the application set is never reported. |

@@ -498,8 +498,9 @@ time**, the text between two line feeds:
 | `caret` | The caret's offset in it, in UTF-16 code units, from 0 to `text.length`; `null` when the caret is in another paragraph, or the input is not edited. |
 | `state` | What the paragraph before returned as its `state`; `null` for the first. |
 
-It returns an array of spans, or `{ "spans": [...], "state": any JSON }`, whose `state` is handed to the next paragraph
-(an open code fence, a list's depth), `null` when it is left out. A span is `{ "from", "to", "style" }`, `from` and
+It returns an array of spans, or `{ "spans": [...], "state": any JSON, "fold": … }`, whose `state` is handed to the
+next paragraph (an open code fence, a list's depth), `null` when it is left out, and whose `fold` is a
+[fold](#folds). A span is `{ "from", "to", "style" }`, `from` and
 `to` UTF-16 offsets in the paragraph, held to it. Spans may overlap: each stretch's style is the styles of the spans
 over it laid one on another in the array's order, member by member. Every member of a style is optional, and a value of
 another kind than its member's is ignored:
@@ -515,6 +516,8 @@ another kind than its member's is ignored:
 | `radius` | The background's corner radius, in design units. |
 | `hidden` | `true`: the stretch takes no room, is not drawn, is no break opportunity, and has no caret stop inside it; its two edges are stops. |
 | `block` | The paragraph's block, of any span in it, whatever its stretch; later spans' members over earlier ones'. |
+| `box` | The name of one of the host's [boxes](#boxes), drawn in place of the span's stretch while it can be. |
+| `boxError` | A colour or `"$key"`: the text of a `box`'s stretch while the box of that name says it failed. |
 
 A **block** sets a paragraph as a whole:
 
@@ -536,7 +539,8 @@ shape - neither an array nor an object, or an object whose `spans` is not an arr
 hands on `null`. A runtime reports a call that throws, exceeds its budget or returns another shape.
 
 **Spreading a change.** When a new state reaches far, a runtime MAY spread it over frames: in one update it asks at
-most 64 paragraphs only because their incoming state changed, the others keeping their decoration, and each frame after
+most 64 paragraphs only because their incoming state changed, the others keeping their decoration - without its boxes
+and fold, which the state it had gave - and each frame after
 carries the change on until it reaches the end or a paragraph hands on the state it did before. It asks for frames
 until then. A call that exceeds its budget ends that update's calls, and is not made again until its paragraph changes.
 While the pointer is held on the input the decorations stay as they were at the press, so that what is pointed at does
@@ -552,6 +556,60 @@ hidden runs. Left and Right, by characters and by words, step over a hidden stre
 keep the goal x across lines of any height. A click takes the nearest caret stop, one of the block's in the space above
 it or in its panel's `pad`; where a hidden stretch ends a line, the stop after it. The
 [draw list](/spec/draw-list#runs) says what its runs op holds.
+
+#### Boxes
+
+A decorated input may show a drawing in place of a stretch of its text - a formula, a picture, a chip - while the text
+stays its value. The decorator reads no state, so it names the drawing, and the **host** gives the drawings: in a state
+patch it applies to the instance, the member `#boxes`, an object, is not state. Each of its members is merged into the
+instance's boxes under its name: an object replaces the box of that name, `null` removes it, and any other value is
+ignored; so is a `#boxes` that is no object. The boxes are not part of the state: no expression reads them, the host is
+not told them back, and the runtime keeps them until the host removes them or the instance is destroyed, a change of
+root included. A runtime keeps at least 4096, MAY refuse names past those, and reports it when it does.
+
+| Box member | Type | Description |
+|---|---|---|
+| `width`, `ascent`, `descent` | number | Its advance and how far it reaches above and below the baseline, in **ems** of the stretch's size, so that one drawing serves text of every size. Each is finite and at least `0` (held to `1000`), `ascent + descent` above `0`; a box that lacks that has no size. |
+| `svg` | string | The [SVG fragment](/spec/effects#svg-subset) drawn in it. Its `currentColor` is the stretch's `color`, as is the fill it inherits. |
+| `viewBox` | array of 4 numbers | The part of the fragment's coordinates stretched onto the box. Without it, the fragment is in ems, its origin at the box's start on the baseline. |
+| `center` | boolean | A line that holds nothing visible but this box, spaces and tabs aside, is centred across its block, whatever `align` says. |
+| `error` | boolean | There is no drawing: the stretch stays text, in its `boxError` colour, if it has one. |
+
+A span with a `box` is the box's stretch. Other spans may cut it: drawn as its box, it is one box in the style at its
+start, whatever they hide further on; as text, each part keeps its own style. A box span whose stretch is hidden at its
+start has no box; and of box spans over one another the later is the box, one it lies over, in whole or part, having
+none. Two box spans side by side are two boxes. The stretch is **drawn as its box** while a box of
+its name has a size and neither end of the selection - the caret, or the anchor - is strictly inside it; otherwise it is
+text, as it is without `box`. So a name the host has given nothing yet, and a place put inside by the host or a drag,
+show the source.
+
+- **One unit.** A box is laid out as a paragraph's [inline box](#inline-boxes): none of its characters is measured or
+  drawn as text, and there is no break opportunity and no caret stop among them; its two edges are stops. A box wider
+  than its lines' width (the input's, less the block's `indent` and panel `pad`) is scaled down to it, ascent and
+  descent alike.
+- **Line height.** With `s` the stretch's size, `h` the layer's `lineHeight`, and `a` and `d` the box's ascent and
+  descent as drawn, the box asks of its line a height of the greater of `h × s` and `a + d + (h − 1) × s`, with ascent
+  `a` and descent `d`. A line with a box is at least its greatest ascent and descent high.
+- **Everything else** is the text's: the value, the caret's places, the selection (which covers the box's width), the
+  clipboard, undo and the commit.
+- **Drawing.** An input's boxes are one [svg op](/spec/draw-list#svg) after its runs op, clipped to the input's box. A
+  runtime draws them anew when the host changes them.
+
+#### Folds
+
+A paragraph at a time cannot hide the paragraphs before it, so a result's `fold`, `{ "lines": n, "box": name,
+"error": colour }` (`error` left out: none), asks for its paragraph and the `n` before it to be drawn as one box: a
+formula or a figure written over several lines. A runtime ignores a fold whose paragraphs would begin before the text's
+first, or at or before the last paragraph of a fold before it.
+
+- It is **taken** while the box of that name has a size, the caret is in none of its paragraphs (their ends included)
+  and the anchor is not strictly inside them. Else the paragraphs are drawn as decorated; while the box of that name
+  says it failed, all their text is in the `error` colour.
+- A taken fold is one paragraph holding one box, its stretch the folded paragraphs' text, the line feeds between them
+  included, in the input's own style: the box's ems are of the input's `size`. Its block has the last paragraph's
+  `indent` (less its panel's `pad`), the first's `before`, the last's `after`, and no panel.
+- **Up and Down** (and Page Up and Page Down) that reach it put the caret at its start from above and at its end from
+  below, whatever the goal x, which is kept. Left, Right, a click and a drag take its stops as any box's.
 
 ## Text selection
 
