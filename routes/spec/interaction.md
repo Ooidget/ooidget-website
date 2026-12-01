@@ -44,10 +44,20 @@ document MUST NOT use both names in one object.
 | `focus(s)`, `blur(s)` | view | The instance gains or loses focus. |
 | `context(s, ui)` | view, pointer state | A secondary press or a long press occurs on the instance, and opens neither the [text menu](/spec/layers#context-menu) nor a field's [`input.menu`](/spec/host#commands). |
 | `menu(s, id, ui)` | view, the item's `id`, pointer state | An item of the instance's [part menu](#part-menus) is chosen. |
+| `shown(s, ui)` | view, pointer state | An [overlay](#overlays) comes to be shown. |
+| `resized(s, ui)` | view, pointer state | An [overlay](#overlays) that is shown has another size than in the frame before, `ui.w` or `ui.h` differing. |
 
 A handler returns a [state patch](/spec/terminology), or `undefined` for no change. A returned value that is not an
 object is ignored. An event is delivered to the topmost instance under the pointer whose interaction has a handler
 for it. An instance without such a handler lets the event pass to its parent.
+
+### Overlays
+
+*Informative.* A child whose entry has `"overlay": true`, such as a menu or a sheet, is drawn over its widget's other
+parts, and its interaction is told of itself: `shown` as it comes to be shown, so that it can take the focus or close
+itself again, and `resized` each time its size changes while it stays shown, as when the host's window is resized -
+never in the frame it comes to be shown, and not for a change of the scale it is drawn at alone. Both are called after
+the frame is laid out, and what their patches change is shown in that frame.
 
 ## Commands
 
