@@ -234,8 +234,11 @@ It SHOULD show the runtime's [cursor](/spec/host#cursor).
 
 *Today*, native hosts give the left button's presses, the right button's release as the secondary press, vertical wheel
 notches, keys and characters, and Shift, Ctrl (on macOS, Command too) and Alt as held with the pointer, the wheel and
-keys - a wheel notch's for that notch alone -, none once the window is no longer the active one. They give no middle button, horizontal wheel or touch; they show no
-[tooltip](/spec/document#the-widget-object), expose no accessibility tree, and pass no focus out of a window's root.
+keys - a wheel notch's for that notch alone -, none once the window is no longer the active one. They give no middle button, horizontal wheel or touch; they
+expose no accessibility tree, and pass no focus out of a window's root. They show a part's
+[tooltip](/spec/document#the-widget-object) once the pointer has rested on it for half a second, below the part or above
+it, never over the pointer, until the pointer leaves the part, a button or a key is pressed or the wheel turns; it takes
+the context menu's look (`menu.background`, `menu.text`, `menu.separator`).
 The loss of the window's keyboard focus on Linux is the compositor's keyboard leave; on macOS, the window no longer
 the key one (not checked on a Mac). The web host
 takes a page's input as the web runtime's mounting does: pointers, touch among them, the wheel's vertical notches, keys,

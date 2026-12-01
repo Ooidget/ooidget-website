@@ -11,6 +11,12 @@ order: 91
 
 Changes to the Editor's Draft of 7 November 2026, since 27 October:
 
+- A [context menu](/spec/layers#context-menu) item may be a `swatch`; swatch items that follow one another are one
+  row of dots.
+- A [decorated input](/spec/layers#decorated-input)'s function is also given `within` and `data` (`decorateData`), and
+  its answer may [join and watch](/spec/layers#blocks-that-watch-the-caret) a block.
+- Application host: the native hosts show [tooltips](/spec/document#the-widget-object); a face added after a window
+  is open reaches it.
 - A [decorated input](/spec/layers#decorated-input) draws the host's [boxes](/spec/layers#boxes) in place of
   stretches of its text (a span's `box` and `boxError`), and [folds](/spec/layers#folds) several paragraphs into one;
   a state patch's `#boxes` member gives them.

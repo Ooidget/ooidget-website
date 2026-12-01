@@ -385,6 +385,7 @@ shows its `value`, as a text layer whose `text` is that expression.
 | `goTo` | string | A multi-line input's: a state member through which a place in the text is given, as [Places](#places) defines. |
 | `place` | string | A multi-line input's: the state member the runtime writes the view's place in the text to, as [Places](#places) defines. |
 | `decorate` | Expression or `{ "fn" }` | A multi-line input's: the function that styles its text, as [Decorated input](#decorated-input) defines. |
+| `decorateData` | string | A decorated input's: the state member whose value `decorate` is given as `data`. |
 | `caret`, `selection`, `selectionText` | Color | The caret's colour, the selection's, and the selected text's. |
 | `selectionAlpha` | number | The selection's opacity. Defaults to `0.35`. |
 
@@ -488,19 +489,21 @@ places in that text. The format knows nothing of any markup language.
            "decorate": { "fn": "markdown#decorate" } }
 ```
 
-`decorate` is an expression in which `text`, `caret` and `state` are in scope, or `{ "fn": … }`, a
-[module's function](/spec/document#code-modules) called `f(text, caret, state)`. It is called for **one paragraph at a
-time**, the text between two line feeds:
+`decorate` is an expression in which `text`, `caret`, `state`, `within` and `data` are in scope, or `{ "fn": … }`, a
+[module's function](/spec/document#code-modules) called `f(text, caret, state, within, data)`. It is called for **one
+paragraph at a time**, the text between two line feeds:
 
 | Argument | Value |
 |---|---|
 | `text` | The paragraph, without its line feed. |
 | `caret` | The caret's offset in it, in UTF-16 code units, from 0 to `text.length`; `null` when the caret is in another paragraph, or the input is not edited. |
 | `state` | What the paragraph before returned as its `state`; `null` for the first. |
+| `within` | `true` for a paragraph that [watches](#blocks-that-watch-the-caret) the block the caret is in, when it is called as within it; else `false`. |
+| `data` | The value of the state member `decorateData` names; `null` without one. |
 
-It returns an array of spans, or `{ "spans": [...], "state": any JSON, "fold": … }`, whose `state` is handed to the
-next paragraph (an open code fence, a list's depth), `null` when it is left out, and whose `fold` is a
-[fold](#folds). A span is `{ "from", "to", "style" }`, `from` and
+It returns an array of spans, or `{ "spans": [...], "state": any JSON, "fold": …, "joins": boolean, "watches": boolean }`,
+whose `state` is handed to the next paragraph (an open code fence, a list's depth), `null` when it is left out, whose
+`fold` is a [fold](#folds), and whose `joins` and `watches` are [below](#blocks-that-watch-the-caret). A span is `{ "from", "to", "style" }`, `from` and
 `to` UTF-16 offsets in the paragraph, held to it. Spans may overlap: each stretch's style is the styles of the spans
 over it laid one on another in the array's order, member by member. Every member of a style is optional, and a value of
 another kind than its member's is ignored:
@@ -530,9 +533,10 @@ A **block** sets a paragraph as a whole:
 An empty paragraph's line takes the style of all its spans, such as `{ "from": 0, "to": 0, "style": … }`.
 
 **Purity.** The function reads its arguments, its module's constants, `token()` and `env`, and not the component's
-state: a colour that follows the state is written `"$key"`. It MUST give the same answer for the same arguments, tokens
-and environment. A runtime calls it again for a paragraph only when its text, the caret in it or the incoming state
-differs, and for all of them when the definition, the tokens or an `env` it reads change. A call has the
+state: a colour that follows the state is written `"$key"`, and a value that changes how the text is set is the member
+`decorateData` names. It MUST give the same answer for the same arguments, tokens and environment. A runtime calls it
+again for a paragraph only when its text, the caret in it, the incoming state or `within` differs, and for all of them
+when the definition, the tokens, `data` or an `env` it reads change. A call has the
 [budget](/spec/expressions#results-and-errors) of an expression. A call that throws, exceeds its budget or returns
 nothing (`undefined`) leaves its paragraph plain and hands on the state it got. A call that returns a value of another
 shape - neither an array nor an object, or an object whose `spans` is not an array - leaves its paragraph plain and
@@ -556,6 +560,18 @@ hidden runs. Left and Right, by characters and by words, step over a hidden stre
 keep the goal x across lines of any height. A click takes the nearest caret stop, one of the block's in the space above
 it or in its panel's `pad`; where a hidden stretch ends a line, the stop after it. The
 [draw list](/spec/draw-list#runs) says what its runs op holds.
+
+#### Blocks that watch the caret
+
+A paragraph's answer may depend on a caret in another paragraph of the same block - a code block's opening line, shown
+while the caret is anywhere inside it. A result's `joins: true` says its paragraph is of one block with the paragraph
+before it; paragraphs that follow one another so are a block, and any other begins one of its own. A result's
+`watches: true` says its paragraph is to be asked again while the caret is in its block. Once every paragraph has been
+asked with `within` false, the runtime calls the function again, with `within` true and the same `text`, `caret` and
+`state` as before, for each paragraph that watches the block holding the caret's paragraph, the caret's own too. That
+second answer sets the paragraph - its spans, block and fold -; the `state` handed to the next paragraph, `joins` and
+`watches` are the first answer's. While the pointer is held on the input, the block is that of the caret as it was at
+the press.
 
 #### Boxes
 
@@ -700,8 +716,10 @@ window's drag region moves no window.
   for the instance whose text it opened on and each of its ancestors to the root, each that gives `contextItems`: a
   separator and those items. Copy's shortcut is labelled `"⌘C"` and Select All's `"⌘A"` when `env.platform` is
   `"macos"` or `"ios"`, and `"Ctrl+C"` and `"Ctrl+A"` otherwise.
-- **`contextItems`**, a member of a component's widget, is an array of items: `{ label, command, shortcut?, enabled? }`
-  (`enabled` defaults to `true`; `shortcut` is a label only, not a binding), or `{ separator: true }`. An entry with no
+- **`contextItems`**, a member of a component's widget, is an array of items:
+  `{ label, command, shortcut?, enabled?, swatch? }` (`enabled` defaults to `true`; `shortcut` is a label only, not a
+  binding), or `{ separator: true }`. `swatch` is a colour, or a whole token reference `"{a.b}"` read from the design
+  tokens as the menu opens: [swatch items](#swatch-rows) are drawn as colours, not as words. An entry with no
   label or no command is left out. Choosing an item gives the host the [command](/spec/interaction#commands)
   `{ "method": command, "params": { "text": t }, "from": path }`, `t` the copied text of the selection (`""` when
   nothing is selected) and `path` the instance's whose text the menu opened on.
@@ -713,6 +731,13 @@ window's drag region moves no window.
   chosen, round; Enter or Space chooses the highlighted item. Escape or Tab closes the menu; another key closes it and is
   then handled as if it had not been open. A press outside it closes it and is given to nothing else. A wheel closes it. Choosing an item
   closes the menu: Copy copies the selection, Select All selects all, any other gives its command.
+- <a id="swatch-rows"></a>**Swatch rows.** Items with a `swatch` that follow one another are one row, each a dot of
+  its colour; the item's `label` is the dot's name, which a host with [tooltips](/spec/document#the-widget-object)
+  shows over the highlighted one (the runtime gives it as the hovered part's tooltip, its cell the part's box). The
+  pointer highlights the dot under it. Up and Down take the row as one item, going to its first dot that can be chosen;
+  Left and Right move along it, stopping at its ends. On any other item, Left and Right are keys like others. A runtime
+  that draws no swatches shows each as an item with its label. A part's [menu](/spec/interaction#part-menus) takes
+  them too.
 - **Drawing.** The menu is drawn over everything: the last op of the [draw list](/spec/draw-list#order-and-grouping),
   a group whose `path` is `"#menu"`, its ops the format's own (shape and text ops). Its look is the runtime's, from the
   design tokens `menu.background`, `menu.text`, `menu.shortcut` (the shortcuts' labels), `menu.highlight` and

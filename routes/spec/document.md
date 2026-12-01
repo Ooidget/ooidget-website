@@ -202,7 +202,7 @@ embedding, and SHOULD keep the font's `license` asset beside it.
 | `regions` | object | no | Named [regions](/spec/input#regions) for hit-testing. |
 | `tooltip` | Expression&lt;string&gt; | no | Text that the host MAY show while the pointer rests on the instance. |
 | `cursor` | Expression&lt;string&gt; | no | The pointer's cursor over the instance, or while the instance is pressed. The value is a CSS `cursor` keyword [[CSS-UI](/spec/references#css-ui)] such as `"grab"`, `"grabbing"`, `"pointer"` or `"ew-resize"`. The value `""` means the parent's cursor. A host with a pointer SHOULD show the cursor. |
-| `contextItems` | array | no | Items the instance adds to the context menu over its selected text: each `{ label, command, shortcut?, enabled? }` or `{ separator: true }`, as [Context menu](/spec/layers#context-menu) defines. |
+| `contextItems` | array | no | Items the instance adds to the context menu over its selected text: each `{ label, command, shortcut?, enabled?, swatch? }` or `{ separator: true }`, as [Context menu](/spec/layers#context-menu) defines. |
 | `zIndex` | Expression&lt;number&gt; | no | The instance's place in the stack among its siblings, as CSS `z-index` [[CSS2](/spec/references#css2)]. An instance is drawn over siblings with a lower value and takes the pointer before them. Siblings with equal values follow the order in which they are listed. Defaults to 0. The instance's room in a layout is unchanged. |
 | `focusable` | boolean | no | Whether the instance takes [keyboard focus](/spec/input#focus). Defaults to `false`. |
 | `clip` | boolean | no | Whether layers and children are clipped to the instance's box. Defaults to `false`. |
