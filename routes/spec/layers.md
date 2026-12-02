@@ -310,8 +310,8 @@ positive number, repeats one, or does not fall after its paragraph's first unit 
 Line feeds still end paragraphs.
 
 Spaces and tabs before a start end the line before it as at any break: they hang past it, are not drawn, and stay in
-the text. A start inside a word breaks it there. A given break shows no hyphen, one after a soft hyphen included. A
-line wider than the box is shrunk, and with `align: "justify"` each line but a paragraph's last is set to the box's
+the text. A start inside a word breaks it there. A given break shows no hyphen, but one right after a soft hyphen
+ends its line at a hyphen, counted in the line's width as at any break there. A line wider than the box is shrunk, and with `align: "justify"` each line but a paragraph's last is set to the box's
 width, as [Justification and placement](#justification-and-placement) says.
 
 ### Inline boxes
