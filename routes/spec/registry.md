@@ -34,7 +34,6 @@ definition: their name, owner, version, dependencies and fallback are enough.
 |---|---|---|
 | `OOIDGET` | The Ooidget project | Defined by this specification |
 | `EXT` | The Ooidget project | Defined openly, by several vendors |
-| `ACME` | Ooidget Contributors | Vendor |
 
 ## Extensions
 
@@ -43,5 +42,3 @@ definition: their name, owner, version, dependencies and fallback are enough.
 | `OOIDGET_APP` | `OOIDGET_app` | 0.1 | draft | open | | | Windows, menus and chrome are left to the host. The component is drawn alone. |
 | `OOIDGET_VARIANTS` | `OOIDGET_variants` | 0.1 | draft | open | | | The component's own widget is used at every size class. |
 | `OOIDGET_EMBEDDED` | `OOIDGET_embedded` | 0.1 | draft | open | | | The bounds and text sizes for microcontrollers are ignored. Other runtimes draw the component as written. |
-| `ACME_SOLID` | | 1.0 | vendor | proprietary | | | Solid parts are not drawn. Each layer draws its fallback, usually an image of the part. |
-| `ACME_BAKE` | | 1.0 | vendor | proprietary | | `ACME_SOLID` 1.0 (feature `ACME_BAKE.SOLID`) | The bake is ignored and the component is rendered from its source. Where the source cannot be rendered, its layers' fallbacks are drawn. |

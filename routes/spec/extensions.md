@@ -77,8 +77,8 @@ Each entry is one of:
     `extensionsRequired` only.
 
 ```json
-"extensionsUsed": [{ "name": "ACME_SOLID", "version": "1.2" }, { "name": "ACME_BAKE", "version": "1.0" }],
-"extensionsRequired": [{ "name": "ACME_BAKE", "version": "1.0" }]
+"extensionsUsed": [{ "name": "ACME_CHARTS", "version": "1.2" }, { "name": "ACME_THEMES", "version": "1.0" }],
+"extensionsRequired": [{ "name": "ACME_THEMES", "version": "1.0" }]
 ```
 
 An extension listed in `extensionsRequired` is used, whether or not it is listed in `extensionsUsed`.
@@ -91,13 +91,13 @@ An extension's definition MAY name other extensions it depends on, each with a m
 - **enhances**: it works alone, and gains **features** when the other extension is present.
 
 Each feature is named and lists the dependencies it needs. Each of those MUST be one the extension requires or
-enhances. For example, `ACME_BAKE` pre-renders any component, and enhances `ACME_SOLID`. Its feature
-`ACME_BAKE.SOLID` bakes solid parts, and is active only where `ACME_SOLID` is supported.
+enhances. For example, `ACME_THEMES` themes any component, and enhances `ACME_CHARTS`. Its feature
+`ACME_THEMES.CHARTS` themes charts, and is active only where `ACME_CHARTS` is supported.
 
 Two extensions MAY enhance each other. A cycle of requires is invalid.
 
 An extension's definition MAY open **extension points** of its own. These are named places, such as
-`ACME_SOLID.TARGET`, where an extension that requires or enhances it may register what it adds. One extension adds
+`ACME_CHARTS.TARGET`, where an extension that requires or enhances it may register what it adds. One extension adds
 capabilities to another only through the other's extension points, and only while both are supported. An extension
 point's owner defines what is registered there. A runtime MUST NOT let an extension register into the points of one it
 neither requires nor enhances.
@@ -131,16 +131,16 @@ points only after both have initialised.
 
 ### Example
 
-`ACME_BAKE` enhances `ACME_SOLID`. A knob is made of solid parts and baked at 64 angles, so its file uses both:
+`ACME_THEMES` enhances `ACME_CHARTS`. A dashboard holds charts and is themed, so its file uses both:
 
 | The runtime supports | It shows |
 |---|---|
-| both | the baked frames. It MAY instead render the parts live, and an authoring tool can bake them again. |
-| `ACME_BAKE` only | the baked frames. `ACME_BAKE.SOLID` is inactive, so the parts cannot be baked again, and their solid data is ignored. |
-| `ACME_SOLID` only | the parts, rendered live. The bake is ignored. |
+| both | the charts, themed |
+| `ACME_THEMES` only | the themed component, without its charts. `ACME_THEMES.CHARTS` is inactive, so the charts' theme data is ignored. |
+| `ACME_CHARTS` only | the charts, unthemed |
 | neither | the layer's `fallback` |
 
-A component drawn only with layers, which is baked, uses `ACME_BAKE` alone. A runtime without it draws the layers.
+A component with no charts, which is themed, uses `ACME_THEMES` alone. A runtime without it draws the component unthemed.
 
 ## Extension modules
 
@@ -225,9 +225,8 @@ A layer kind or renderer that the runtime has no module for falls back as an unk
 ## Registered extensions
 
 The registered prefixes and extensions, with their versions, dependencies and fallbacks, are listed in one place: the
-[extension registry](/spec/registry) (`registry/extensions.json` in the specification's repository). Vendor
-extensions such as `ACME_SOLID` and `ACME_BAKE` are registered there with no public definition; nothing in
-this specification depends on them, and a document that uses one names it in `extensionsUsed` and carries a
+[extension registry](/spec/registry) (`registry/extensions.json` in the specification's repository). A vendor
+extension MAY be registered there with no public definition; nothing in this specification depends on one, and a document that uses one names it in `extensionsUsed` and carries a
 [fallback](#fallbacks) for runtimes without it.
 
 ## Fallbacks
@@ -254,7 +253,7 @@ A layer's `fallback` is a layer that is drawn in its place, with its box.
 - An extension's conformance cases use the suite's formats ([Conformance](/spec/conformance#tests)), and are kept with
   its definition.
 - A runtime that supports extensions states them with their versions, after its profile, for example
-  "Ooidget 0.1 Interactive + ACME_SOLID 1.2 + ACME_BAKE 1.0".
+  "Ooidget 0.1 Interactive + ACME_CHARTS 1.2 + ACME_THEMES 1.0".
 - The suite's `extensions` cases test the resolution above. They are written from the registry, so they cover every
   registered extension, including those whose definition is not public: a runtime without the extension proceeds
   without it when it is only used, and refuses the document when it is required.

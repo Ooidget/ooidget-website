@@ -56,9 +56,6 @@ Changes to the Editor's Draft of 7 November 2026, since 27 October:
   line's `alignBy` (`"ink"` or `"advance"`) is specified. [Text selection](/spec/layers#text-selection) is added:
   `selectable`, the selection, its highlight and copy, and the runtime's context menu with a component's `contextItems`.
 
-- The solids and baked components extensions are no longer defined here: they are the vendor extensions
-  `ACME_SOLID` and `ACME_BAKE`, specified by their owner and listed in the [extension registry](/spec/registry).
-  `OOIDGET_solids` and `OOIDGET_baked` are their earlier names.
 - [Design tokens](/spec/styles-tokens#design-tokens): a reference that does not resolve, to a token there is none of or
   through aliases that loop, resolves to nothing, in properties and in expressions alike.
 - Added the [Draw list](/spec/draw-list), the form in which a runtime gives a renderer each frame, and the suite's
