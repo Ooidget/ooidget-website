@@ -1,0 +1,90 @@
+# Copyright and licence of every file (https://reuse.software): ours (MIT) unless an annotation below says whose.
+# When several annotations match a file, the last one is the one that counts.
+version = 1
+SPDX-PackageName = "ooidget.org"
+SPDX-PackageSupplier = "da-z"
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 da-z"
+SPDX-License-Identifier = "MIT"
+
+# mit.py: annotations
+
+# Stockfish 19 (stockfish.js), unmodified, a separate program in its own worker
+[[annotations]]
+path = ["demo/chess/host/stockfish/stockfish-19-lite-single.js", "demo/chess/host/stockfish/stockfish-19-lite-single.wasm", "demo/chess/host/stockfish/COPYING.txt", "examples/chess/host/stockfish/stockfish-19-lite-single.js", "examples/chess/host/stockfish/stockfish-19-lite-single.wasm", "examples/chess/host/stockfish/COPYING.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Chess.com, LLC", "T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other Stockfish contributors"]
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# Chess sounds
+[[annotations]]
+path = ["demo/chess/host/sounds/*.mp3", "demo/chess/host/sounds/LICENSE.txt", "examples/chess/host/sounds/*.mp3", "examples/chess/host/sounds/LICENSE.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = ["simone_ds", "Kenney (www.kenney.nl)"]
+SPDX-License-Identifier = "CC0-1.0"
+
+# Chess piece symbols (Wikimedia Commons)
+[[annotations]]
+path = ["demo/chess/host/pieces.js", "examples/chess/host/pieces.js"]
+precedence = "override"
+SPDX-FileCopyrightText = "Colin M. L. Burnett"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Potted Plant 04 (polyhaven.com)
+[[annotations]]
+path = "examples/chess/props/potted_plant_04/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Poly Haven"
+SPDX-License-Identifier = "CC0-1.0"
+
+# "Magnus Carlsen-2007.jpg", Wikimedia Commons
+[[annotations]]
+path = "examples/chess/props/photo/carlsen2007.jpg"
+precedence = "override"
+SPDX-FileCopyrightText = "Rorkhete"
+SPDX-License-Identifier = "LicenseRef-PublicDomain"
+
+# Newspaper texture holding that photograph
+[[annotations]]
+path = "examples/chess/props/newspaper/newspaper.png"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 da-z", "Rorkhete (photograph)"]
+SPDX-License-Identifier = "MIT AND LicenseRef-PublicDomain"
+
+# IBM Plex
+[[annotations]]
+path = ["demo/fonts/IBMPlex*.ttf", "examples/chess/fonts/IBMPlex*.ttf", "examples/chess/fonts/OFL.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2017 IBM Corp., Reserved Font Name \"Plex\""
+SPDX-License-Identifier = "OFL-1.1"
+
+# Roboto Flex LCD
+[[annotations]]
+path = ["demo/fonts/RobotoFlexLCD.ttf", "examples/transport/fonts/RobotoFlexLCD.ttf"]
+precedence = "override"
+SPDX-FileCopyrightText = "2017 The Roboto Flex Project Authors (https://github.com/TypeNetwork/Roboto-Flex)"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Lucide icons
+[[annotations]]
+path = ["examples/library/editor/icon_check.json", "examples/library/editor/icon_chevron_left.json", "examples/library/editor/icon_chevron_right.json", "examples/library/editor/icon_ellipsis.json", "examples/library/editor/icon_rotate_ccw.json", "demo/editor-panel.json"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 da-z", "Lucide Icons and Contributors", "2013-present Cole Bemis"]
+SPDX-License-Identifier = "MIT AND ISC"
+
+# The core as WebAssembly, with what is built into it
+[[annotations]]
+path = ["demo/core/ooidget-core.wasm", "demo/core/ooidget-core.js"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 da-z", "2017-2026 Fabrice Bellard", "2017-2024 Charlie Gordon", "2023-2026 the quickjs-ng contributors", "2013-2022 Niels Lohmann", "the HarfBuzz authors (see LICENSES/MIT-Modern-Variant.txt)", "2010-2026 the Emscripten authors"]
+SPDX-License-Identifier = "MIT AND MIT-Modern-Variant"
+
+# The Ooidget logo: ours, not licensed for reuse
+[[annotations]]
+path = ["assets/ooidget.svg", "assets/ooidget-mono.svg", "favicon.svg"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 da-z"
+SPDX-License-Identifier = "LicenseRef-Ooidget-Logo"

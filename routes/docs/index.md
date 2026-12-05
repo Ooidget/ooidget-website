@@ -17,10 +17,10 @@ so the same file is the button in a desktop app, on a phone and on a web page.
 
 | Piece | What it is | Licence |
 |---|---|---|
-| [Specification](/spec) | The normative definition of the format: its objects, processing model and conformance. | CC BY 4.0 |
+| [Specification](/spec) | The normative definition of the format: its objects, processing model and conformance. | MIT |
 | JSON Schema and conformance tests | Validation for documents; the test suite runtimes are measured against. | MIT |
-| Web runtime | The reference implementation: two-dimensional components in a web page - it loads documents, keeps state, evaluates expressions, lays out and draws them, the reference rendering. | AGPL-3.0 or commercial |
-| The editor | The commercial IDE for authoring components and applications. | proprietary |
+| Web runtime | The reference implementation: two-dimensional components in a web page - it loads documents, keeps state, evaluates expressions, lays out and draws them, the reference rendering. | MIT |
+| The editor | The IDE for authoring components and applications. | MIT |
 
 The reference implementation covers the web, and two-dimensional components; extensions
 specified outside the specification are not part of it. Reference implementations for native platforms may follow. Until then, a

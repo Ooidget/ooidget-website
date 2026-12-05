@@ -19,3 +19,7 @@ node scripts/dev-server.mjs 8097 --public ../../ooidget-all/website
 ```
 
 A new spec section is a new file in `routes/spec/`; the sidebar, numbering and pager follow its frontmatter.
+
+## Licence
+
+MIT (`LICENSE`), copyright (c) 2026 da-z. Third-party material keeps its own licence: `THIRD-PARTY.md`, `REUSE.toml`, `LICENSES/`. The chess example ships Stockfish (GPL-3.0); the Ooidget logo is not licensed for reuse.

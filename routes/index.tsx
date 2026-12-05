@@ -31,9 +31,9 @@ const STANDARDS = [
 const PLATFORMS = ["Windows", "macOS", "Linux", "Web", "iOS", "Android", "Wear OS", "watchOS", "Microcontrollers", "Spatial (planned)"];
 
 const PARTS = [
-  ["Open", "The specification", "CC BY 4.0, with an MIT JSON Schema and conformance suite. Implement it in any language.", "/spec", "Read it"],
-  ["AGPL or commercial", "Reference runtime", "The web runtime: two-dimensional components, drawn in any browser. Native reference runtimes may follow.", "/licensing", "Licensing"],
-  ["Commercial", "The editor", "The IDE for designing components and whole applications, with live collaboration and agent tooling. Coming with 1.0.", "", ""],
+  ["Open", "The specification", "MIT licensed, with its JSON Schema and conformance suite. Implement it in any language.", "/spec", "Read it"],
+  ["MIT", "Reference runtime", "The web runtime: two-dimensional components, drawn in any browser. Native reference runtimes may follow.", "/licensing", "Licensing"],
+  ["MIT", "The editor", "The IDE for designing components and whole applications, with live collaboration and agent tooling. Coming with 1.0.", "", ""],
 ];
 
 const wrap = "mx-auto max-w-[1240px] px-4 sm:px-6";
