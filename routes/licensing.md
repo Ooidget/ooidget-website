@@ -17,7 +17,7 @@ Contributors. Use it in any product, open or closed, and keep the copyright and 
 | Specification | The text, its JSON Schema, conformance tests, extension registry and examples |
 | Runtimes | The core engine, the web runtime, the native hosts and the Swift kit |
 | Plugin interface | The plugin headers, so a plugin under any licence can be built against them |
-| Tools and applications | the baker, Solid, the MCP server, the Solid adapter and the application |
+| Tools | the baker, Solid, the MCP server and the Solid adapter |
 | This website | Its pages, code and examples |
 
 ## What keeps its own licence
