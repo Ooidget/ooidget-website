@@ -22,4 +22,4 @@ A new spec section is a new file in `routes/spec/`; the sidebar, numbering and p
 
 ## Licence
 
-MIT (`LICENSE`), copyright (c) 2026 da-z. Third-party material keeps its own licence: `THIRD-PARTY.md`, `REUSE.toml`, `LICENSES/`. The chess example ships Stockfish (GPL-3.0); the Ooidget logo is not licensed for reuse.
+MIT (`LICENSE`), copyright (c) 2026 Ooidget Contributors. Third-party material keeps its own licence: `THIRD-PARTY.md`, `REUSE.toml`, `LICENSES/`. The chess example ships Stockfish (GPL-3.0); the Ooidget logo is not licensed for reuse.

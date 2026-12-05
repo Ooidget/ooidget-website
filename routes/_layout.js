@@ -115,7 +115,7 @@ export function render(state, html) {
   <main id="main" tabindex="-1" class="outline-none">${state.content}</main>
   <footer class="border-t border-border pt-8 pb-12 text-sm text-muted-foreground">
     <div class="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-4 px-4 sm:px-6 [&_a]:text-muted-foreground">
-      <span class="inline-flex items-center gap-2"><img src="/assets/ooidget-mono.svg" alt="" width="18" height="18"> Ooidget is a project of Ooidget Contributors.</span>
+      <span class="inline-flex items-center gap-2"><img src="/assets/ooidget-mono.svg" alt="" width="18" height="18"> © 2026 Ooidget Contributors · MIT licence</span>
       <span><a href="/spec">Specification</a> · <a href="/docs">Docs</a> · <a href="/examples">Examples</a> · <a href="/licensing">Licensing</a> · <a href="/llms.txt">llms.txt</a></span>
     </div>
   </footer>
