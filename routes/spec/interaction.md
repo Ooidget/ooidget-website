@@ -1,6 +1,6 @@
 ---
 title: Interaction
-description: Event handlers in ECMAScript that turn input into changes of state, shared interactions, and commands to the host.
+description: ECMAScript event handlers mapping input to state patches, host commands, part menus, shared interactions, and composable constraints.
 section: Interaction
 order: 30
 ---
@@ -9,9 +9,8 @@ order: 30
 
 ## Interaction source
 
-When a widget's `interaction` is a string, it is the ECMAScript source of an *Expression* that evaluates to an
-object, the **handler object**. Each member of this object that is a function is the handler for the event of that
-name:
+When a widget's `interaction` is a string, it is an ECMAScript *Expression* evaluating to a **handler object** whose
+function members handle events of the corresponding names:
 
 ```js
 ({
@@ -21,53 +20,50 @@ name:
 })
 ```
 
-The source is evaluated once per instance, in the [sandbox](/spec/expressions#globals). Handlers MUST be treated as
-pure functions of their arguments. A runtime MAY call them again with the same arguments, and MAY run them on another
-thread.
+The source evaluates once per instance inside the [sandbox](/spec/expressions#globals). Handlers MUST behave as pure
+functions of their arguments—runtimes MAY replay them or execute them on worker threads.
 
-An earlier draft called this member `behaviour`. A runtime MUST read a `behaviour` member as `interaction`, a
-module's `behaviour` export as its `interaction` export, and a file `name.behaviour.js` as `name.interaction.js`. A
-document MUST NOT use both names in one object.
+For backward compatibility with an earlier draft, runtimes MUST accept `behaviour` as an alias for `interaction` on
+widgets, a `behaviour` export as `interaction` in code modules, and `name.behaviour.js` as `name.interaction.js`. A
+document MUST NOT specify both `interaction` and `behaviour` on the same object.
 
 ## Events
 
-| Handler | Arguments | Called when |
+| Handler | Arguments | Triggered when |
 |---|---|---|
-| `press(s, ui)` | view, pointer state | A pointer or touch goes down on the instance. |
-| `release(s, ui)` | view, pointer state | The press that began on the instance ends, wherever it ends. |
-| `click(s, ui)` | view, pointer state | A press is released over the instance without having been a drag. |
-| `dblclick(s, ui)` | view, pointer state | A second click follows within the platform's double-click interval. |
-| `drag(s0, dx, dy, ui, s)` | view as it was at the press, offsets since the press in design units, pointer state, the view now | The pointer moves while pressed, after the platform's drag threshold. A drag that accumulates as it goes, such as a knob turned past half a circle, keeps its running total in state and reads it from `s`. |
-| `wheel(s, notches, ui)` | view, notches (positive away from the user, or up), pointer state | A wheel or trackpad scroll occurs over the instance. |
-| `rotate(s, detents, ui)` | view, detents (positive clockwise), pointer state | A rotary input, such as a crown, bezel or encoder, turns while the instance has focus. If this handler is absent, `wheel` is called with the same value. |
-| `key(s, k)` | view, key event | A key is pressed while the instance has focus. `k` is `{ key, code, shift, ctrl, alt, meta }` with the values of the DOM `KeyboardEvent` [[UIEVENTS](/spec/references#uievents)]. |
-| `focus(s)`, `blur(s)` | view | The instance gains or loses focus. |
-| `context(s, ui)` | view, pointer state | A secondary press or a long press occurs on the instance, and opens neither the [text menu](/spec/layers#context-menu) nor a field's [`input.menu`](/spec/host#commands). |
-| `menu(s, id, ui)` | view, the item's `id`, pointer state | An item of the instance's [part menu](#part-menus) is chosen. |
-| `shown(s, ui)` | view, pointer state | An [overlay](#overlays) comes to be shown. |
-| `resized(s, ui)` | view, pointer state | An [overlay](#overlays) that is shown has another size than in the frame before, `ui.w` or `ui.h` differing. |
+| `press(s, ui)` | view, pointer state | A pointer or touch press begins on the instance. |
+| `release(s, ui)` | view, pointer state | A press that began on the instance ends (regardless of pointer location). |
+| `click(s, ui)` | view, pointer state | A press releases over the instance without exceeding the drag threshold. |
+| `dblclick(s, ui)` | view, pointer state | A second click occurs within the platform's double-click interval. |
+| `drag(s0, dx, dy, ui, s)` | press-time view, `(dx, dy)` delta from press in design units, pointer state, current view | The pointer moves while pressed past the platform drag threshold. Cumulative drags (such as multi-turn knobs) store their running total in state and read it from `s`. |
+| `wheel(s, notches, ui)` | view, scroll notches (positive upward / away from user), pointer state | A mouse wheel or trackpad scroll occurs over the instance. |
+| `rotate(s, detents, ui)` | view, detents (positive clockwise), pointer state | A rotary control (crown, bezel, encoder) turns while focused. Falls back to `wheel` if `rotate` is omitted. |
+| `key(s, k)` | view, key event | A key is pressed while focused. `k` is `{ key, code, shift, ctrl, alt, meta }` matching DOM `KeyboardEvent` [[UIEVENTS](/spec/references#uievents)]. |
+| `focus(s)`, `blur(s)` | view | The instance gains or loses keyboard focus. |
+| `context(s, ui)` | view, pointer state | A secondary click or long press hits the instance without opening a [text context menu](/spec/layers#context-menu) or firing an input's [`input.menu`](/spec/host#commands). |
+| `menu(s, id, ui)` | view, chosen item `id`, pointer state | The user selects an item from the instance's [part menu](#part-menus). |
+| `shown(s, ui)` | view, pointer state | An [overlay](#overlays) becomes visible. |
+| `resized(s, ui)` | view, pointer state | A visible [overlay](#overlays) changes size (`ui.w` or `ui.h`) from the previous frame. |
 
-A handler returns a [state patch](/spec/terminology), or `undefined` for no change. A returned value that is not an
-object is ignored. An event is delivered to the topmost instance under the pointer whose interaction has a handler
-for it. An instance without such a handler lets the event pass to its parent.
+Each handler returns a [state patch](/spec/terminology) object, or `undefined` for no change; non-object return values
+are ignored. Events dispatch to the topmost hit instance defining that handler, bubbling upward to ancestors if absent.
 
 ### Overlays
 
-*Informative.* A child whose entry has `"overlay": true`, such as a menu or a sheet, is drawn over its widget's other
-parts, and its interaction is told of itself: `shown` as it comes to be shown, so that it can take the focus or close
-itself again, and `resized` each time its size changes while it stays shown, as when the host's window is resized -
-never in the frame it comes to be shown, and not for a change of the scale it is drawn at alone. Both are called after
-the frame is laid out, and what their patches change is shown in that frame.
+*Informative.* A child marked `"overlay": true` (such as a menu or sheet) renders above all other widget content. Its
+interaction receives `shown` when it becomes visible (for example, to grab focus or self-dismiss) and `resized`
+whenever its layout size changes on subsequent visible frames (never on the frame it appears, and not for scale-only
+changes). Both handlers run after frame layout so any state patches they return apply immediately in the same frame.
 
 ## Commands
 
-A state patch MAY carry a **command** for the host in two members: `$cmd`, a string, and `$args`, any JSON value.
-The runtime removes them from the patch, applies the rest, and passes the host `{ "method": $cmd, "params": $args,
-"from": path }`. A host that does not know the command ignores it.
+A state patch MAY include a host **command** using `$cmd` (string) and optional `$args` (any JSON value). The runtime
+strips `$cmd` and `$args`, applies the rest of the patch to state, and forwards
+`{ "method": $cmd, "params": $args, "from": path }` to the host. Hosts ignore unknown commands.
 
 ## Part menus
 
-A returned patch MAY carry `$menu`, an array of items, which asks for a menu for the instance, usually from its
+A handler MAY request a popup menu by returning `$menu` (an array of menu items) in its state patch—typically from a
 `context` handler:
 
 ```js
@@ -75,35 +71,33 @@ A returned patch MAY carry `$menu`, an array of items, which asks for a menu for
    menu(s, id) { return id === "rename" ? { $edit: true } : { $cmd: "remove", $args: { id: s.id } } } })
 ```
 
-An item is `{ id, label, shortcut?, enabled? }`, `id` and `label` strings, `enabled` true by default and `shortcut` a
-label only; or `{ separator: true }`. The runtime removes `$menu` from the patch and either
+Each item is `{ id, label, shortcut?, enabled? }` (`enabled` defaults to `true`; `shortcut` is display-only) or
+`{ separator: true }`. The runtime strips `$menu` from the patch and either:
 
-- **draws it**, as it draws its [context menu](/spec/layers#context-menu) - the same look, place, pointer and keys -,
-  leaving out an item with no `id` or no `label`. It opens at the pointer while the pointer is in the root's area, and
-  otherwise (a menu asked for by a key) at the centre of the instance. Or
-- **gives it to the host** as the [command](#commands) `{ "method": "$menu", "params": { "items", "x", "y" }, "from":
-  path }`, `items` as returned and `x`, `y` the pointer's position in the root's design units.
+- **renders the menu itself**, matching the styling, placement, and pointer/keyboard behavior of the text
+  [context menu](/spec/layers#context-menu) (skipping items missing `id` or `label`, opening at the pointer when inside
+  the root or at the instance center for keyboard triggers); or
+- **delegates to the host** via `{ "method": "$menu", "params": { "items", "x", "y" }, "from": path }`, with `(x, y)`
+  at the pointer in root design units.
 
-Choosing an item, in either, calls the instance's `menu(s, id, ui)` with its `id`; closing the menu calls nothing.
+Selecting an item invokes `menu(s, id, ui)` on the instance; dismissing the menu invokes nothing.
 
 ## Beginning an edit
 
-A returned patch MAY carry `$edit: true`, which begins the edit of the instance's input - its first layer with an
-`input`, one with [`"activate": "key"`](/spec/layers#beginning-an-edit) included - as when a menu or a key renames
-something. The runtime removes `$edit`, applies the rest of the patch and its command, then begins the edit, with the
-input's `value` read from the view as the patch left it, free text all selected. An edit under way is committed
-first. `$edit` may instead be the path of a part under the instance, as `$focus` takes one, whose input is then edited.
-Nothing happens for an instance with no input, or whose view's `disabled` is truthy, or for any other value of
-`$edit`.
+Returning `$edit: true` in a state patch activates text editing on the instance's first `input` layer (including inputs
+with [`"activate": "key"`](/spec/layers#beginning-an-edit), such as inline rename triggered from a menu or shortcut).
+The runtime strips `$edit`, applies the remaining patch and any command, commits any active edit elsewhere, and opens
+the input with `value` evaluated against the updated view (selecting all text for free-text inputs). `$edit` MAY also
+be a relative child instance path (matching `$focus`) to begin editing a descendant's input. `$edit` is a no-op if the
+target has no input, if `s.disabled` is truthy, or for any other value.
 
 ## Shared interactions
 
-An interaction used by several components is written once, in a file of its own in the project folder named
-`name.interaction.js`. The file is an ECMAScript module whose default export is a function from **settings** to a
-handler object.
+Reusable interactions live in `name.interaction.js` inside the project folder as an ECMAScript module whose default
+export takes a **settings** object and returns a handler object:
 
 ```js title="detented.interaction.js"
-/** A value dragged along an axis, with marks it can rest on: a knob's, a slider's, a fader's. */
+/** Axis drag with snapping detents for knobs, sliders, and faders. */
 export default (o) => ({
   drag(s0, dx, dy, ui) { /* … */ },
   release(s) { /* … */ },
@@ -111,20 +105,18 @@ export default (o) => ({
 });
 ```
 
-In a [bundle](/spec/document#bundles), the same interaction is carried as a component file whose `module` member is
-the module's source: `{ "about": "…", "module": "export default (o) => ({ … })" }`. An interaction with no imports MAY
-instead be carried as `"interaction": "(o) => ({ … })"`, which is the source of its default export.
+In a [bundle](/spec/document#bundles), shared interactions are stored as component files with a `module` source string
+(`{ "about": "…", "module": "export default (o) => ({ … })" }`), or—when import-free—as `"interaction": "(o) => ({ … })"`.
 
-A widget uses a shared interaction through an object, for example `"interaction": { "use": "drag", "axis": "y", "steps": 11 }`.
-The runtime calls the module's default export with *settings*, which is that object without its `use` member, and
-uses the result as the widget's handler object. A setting that is a string MAY name a view member that holds its
-value. This is a convention of the shared interaction, not of the runtime.
+A widget references a shared interaction via an object such as
+`"interaction": { "use": "drag", "axis": "y", "steps": 11 }`. The runtime strips `use` and passes the remaining fields
+as `settings` to the default export. Passing state key names as strings in settings is a convention of individual
+shared interactions, not enforced by the runtime.
 
 ## Composing interactions
 
-A widget's `interaction` MAY be an array of several interactions, each a source, a reference or `{ "use": … }`, that
-are applied together. Each one is a trait the widget takes on. A knob that is dragged, turned by the wheel and snaps
-to its marks takes one of each:
+A widget's `interaction` MAY be an array combining multiple inline strings, references, or `{ "use": … }` objects so
+controls can compose orthogonal traits:
 
 ```json
 "interaction": [
@@ -134,31 +126,28 @@ to its marks takes one of each:
 ]
 ```
 
-The composed handler object has every handler that any of them has. When several of them have the same handler, a
-runtime MUST call them in array order with the same arguments, and merge the state patches they return, with a later
-patch's members replacing an earlier one's. A [command](#commands) from any of them is passed on.
+The composed handler object supports every event handled by any member. When multiple interactions implement the same
+event, the runtime MUST invoke them in array order with identical arguments and shallow-merge their returned patches
+(later patches override earlier ones), forwarding commands from any of them.
 
 ### Constraining
 
-An interaction MAY have a `constrain(change, event, ...args)` handler, instead of or beside handlers of its own. This
-handler moves nothing. It adjusts what the other handlers make of an event. After the handlers for an event have run
-and their patches are merged, a runtime MUST call each interaction's `constrain`, in array order, with that merged
-patch, the event's name (`"drag"`, `"release"`, `"wheel"`, `"key"`, …) and the event's own arguments. A patch it
-returns replaces the merged patch for the next call. `constrain` is not called for an event that made no patch. In
-this way, one interaction, such as a snap to marks, a value held in a range or a step, applies to every control that
-sets that value, however the value is moved:
+An interaction MAY define `constrain(change, event, ...args)` to post-process patches produced by other handlers. After
+all handlers for an event run and produce a non-empty merged patch, the runtime MUST call each interaction's
+`constrain` in array order with `(mergedPatch, eventName, ...eventArgs)`, replacing the patch with whatever object it
+returns. `constrain` is skipped if no handler produced a patch. This lets reusable constraints (snapping, clamping,
+stepping) apply uniformly regardless of how a value changed:
 
 ```js
 // snap.interaction.js
 export default (o) => ({
-  constrain (change, event, s) {
+  constrain(change, event, s) {
     if (!(o.value in change)) return
     const v = change[o.value], n = o.steps - 1
-    return { ...change, [o.value]: event === "drag" ? v : Math.round(v * n) / n }   // (let go: on a mark)
+    return { ...change, [o.value]: event === "drag" ? v : Math.round(v * n) / n }
   }
 })
 ```
 
-Interactions that work alike share their code as a [code module](/spec/document#code-modules) that they import, not
-as an interaction. For example, `drag.interaction.js` and `wheel.interaction.js` both
-`import { detents } from "./detents.js"`.
+Shared helper logic across interactions belongs in an imported [code module](/spec/document#code-modules) (for example,
+both `drag.interaction.js` and `wheel.interaction.js` importing `detents` from `./detents.js`).

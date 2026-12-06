@@ -1,6 +1,6 @@
 ---
 title: References
-description: The specifications this one depends on (normative) and the work it draws on (informative).
+description: Normative external specifications referenced by Ooidget and informative related work.
 section: Appendices
 order: 90
 ---
@@ -41,17 +41,17 @@ order: 90
 <dt id="dtcg">[DTCG]</dt><dd><a href="https://www.designtokens.org/tr/drafts/format/">Design Tokens Format Module</a>. W3C Design Tokens Community Group.</dd>
 <dt id="json-schema">[JSON-SCHEMA]</dt><dd><a href="https://json-schema.org/specification">JSON Schema</a>, draft 2020-12.</dd>
 <dt id="ieee-754">[IEEE-754]</dt><dd><a href="https://standards.ieee.org/ieee/754/6210/">IEEE Standard for Floating-Point Arithmetic</a>, IEEE 754-2019.</dd>
-<dt id="perlin-2002">[PERLIN-2002]</dt><dd>K. Perlin. <a href="https://mrl.cs.nyu.edu/~perlin/paper445.pdf">Improving Noise</a>. ACM Transactions on Graphics 21(3), 2002 (SIGGRAPH 2002); its <a href="https://mrl.cs.nyu.edu/~perlin/noise/">reference implementation</a> gives the permutation and the gradient function.</dd>
+<dt id="perlin-2002">[PERLIN-2002]</dt><dd>K. Perlin. <a href="https://mrl.cs.nyu.edu/~perlin/paper445.pdf">Improving Noise</a>. ACM Transactions on Graphics 21(3), 2002 (SIGGRAPH 2002); its <a href="https://mrl.cs.nyu.edu/~perlin/noise/">reference implementation</a> defines the permutation table and gradient function.</dd>
 <dt id="worley-1996">[WORLEY-1996]</dt><dd>S. Worley. <a href="https://doi.org/10.1145/237170.237267">A Cellular Texture Basis Function</a>. SIGGRAPH 1996.</dd>
 <dt id="glsl-es-3">[GLSL-ES-3]</dt><dd><a href="https://registry.khronos.org/OpenGL/specs/es/3.0/GLSL_ES_Specification_3.00.pdf">The OpenGL ES Shading Language</a>, version 3.00. Khronos Group.</dd>
 <dt id="wgsl">[WGSL]</dt><dd><a href="https://www.w3.org/TR/WGSL/">WebGPU Shading Language</a>. W3C.</dd>
-<dt>[SLINT-MCU]</dt><dd><a href="https://slint.dev/blog/porting-slint-to-microcontrollers">Porting Slint to microcontrollers</a>. Describes line-by-line rendering on a 264 KiB device.</dd>
+<dt>[SLINT-MCU]</dt><dd><a href="https://slint.dev/blog/porting-slint-to-microcontrollers">Porting Slint to microcontrollers</a>. Describes scanline rendering on a 264 KiB device.</dd>
 </dl>
 
 ## Informative references
 
 <dl class="refs">
-<dt>[glTF]</dt><dd><a href="https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html">glTF 2.0 Specification</a>. Khronos Group. This specification's property tables, extensions and conformance are modelled on it.</dd>
+<dt>[glTF]</dt><dd><a href="https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html">glTF 2.0 Specification</a>. Khronos Group. Inspiration for this specification's property tables, extension architecture, and conformance structure.</dd>
 <dt>[LOTTIE]</dt><dd><a href="https://lottie.github.io/lottie-spec/">Lottie Animation Format</a>. Lottie Animation Community.</dd>
-<dt>[ADAPTIVE-CARDS]</dt><dd><a href="https://adaptivecards.io/">Adaptive Cards</a>. Microsoft. A JSON user interface format with fallbacks, rendered by many hosts.</dd>
+<dt>[ADAPTIVE-CARDS]</dt><dd><a href="https://adaptivecards.io/">Adaptive Cards</a>. Microsoft. A cross-host JSON UI format with graceful fallbacks.</dd>
 </dl>

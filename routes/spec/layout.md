@@ -1,279 +1,278 @@
 ---
 title: Layout
-description: Arranging children in rows and columns as CSS Flexible Box Layout does, size classes and adaptive layout.
+description: Flex and grid child layout, collapsing, snapping, arranged rows, adaptive sizing, and size classes.
 section: Composition
 order: 21
 ---
 
 # Layout
 
-The numbered steps in this chapter and the [conformance suite](/spec/conformance) are normative. An implementation is
-an example of them and has no authority of its own. A runtime MUST place every box that the steps place. The layout
-cases of the suite, which include a thousand random containers and a hundred random fits, hold every runtime to that
-requirement. The [end of this chapter](#what-the-suite-does-not-test) lists what the suite does not yet test.
+The numbered algorithms in this chapter and the [conformance suite](/spec/conformance) are normative. No single
+implementation has authority over them. A runtime MUST compute the exact boxes produced by these steps. The layout
+conformance tests—including 1,000 randomized containers and 100 randomized fits—verify compliance. See
+[What the suite does not test](#what-the-suite-does-not-test) for normative requirements not yet covered by automated
+cases.
 
-All numbers are IEEE 754 double-precision values [[ECMA-262](/spec/references#ecma-262)], and the suite compares
-them to within 10<sup>−9</sup>. In the steps, *min*(*a*, *b*) and *max*(*a*, *b*) give NaN if either argument is NaN.
-*Clamp*(*v*, *lo*, *hi*) is *min*(*hi*, *max*(*lo*, *v*)), so *hi* wins when *lo* passes it. A member that is absent or
-null is *not given*.
+All calculations use IEEE 754 double-precision floating-point numbers [[ECMA-262](/spec/references#ecma-262)], compared
+within 10<sup>−9</sup> in the conformance suite. In the steps below, *min*(*a*, *b*) and *max*(*a*, *b*) return NaN if
+either argument is NaN, and *clamp*(*v*, *lo*, *hi*) is *min*(*hi*, *max*(*lo*, *v*)), meaning *hi* wins if *lo* > *hi*.
+A property that is absent or `null` is considered *not given*.
 
 ## Absolute placement
 
-A widget without `layout` places each child by its `frame` or `frameItem`, computed as a
-[frame](/spec/layers#frames) inside the widget's box. A child without either is placed at `x`, `y` at its design size.
+When a widget has no `layout`, each child is positioned using its `frame` or `frameItem`, resolved as a
+[frame](/spec/layers#frames) within the widget's box. A child with neither is placed at `(x, y)` at its design size.
 
 ## Flex layout
 
-The `layout` property of a widget arranges its children in a row or a column, with the semantics of a CSS flex
-container [[CSS-FLEXBOX-1](/spec/references#css-flexbox-1)], or in a grid (see below). Its properties are those that
-a design tool's layouts have, written as CSS writes them:
+A widget's `layout` arranges its children in a row or column following CSS Flexible Box Layout
+[[CSS-FLEXBOX-1](/spec/references#css-flexbox-1)], or in a CSS-style grid (see below). Its properties mirror common
+design-tool layout controls using CSS semantics:
 
 | Property | Type | CSS equivalent | Description |
 |---|---|---|---|
-| `dir` | string | `flex-direction` | One of `"row"` (the default), `"column"` or `"auto"`, which chooses between them by [what fits](#choosing-the-direction). |
-| `flipAt` | number | | With `dir: "auto"`, how many times wider than tall the container must be to take a row when what fits does not decide. Defaults to `1`. |
-| `gap` | number or [row, column] | `gap` | The space between adjacent children. Two values set the row and column gaps separately. Defaults to `0`. |
-| `pad` | number, [v, h] or [t, r, b, l] | `padding` | The space inside the container's edges, which is the children's margin from them. Defaults to `0`. |
-| `align` | string | `align-items` | One of `"stretch"` (the default), `"start"`, `"center"` or `"end"`. |
-| `justify` | string | `justify-content` | One of `"start"` (the default), `"center"`, `"end"`, `"space-between"`, `"space-around"` or `"space-evenly"`. |
-| `wrap` | boolean | `flex-wrap: wrap` | When true, children that do not fit move to a new line. If absent, the children stay on one line. |
-| `grid` | object | `display: grid` | An object `{ columns, rows }` of tracks. Each track is a number (fixed), `"Nfr"` (a share of the remaining space), `"N%"` or `"auto"` (as wide as its widest child). Children fill the cells in turn, or take the cell that their `cell` names. |
+| `dir` | string | `flex-direction` | `"row"` (default), `"column"`, or `"auto"`, which picks between row and column based on [what fits](#choosing-the-direction). |
+| `flipAt` | number | | With `dir: "auto"`, minimum aspect ratio (width / height) required to choose a row when fit alone does not decide. Defaults to `1`. |
+| `gap` | number or [row, column] | `gap` | Spacing between adjacent children. A two-element array sets row and column gaps separately. Defaults to `0`. |
+| `pad` | number, [v, h], or [t, r, b, l] | `padding` | Inner padding around the container's edges. Defaults to `0`. |
+| `align` | string | `align-items` | `"stretch"` (default), `"start"`, `"center"`, or `"end"`. |
+| `justify` | string | `justify-content` | `"start"` (default), `"center"`, `"end"`, `"space-between"`, `"space-around"`, or `"space-evenly"`. |
+| `wrap` | boolean | `flex-wrap: wrap` | When `true`, items wrap onto additional lines instead of overflowing a single line. Defaults to `false`. |
+| `grid` | object | `display: grid` | Grid definition `{ columns, rows }` of track sizes: a fixed number, `"Nfr"` (share of remaining space), `"N%"`, or `"auto"` (sized to the widest item). Children auto-place sequentially or occupy an explicit `cell`. |
 
 ### Items
 
 | Property | Type | CSS equivalent | Description |
 |---|---|---|---|
-| `basis` | Expression&lt;number&gt; | `flex-basis` | The main size before growing. If absent, it is the child's design size on the main axis. |
-| `flex` | number | `flex-grow` | The child's share of the free space. Defaults to `0`. |
-| `min`, `max` | number | `min-width` / `max-width` (or heights) | The bounds that clamp the main size after growing. |
+| `basis` | Expression&lt;number&gt; | `flex-basis` | Initial main-axis size before growing. Defaults to the child's design size along the main axis. |
+| `flex` | number | `flex-grow` | Share of free main-axis space allocated during growth. Defaults to `0`. |
+| `min`, `max` | number | `min-width` / `max-width` (or height) | Lower and upper bounds clamping main-axis size after growing. |
 | `align` | string | `align-self` | Overrides the container's `align` for this child. |
-| `margin` | number, [v, h] or [t, r, b, l] | `margin` | The space kept around the child, in addition to the gaps. |
-| `aspect` | number or { min?, max? } | `aspect-ratio` | The ratio of width to height. In a container that does not wrap, a child with a number takes its main size from the container's cross size less its margins (`1` gives a square), and does not grow. A range instead keeps the child's proportions within it. The child's main size is then held, in addition to `min` and `max`, to what those proportions allow at that cross size, and the space it does not take goes to its siblings. |
-| `cell` | object | `grid-column`, `grid-row` | In a grid, an object `{ column, row, columnSpan, rowSpan }`, with lines counted from 1. |
-| `importance` | number | | How long the item keeps its space, relative to its siblings, when the items do not fit. The least important item gives way first (see [Collapsing](#collapsing)). If absent, the item never gives way. |
-| `yield` | string | | How the item gives way. With `"fade"` (the default), it is drawn smaller and fainter at its own size. With `"shrink"`, it is laid out smaller down to its `min`, and then fades. |
-| `minScale` | number | | The share of its space below which an item that gives way is removed. Defaults to `0.7`. |
+| `margin` | number, [v, h], or [t, r, b, l] | `margin` | Outer margin around the child in addition to container gaps. |
+| `aspect` | number or { min?, max? } | `aspect-ratio` | Width-to-height ratio. In a non-wrapping container, a numeric ratio derives main size from available cross size minus cross margins (`1` produces a square) and disables `flex` growth. An object range constrains the item's main size within those proportions at its cross size (in addition to `min` and `max`), leaving unused space for siblings. |
+| `cell` | object | `grid-column`, `grid-row` | Explicit grid placement `{ column, row, columnSpan, rowSpan }` using 1-based line numbers. |
+| `importance` | number | | Priority relative to siblings when items overflow. Lower values collapse first (see [Collapsing](#collapsing)). Items without `importance` never collapse. |
+| `yield` | string | | Collapse behavior: `"fade"` (default) scales and fades the item from its layout size; `"shrink"` first shrinks the item down to its `min` before fading. |
+| `minScale` | number | | Minimum retained scale fraction before a collapsing item is removed completely. Defaults to `0.7`. |
 
-Children whose `when` is false take no space. The cross size of a child that is not stretched is its design size on
-the cross axis.
+Children whose `when` evaluates to false occupy no space. Unstretched children keep their design size along the cross
+axis.
 
-The model follows CSS: a row or column is laid out as a flex container whose items have `flex-shrink: 0`, and a grid as
-a CSS grid. Where CSS would let items overflow, or does not define an outcome, the steps below decide and CSS does not.
+Rows and columns follow CSS flexbox with `flex-shrink: 0`, and grids follow CSS grid. Where CSS would allow overflow or
+leaves behavior unspecified, the algorithms below define the exact result.
 
 ### Reading sides and gaps
 
-To read the four *sides* (top, right, bottom, left) of a `pad` or a `margin`:
+To resolve the four *sides* `[top, right, bottom, left]` from a `pad` or `margin` value:
 
 <ol class="algo">
 <li>If the value is a number <var>a</var>, return [<var>a</var>, <var>a</var>, <var>a</var>, <var>a</var>].</li>
 <li>If the value is not a list, return [0, 0, 0, 0].</li>
-<li>If the list has two values [<var>a</var>, <var>b</var>], return [<var>a</var>, <var>b</var>, <var>a</var>, <var>b</var>].</li>
-<li>If the list has four values, return them in order.</li>
-<li>Let <var>a</var> be the list's first value, or 0 if it has none. Return [<var>a</var>, <var>a</var>, <var>a</var>, <var>a</var>].</li>
+<li>If the list has two elements [<var>a</var>, <var>b</var>], return [<var>a</var>, <var>b</var>, <var>a</var>, <var>b</var>].</li>
+<li>If the list has four elements, return them in order.</li>
+<li>Let <var>a</var> be the first element, or 0 if empty. Return [<var>a</var>, <var>a</var>, <var>a</var>, <var>a</var>].</li>
 </ol>
 
-The two gaps of `gap` are a *row gap* and a *column gap*. From a list, they are its first and second values, each 0 if
-not given. From a number, both are that number. Otherwise, both are 0.
+`gap` resolves to a *row gap* and a *column gap*. For a list, these are the first and second elements (defaulting to 0
+if absent). For a number, both gaps equal that number. Otherwise, both are 0.
 
 ### Choosing the direction
 
-For `dir: "auto"`, with the container's inner width *iw* and inner height *ih*, the *fit* of a direction is:
+When `dir` is `"auto"`, given inner width *iw* and inner height *ih*, test whether each candidate direction fits:
 
 <ol class="algo">
 <li>Let <var>main</var> and <var>cross</var> be <var>iw</var> and <var>ih</var> for a row, or <var>ih</var> and <var>iw</var> for a column. Let <var>gap</var> be the column gap for a row, or the row gap for a column.</li>
-<li>Let <var>need</var> be <var>gap</var> × <em>max</em>(0, <var>n</var> − 1), for <var>n</var> items, and let <var>tall</var> be 0.</li>
-<li>For each item, let <var>least</var> be its <code>min</code>. If that is not given, let it be 0 if the item has an <code>importance</code>, and otherwise its <code>basis</code> or, if that is not given, its design size along <var>main</var>. Add <var>least</var> and the item's margins along <var>main</var> to <var>need</var>.</li>
-<li>For each item with no <code>importance</code>, set <var>tall</var> to the larger of <var>tall</var> and the item's design size along <var>cross</var> plus its margins along <var>cross</var>.</li>
+<li>Initialize <var>need</var> to <var>gap</var> × <em>max</em>(0, <var>n</var> − 1) for <var>n</var> items, and <var>tall</var> to 0.</li>
+<li>For each item, let <var>least</var> be its <code>min</code>. If <code>min</code> is not given, use 0 if the item has <code>importance</code>, otherwise use <code>basis</code> or its design size along <var>main</var>. Add <var>least</var> and the item's margins along <var>main</var> to <var>need</var>.</li>
+<li>For each item without <code>importance</code>, set <var>tall</var> to the maximum of <var>tall</var> and the item's design size plus margins along <var>cross</var>.</li>
 <li>The direction fits if <var>need</var> ≤ <var>main</var> and <var>tall</var> ≤ <var>cross</var>.</li>
 </ol>
 
-If exactly one direction fits, the container takes it. Otherwise, it is a row if *iw* ≥ *ih* × `flipAt`, and a column
-if not.
+If exactly one direction fits, use it. Otherwise, choose `"row"` if *iw* ≥ *ih* × `flipAt`, and `"column"` otherwise.
 
 ### Laying out a row or column
 
-These steps take a container of *W* × *H* and its items in order, and give each item a box [x, y, w, h] relative to the
-container and a *fade*, the share of its space that it kept. A container with `grid` is laid out as a
-[grid](#laying-out-a-grid) instead.
+Given a container of size *W* × *H* and its ordered items, compute each item's box `[x, y, w, h]` relative to the
+container along with its *fade* (fraction of space retained). Containers with `grid` use
+[Laying out a grid](#laying-out-a-grid) instead.
 
-Let *pad* be the sides of `pad`. The inner box starts at (*pad*<sub>left</sub>, *pad*<sub>top</sub>), and its size is
-*W* − *pad*<sub>right</sub> − *pad*<sub>left</sub> by *H* − *pad*<sub>top</sub> − *pad*<sub>bottom</sub>. The container
-is a column if `dir` is `"column"`, or if `dir` is `"auto"` and [the choice](#choosing-the-direction) gives a column;
-otherwise, it is a row. Let *main* and *cross* be the inner box's size along and across the line. Let *gap* be the
-column gap for a row and the row gap for a column, and *lineGap* the other. An item's *main margins* are its two margins
-along the line, and its *cross margins* the two across it. An item's `min` is 0 and its `max` is infinity if not given.
+Resolve *pad* from `pad`. The inner box begins at (*pad*<sub>left</sub>, *pad*<sub>top</sub>) with size
+(*W* − *pad*<sub>right</sub> − *pad*<sub>left</sub>) × (*H* − *pad*<sub>top</sub> − *pad*<sub>bottom</sub>). The
+container is a column if `dir` is `"column"`, or if `dir` is `"auto"` and [Choosing the direction](#choosing-the-direction)
+selects a column; otherwise it is a row. Let *main* and *cross* be the inner dimensions along and across the main axis,
+*gap* be the gap along the main axis (column gap for rows, row gap for columns), and *lineGap* be the gap between
+wrapped lines. An item's *main margins* and *cross margins* are its margin pairs along and across the main axis. Absent
+`min` defaults to `0`, and absent `max` defaults to infinity.
 
 **Main sizes.** For each item:
 
 <ol class="algo">
-<li>Let <var>size</var> be its <code>basis</code>, or if that is not given its design size along the line. Set <var>size</var> to <em>clamp</em>(<var>size</var>, <code>min</code>, <code>max</code>).</li>
-<li>If the container does not wrap and <code>aspect</code> is a non-zero number <var>a</var>, let <var>c</var> be <var>cross</var> less the cross margins. Set <var>size</var> to <var>c</var> × <var>a</var> for a row, or <var>c</var> ⁄ <var>a</var> for a column, and set the item's <code>flex</code> to 0.</li>
-<li>If the container does not wrap and <code>aspect</code> is an object, let <var>c</var> be <var>cross</var> less the cross margins. A <code>min</code> or <code>max</code> of the aspect that is not given or is 0 is ignored. In a row, set the item's minimum to the larger of it and <var>c</var> × the aspect's <code>min</code>, and its maximum to the smaller of it and <var>c</var> × the aspect's <code>max</code>. In a column, set the item's maximum to the smaller of it and <var>c</var> ⁄ the aspect's <code>min</code>, and its minimum to the larger of it and <var>c</var> ⁄ the aspect's <code>max</code>. If the minimum now exceeds the maximum, set the minimum to the maximum. Set <var>size</var> to <em>clamp</em>(<var>size</var>, minimum, maximum).</li>
+<li>Let <var>size</var> be <code>basis</code>, or its main-axis design size if not given. Set <var>size</var> to <em>clamp</em>(<var>size</var>, <code>min</code>, <code>max</code>).</li>
+<li>If the container does not wrap and <code>aspect</code> is a non-zero number <var>a</var>, let <var>c</var> be <var>cross</var> minus the item's cross margins. Set <var>size</var> to <var>c</var> × <var>a</var> for a row or <var>c</var> ⁄ <var>a</var> for a column, and set the item's <code>flex</code> to 0.</li>
+<li>If the container does not wrap and <code>aspect</code> is an object, let <var>c</var> be <var>cross</var> minus the item's cross margins, ignoring absent or zero <code>min</code>/<code>max</code> bounds. For a row, raise the item's minimum to at least <var>c</var> × aspect <code>min</code> and lower its maximum to at most <var>c</var> × aspect <code>max</code>. For a column, lower its maximum to at most <var>c</var> ⁄ aspect <code>min</code> and raise its minimum to at least <var>c</var> ⁄ aspect <code>max</code>. If minimum now exceeds maximum, set minimum equal to maximum. Set <var>size</var> to <em>clamp</em>(<var>size</var>, minimum, maximum).</li>
 </ol>
 
-**Lines.** If the container does not wrap, all items form one line. If it wraps:
+**Lines.** Non-wrapping containers place all items on a single line. Wrapping containers break lines greedily:
 
 <ol class="algo">
-<li>Start an empty line, with <var>used</var> at 0.</li>
-<li>For each item in order, let <var>need</var> be its size plus its main margins, plus <var>gap</var> if the line has an item. If the line has an item and <var>used</var> + <var>need</var> &gt; <var>main</var>, end the line, and start an empty one with <var>used</var> at 0.</li>
-<li>Add the item's size and main margins to <var>used</var>, and <var>gap</var> if the line has an item. Add the item to the line.</li>
+<li>Start an empty line with <var>used</var> = 0.</li>
+<li>For each item in order, let <var>need</var> be its size plus main margins, plus <var>gap</var> if the line is non-empty. If the line is non-empty and <var>used</var> + <var>need</var> &gt; <var>main</var>, close the current line and start a new empty line with <var>used</var> = 0.</li>
+<li>Add the item's size and main margins (plus <var>gap</var> if the line is non-empty) to <var>used</var>, and append the item to the line.</li>
 </ol>
 
-Then, for each line in order, with *lineAt* starting at 0, the steps below run. The line's cross size *lc* is *cross* if
-the container does not wrap. If it wraps, *lc* is the largest, over the line's items, of the design size across the line
-plus the cross margins. Each item but the last starts with its *gap after* equal to *gap*, and the last with 0. The
-*length* of the line is the sum of its items' sizes, main margins and gaps after. Each item starts with a fade of 1.
+Process each line sequentially with *lineAt* starting at 0. For non-wrapping containers, the line's cross size *lc*
+equals *cross*; for wrapping containers, *lc* is the maximum across the line's items of cross-axis design size plus
+cross margins. Assign every item except the last a *gap after* equal to *gap* (0 for the last item). Define the line's
+*length* as the sum of its items' sizes, main margins, and *gap after* values. Initialize every item's fade to 1.
 
-**Growing.** Items with a `flex` of 0 are frozen. Repeat at most *n* + 1 times, for a line of *n* items:
+**Growing.** Freeze all items with `flex` = 0. Repeat at most *n* + 1 times for a line of *n* items:
 
 <ol class="algo">
-<li>Let <var>free</var> be <var>main</var> less the line's length, and <var>total</var> the sum of the <code>flex</code> of the items not frozen. If no item is unfrozen, or <var>free</var> ≤ 0, or <var>total</var> ≤ 0, stop.</li>
-<li>Note every item's size as its <var>base</var>.</li>
-<li>For each item not frozen, let <var>want</var> be <var>base</var> + <var>free</var> × <code>flex</code> ⁄ <var>total</var>, and set its size to <em>clamp</em>(<var>want</var>, minimum, maximum). If the result is not <var>want</var>, freeze the item.</li>
-<li>If no item was frozen in the previous step, stop. Otherwise, set each item that is not frozen back to its <var>base</var>.</li>
+<li>Let <var>free</var> be <var>main</var> minus the line's length, and let <var>total</var> be the sum of <code>flex</code> across all unfrozen items. If no items remain unfrozen, <var>free</var> ≤ 0, or <var>total</var> ≤ 0, stop.</li>
+<li>Record each item's current size as <var>base</var>.</li>
+<li>For each unfrozen item, compute <var>want</var> = <var>base</var> + <var>free</var> × <code>flex</code> ⁄ <var>total</var>, and set its size to <em>clamp</em>(<var>want</var>, minimum, maximum). If clamping changed the value, freeze the item.</li>
+<li>If no item was frozen in step 3, stop. Otherwise, restore every still-unfrozen item back to <var>base</var>.</li>
 </ol>
 
-**Collapsing.** Each item's *full* size is now its size. Let *over* be 0 if the container wraps, and otherwise the
-line's length less *main*. Sort the items with an `importance` by importance, ascending, and by position among equals.
-Items of exactly equal importance are one *group*. For each group in that order, while *over* > 10<sup>−9</sup>:
+**Collapsing.** Record each item's current size as its *full* size. Let *over* be 0 if the container wraps, or the
+line's length minus *main* otherwise. Sort items with `importance` by ascending importance, breaking ties by array
+position, and group items with equal importance together. For each group in order while *over* > 10<sup>−9</sup>:
 
 <ol class="algo">
-<li>Let an item's <var>above</var> be <em>max</em>(0, its size − its <code>min</code>). Note that this <code>min</code> is the item's own, not one raised by an aspect range. Let <var>spare</var> be the sum of <var>above</var> over the group's items with <code>yield: "shrink"</code>.</li>
-<li>If <var>spare</var> &gt; 0, let <var>give</var> be <em>min</em>(<var>over</var>, <var>spare</var>). From both the size and the full size of each of those items, take <var>give</var> × its <var>above</var> ⁄ <var>spare</var>. Take <var>give</var> from <var>over</var>. If <var>over</var> ≤ 10<sup>−9</sup>, stop collapsing.</li>
-<li>Note the gaps beside the group, each once. If the line has more than one item, an item at position <var>i</var> counts the gap after the item at position <var>i</var> − 1 or, when it is first, its own gap after.</li>
-<li>Let <var>room</var> be the sum of the group's sizes and of those gaps. Let <var>take</var> be <em>min</em>(<var>room</var>, <var>over</var>). Let <var>keep</var> be 1 − <var>take</var> ⁄ <var>room</var> if <var>room</var> &gt; 0, and otherwise 0.</li>
-<li>Multiply those gaps and the size of each item in the group by <var>keep</var>. Set each such item's fade to its size ⁄ its full size, or to 0 if its full size is 0. Take <var>take</var> from <var>over</var>.</li>
+<li>For each item, let <var>above</var> = <em>max</em>(0, size − <code>min</code>), using the item's own <code>min</code> rather than an aspect-adjusted minimum. Let <var>spare</var> be the sum of <var>above</var> across items in the group with <code>yield: "shrink"</code>.</li>
+<li>If <var>spare</var> &gt; 0, let <var>give</var> = <em>min</em>(<var>over</var>, <var>spare</var>). Subtract <var>give</var> × <var>above</var> ⁄ <var>spare</var> from both the size and full size of each shrinking item, and subtract <var>give</var> from <var>over</var>. If <var>over</var> ≤ 10<sup>−9</sup>, stop collapsing.</li>
+<li>Collect the distinct gaps adjacent to items in the group: for a multi-item line, an item at index <var>i</var> claims the gap after item <var>i</var> − 1 (or its own <em>gap after</em> if <var>i</var> = 0).</li>
+<li>Let <var>room</var> be the sum of the group's item sizes plus those adjacent gaps. Let <var>take</var> = <em>min</em>(<var>room</var>, <var>over</var>), and <var>keep</var> = 1 − <var>take</var> ⁄ <var>room</var> if <var>room</var> &gt; 0, else 0.</li>
+<li>Multiply those gaps and each group item's size by <var>keep</var>. Set each item's fade to size ⁄ full size (or 0 if full size is 0). Subtract <var>take</var> from <var>over</var>.</li>
 </ol>
 
-**Never overlapping.** If *over* is still more than 10<sup>−9</sup>, let *total* be the sum of the sizes of the items
-whose fade is at least 1. If *total* > 0, multiply each such size by *max*(0, (*total* − *over*) ⁄ *total*), and set the
-item's full size to the result. Margins and gaps are not reduced by this step.
+**Preventing overlap.** If *over* still exceeds 10<sup>−9</sup>, let *total* be the sum of sizes of items with fade ≥ 1.
+If *total* > 0, multiply each such item's size by *max*(0, (*total* − *over*) ⁄ *total*) and update its full size to
+match. Margins and gaps are unchanged in this pass.
 
-**Justify and align.** Let *free* be *max*(0, *main* less the line's length). With *n* items on the line, the first
-position and the extra space after each item are:
+**Justify and align.** Let *free* = *max*(0, *main* − line length). For *n* items on a line, compute the initial offset
+and per-item extra spacing from `justify`:
 
-| `justify` | First position | Extra after each item |
+| `justify` | Initial offset | Extra spacing after each item |
 |---|---|---|
 | `"center"` | *free* ⁄ 2 | 0 |
 | `"end"` | *free* | 0 |
-| `"space-between"` | 0 | *free* ⁄ (*n* − 1), or 0 for one item |
+| `"space-between"` | 0 | *free* ⁄ (*n* − 1), or 0 if *n* = 1 |
 | `"space-around"` | *free* ⁄ *n* ⁄ 2 | *free* ⁄ *n* |
 | `"space-evenly"` | *free* ⁄ (*n* + 1) | *free* ⁄ (*n* + 1) |
-| Anything else | 0 | 0 |
+| Any other value | 0 | 0 |
 
-For each item in order, with *pos* starting at the first position:
+Iterate over items in order with *pos* initialized to the initial offset:
 
 <ol class="algo">
-<li>Let <var>a</var> be the item's <code>align</code>, or if that is not given the container's, or if that is not given <code>"stretch"</code>.</li>
-<li>Let <var>avail</var> be <var>lc</var> less the cross margins. Let <var>cs</var> be <var>avail</var> if <var>a</var> is <code>"stretch"</code>, and otherwise the design size across the line.</li>
-<li>Let <var>co</var> be the item's leading cross margin (top for a row, left for a column), plus (<var>avail</var> − <var>cs</var>) ⁄ 2 if <var>a</var> is <code>"center"</code>, or plus <var>avail</var> − <var>cs</var> if <var>a</var> is <code>"end"</code>.</li>
-<li>Let <var>at</var> be <var>pos</var> plus the item's leading main margin (left for a row, top for a column).</li>
-<li>If the fade is 1, the box is at <var>at</var> along the line and <var>lineAt</var> + <var>co</var> across it, with size <var>size</var> along and <var>cs</var> across.</li>
-<li>If the fade <var>f</var> is less than 1, the box has size <var>full</var> × <var>f</var> along the line and <var>cs</var> × <var>f</var> across it, centred at <var>at</var> + <var>size</var> ⁄ 2 along and <var>lineAt</var> + <var>co</var> + <var>cs</var> ⁄ 2 across.</li>
-<li>Offset the box by the inner box's start. Add <var>size</var>, the main margins, the gap after and the extra to <var>pos</var>.</li>
+<li>Let <var>a</var> be the item's <code>align</code>, falling back to the container's <code>align</code>, then <code>"stretch"</code>.</li>
+<li>Let <var>avail</var> be <var>lc</var> minus cross margins. Let <var>cs</var> be <var>avail</var> if <var>a</var> is <code>"stretch"</code>, or the item's cross-axis design size otherwise.</li>
+<li>Let <var>co</var> be the leading cross margin (top for rows, left for columns), plus (<var>avail</var> − <var>cs</var>) ⁄ 2 for <code>"center"</code> or <var>avail</var> − <var>cs</var> for <code>"end"</code>.</li>
+<li>Let <var>at</var> be <var>pos</var> plus the leading main margin (left for rows, top for columns).</li>
+<li>If fade is 1, position the box at <var>at</var> along the main axis and <var>lineAt</var> + <var>co</var> along the cross axis, with dimensions <var>size</var> × <var>cs</var>.</li>
+<li>If fade <var>f</var> &lt; 1, size the box to (<var>full</var> × <var>f</var>) × (<var>cs</var> × <var>f</var>), centered at (<var>at</var> + <var>size</var> ⁄ 2, <var>lineAt</var> + <var>co</var> + <var>cs</var> ⁄ 2).</li>
+<li>Translate the box by the inner box origin. Advance <var>pos</var> by <var>size</var> + main margins + gap after + extra spacing.</li>
 </ol>
 
-Add *lc* + *lineGap* to *lineAt*, and go on to the next line.
+Advance *lineAt* by *lc* + *lineGap* before processing the next line.
 
-**Removing.** If the container does not wrap and any item's fade is below its `minScale` (`0.7` if not given), lay out
-the container again from the start with only the items whose fade is at least their `minScale`. Those items take the
-boxes and fades that gives. Each removed item takes the box [0, 0, 0, 0] and a fade of 0.
+**Removing collapsed items.** In a non-wrapping container, if any item's fade falls below its `minScale` (default `0.7`),
+re-run layout from the start excluding all items below their `minScale`. Remaining items keep the boxes and fades from
+the re-run; removed items receive box `[0, 0, 0, 0]` and fade `0`.
 
 ### Laying out a grid
 
-An item's main-size members, `flex`, `importance` and `aspect` have no effect in a grid.
+`basis`, `flex`, `min`, `max`, `importance`, and `aspect` have no effect inside a grid.
 
-**Tracks.** The columns are `grid.columns`, or one track `"1fr"` if not given. The rows are `grid.rows`, or none if not
-given. A track that is neither a number nor a string ending in `fr` or `%` is `auto`. *N* in `"Nfr"` and `"N%"` is the
-longest decimal number at the start of the string, or 0 if there is none.
+**Tracks.** Columns default to `["1fr"]` if `grid.columns` is omitted; rows default to empty if `grid.rows` is omitted.
+Any track that is neither a number nor a string ending in `fr` or `%` is treated as `auto`. In `"Nfr"` and `"N%"`, *N*
+is the leading decimal prefix (or 0 if none).
 
-**Cells.** With *next* starting at 0 and *C* columns, for each item in order:
+**Cells.** With *next* = 0 and *C* columns, assign each item in order:
 
 <ol class="algo">
-<li>Let <var>cs</var> and <var>rs</var> be the <code>columnSpan</code> and <code>rowSpan</code> of its <code>cell</code>, each 1 if not given or 0.</li>
-<li>If the <code>cell</code> gives a <code>column</code> or a <code>row</code>, the item's column index is that <code>column</code> less 1 and its row index that <code>row</code> less 1, a line that is not given or is 0 counting as 1.</li>
-<li>Otherwise, the column index is <var>next</var> modulo <var>C</var>, and the row index is the floor of <var>next</var> ⁄ <var>C</var>.</li>
-<li>Set <var>next</var> to the larger of <var>next</var> and row index × <var>C</var> + column index + <var>cs</var>.</li>
+<li>Let <var>cs</var> and <var>rs</var> be <code>cell.columnSpan</code> and <code>cell.rowSpan</code>, each defaulting to 1 if omitted or 0.</li>
+<li>If <code>cell</code> specifies <code>column</code> or <code>row</code>, convert them to 0-based indices (subtracting 1; omitted or 0 counts as line 1).</li>
+<li>Otherwise, place at column <var>next</var> mod <var>C</var> and row floor(<var>next</var> ⁄ <var>C</var>).</li>
+<li>Update <var>next</var> to <em>max</em>(<var>next</var>, row × <var>C</var> + column + <var>cs</var>).</li>
 </ol>
 
-The number of rows is the larger of the rows given and, over the items, row index + *rs*. A row past those given is
-`auto`.
+The total row count is the maximum of the explicitly declared rows and the largest `row + rs` across all items.
+Implicit extra rows use `auto` sizing.
 
-**The size of a track.** An `auto` track's *need* is the largest design size, on its axis, of the items that start in
-it and span one track, or 0 if there are none. For each axis, with its length *len*, its gap *g* (the column gap for
-columns, the row gap for rows, on the inner box) and its tracks:
+**Track sizes.** An `auto` track's *need* is the largest design size along that axis among single-span items starting
+in that track (or 0 if none). For each axis with inner length *len*, gap *g* (column gap for columns, row gap for rows),
+and its track list:
 
 <ol class="algo">
-<li>Let <var>fixed</var> be <var>g</var> × <em>max</em>(0, number of tracks − 1), and <var>frs</var> be 0.</li>
-<li>A number is its own size. <code>"N%"</code> has size <var>len</var> × N ⁄ 100. An <code>auto</code> track has size <var>need</var>. Add each of these to <var>fixed</var>. Add each N of <code>"Nfr"</code> to <var>frs</var>.</li>
-<li>Let <var>left</var> be <em>max</em>(0, <var>len</var> − <var>fixed</var>). A track <code>"Nfr"</code> has size <var>left</var> × N ⁄ <var>frs</var>, or 0 if <var>frs</var> is 0.</li>
-<li>The tracks follow each other from offset 0, with <var>g</var> between them.</li>
+<li>Initialize <var>fixed</var> = <var>g</var> × <em>max</em>(0, track count − 1) and <var>frs</var> = 0.</li>
+<li>Assign fixed numeric tracks their value, <code>"N%"</code> tracks <var>len</var> × N ⁄ 100, and <code>auto</code> tracks their <var>need</var>, adding each to <var>fixed</var>. Sum N across all <code>"Nfr"</code> tracks into <var>frs</var>.</li>
+<li>Let <var>left</var> = <em>max</em>(0, <var>len</var> − <var>fixed</var>). Each <code>"Nfr"</code> track gets <var>left</var> × N ⁄ <var>frs</var> (or 0 if <var>frs</var> = 0).</li>
+<li>Position tracks sequentially starting at offset 0, separated by <var>g</var>.</li>
 </ol>
 
-**Placing.** For each item:
+**Placing items.** For each item:
 
 <ol class="algo">
-<li>Let <var>x0</var> be the offset of its column, or 0 if the column index is past the last column. Let <var>x1</var> be the track at column index + <var>cs</var> − 1, or the last column if that is past it.</li>
-<li>Let <var>y0</var> and <var>y1</var> come from the rows in the same way.</li>
-<li>Let <var>cw</var> be the end of <var>x1</var> less <var>x0</var> less the left and right margins, and <var>ch</var> the end of <var>y1</var> less <var>y0</var> less the top and bottom margins.</li>
-<li>Let <var>a</var> be the item's <code>align</code>, or the container's, or <code>"stretch"</code>. The box's size is <var>cw</var> × <var>ch</var> if <var>a</var> is <code>"stretch"</code>, and otherwise the design size.</li>
-<li>In each axis, offset the box by half of what is left of the cell if <var>a</var> is <code>"center"</code>, and by all of it if <var>a</var> is <code>"end"</code>.</li>
-<li>The box starts at the inner box's start plus <var>x0</var> plus the left margin plus that offset, and at the inner box's top plus <var>y0</var> plus the top margin plus that offset. Its fade is 1.</li>
+<li>Let <var>x0</var> be the starting offset of its column (0 if out of range), and let <var>x1</var> be the ending track at column + <var>cs</var> − 1 (clamped to the last column).</li>
+<li>Determine <var>y0</var> and <var>y1</var> from the rows in the same way.</li>
+<li>Let <var>cw</var> be the end of <var>x1</var> minus <var>x0</var> minus horizontal margins, and <var>ch</var> be the end of <var>y1</var> minus <var>y0</var> minus vertical margins.</li>
+<li>Let <var>a</var> be the item's <code>align</code>, falling back to the container's <code>align</code>, then <code>"stretch"</code>. Box size is <var>cw</var> × <var>ch</var> for <code>"stretch"</code>, or the item's design size otherwise.</li>
+<li>Along each axis, add half of the remaining cell space for <code>"center"</code> or all of it for <code>"end"</code>.</li>
+<li>Position the box at inner box origin + (<var>x0</var> + left margin + x offset, <var>y0</var> + top margin + y offset) with fade 1.</li>
 </ol>
 
 ### Scrolling
 
-A row or column with `scroll` on its main axis is laid out as long as its items need, never squeezed to its box, and
-what goes past the box is scrolled to. Before the steps above, in a column with `scroll.y` the height *H* becomes the
-larger of *H* and the items' lengths, the gaps between them, and the top and bottom padding. In a container that is not
-a column with `scroll.x`, the width becomes the larger of *W* and the same measure across. An item's length here is its
-`basis` or, if that is not given, its design size on that axis. Its `min`, `max` and margins are not counted. A grid
-does not change size. Every box is then offset by minus the value of `scroll.x` and `scroll.y`.
+A row or column with `scroll` enabled along its main axis expands to fit its full content rather than compressing items,
+allowing overflow to scroll. Before running layout, if a column has `scroll.y`, expand *H* to at least the sum of item
+lengths, gaps, and vertical padding; if a row has `scroll.x`, expand *W* to at least the sum of item lengths, gaps, and
+horizontal padding. Here, each item's length is its `basis` (or design size along that axis), ignoring `min`, `max`,
+and margins. Grids do not expand. After layout, subtract `(scroll.x, scroll.y)` from every child box.
 
 ### Virtual lists
 
-A widget with `"virtual": true` builds only those of its children that are in sight, so that a list of many rows costs
-what its visible rows do. Its children are listed, their `when` evaluated and their boxes placed
-as any widget's are, and every one counts towards the content's size (`ui.contentW`, `ui.contentH`). A runtime need
-compute the view of a child it does not build only where the child's `when` or place reads it: a child with neither, its
-`basis` a number, costs its place alone. Then a child whose
-box lies wholly outside the widget's box - past one of its edges, not merely touching it - is not built, with all its
-descendants: it is not drawn, hit, focused or part of the accessibility tree, it hears no events, and a
-[text selection](/spec/layers#text-selection) with an end in it is dropped. State the child has written is kept, as for
-any instance, and it is built again when its box comes back into sight. A runtime MUST NOT build a child that is
-wholly outside, since what is built shows in the draw list. A virtual widget usually also has `clip` and
-[`scroll`](#scrolling).
+When a widget sets `"virtual": true`, the runtime instantiates only visible children so large lists scale with viewport
+size rather than total item count. All children are still enumerated, filtered by `when`, and laid out so content
+dimensions (`ui.contentW`, `ui.contentH`) remain accurate. Runtimes only need to evaluate the view of an offscreen
+child if its `when` expression or placement reads it; a child with neither and a fixed numeric `basis` costs only its
+box calculation.
+
+Any child whose box lies completely outside the widget's box (strictly beyond an edge, not merely touching it) is not
+instantiated along with its subtree: it is omitted from rendering, hit-testing, focus order, accessibility, and events,
+and any [text selection](/spec/layers#text-selection) anchored inside it is cleared. Local state previously written by
+that child is preserved and restored if it scrolls back into view. Because instantiated children affect the draw list,
+a runtime MUST NOT instantiate children that lie completely outside the widget's box. Virtual containers are typically
+paired with `clip` and [`scroll`](#scrolling).
 
 ### Collapsing
 
-When the items' sizes after growing, together with their gaps, exceed the container's main size, the excess is taken
-from the items that have an `importance`, least important first (in array order among equals). Importance is relative
-to the item's siblings only, so each container ranks its own parts. Items of equal importance form one group and give
-way together, so that a group (such as a row of buttons) is shown whole or not at all. Items with `yield: "shrink"`
-first give up the part of their main size above their `min`, in proportion, and are laid out smaller. Then the group
-gives up its space, together with the gaps beside its items (the gap before each item, or after it when it is
-first), in proportion and continuously. Only then does the next group start.
+When non-wrapping items plus gaps exceed the container's main size after growing, overflow is reclaimed from items with
+an `importance` value, starting with the lowest importance (breaking ties by array order). Importance is scoped to
+siblings within the same container. Equal-importance items form a group and collapse together—so related controls such
+as a button cluster hide as a unit. Within a group, items with `yield: "shrink"` first shrink proportionally down toward
+their `min` size. If overflow remains, the entire group—along with its adjacent gaps (the preceding gap, or the
+following gap for the first item)—yields space proportionally and continuously before the next group begins collapsing.
 
-An item left with a share *f* of its space (0 < *f* < 1) is laid out at its own size, that is, the box above divided by
-*f* about its centre, and drawn scaled by *f* about that centre while it fades. With the item's `minScale` *m* (0.7 if absent), its
-opacity is ((*f* − *m*) ⁄ (1 − *m*))². Below *f* = *m* the item is removed. The container is laid out again without
-it, so its space and its gap go at once to the remaining items, and a part is never shown smaller than *m* of its
-size. An author who wants parts hidden outright rather than shown faint sets `minScale: 1`. Below *f* = ½ the item
-takes no input.
+An item retaining a fraction *f* of its space (0 < *f* < 1) still lays out internally at its full size (its scaled box
+divided by *f* about its center), and renders scaled by *f* around that center with opacity
+((*f* − *m*) ⁄ (1 − *m*))², where *m* is `minScale` (default `0.7`). Once *f* drops below *m*, the item is removed and
+the container re-runs layout without it so its space immediately returns to remaining siblings—preventing items from
+appearing smaller than *m*. Set `minScale: 1` to hide items immediately instead of fading them. Items with *f* < 0.5
+do not receive pointer or keyboard input.
 
-If the items still do not fit, every remaining item shrinks in proportion, below its `min` if necessary, so that
-items never overlap one another. Where CSS would let them overflow, Ooidget does not.
+If overflow still remains after all collapsible items are removed, remaining items scale down proportionally—even below
+their `min`—so siblings never overlap. Unlike CSS, Ooidget flex rows and columns never let items collide.
 
-Note: A component therefore sheds its least important parts one at a time as its space shrinks, and takes them back
-in reverse order, without jumps. The same size always gives the same picture, and a resize animates without further
-work.
+Note: As a container narrows, lower-priority elements drop out smoothly one group at a time and return in reverse order
+as space increases. Layout depends solely on the current size, with no sudden jumps.
 
 ## Snapping
 
-An item of a row or column (arranged or not) may be placed at a distance from a sibling or from its container's
-sides with `snap`, after the container's steps have placed every item. This is the model of CSS anchor positioning
-[[CSS-ANCHOR-POSITION-1](/spec/references#css-anchor-position-1)], in which an inset is a distance from an anchor's
-edge, applied over the flex result.
+Any child in a row or column (arranged or standard) may declare `snap` to align its edges or center relative to a
+sibling or container boundary after flex layout runs. This follows CSS anchor positioning
+[[CSS-ANCHOR-POSITION-1](/spec/references#css-anchor-position-1)], offsetting edges from anchor targets on top of the
+flex result.
 
 ```json
 "snap": { "left": { "to": "env", "side": "right", "gap": 6 }, "top": { "to": "@group", "side": "top" } }
@@ -281,348 +280,332 @@ edge, applied over the flex result.
 
 | Member | Type | Description |
 |---|---|---|
-| key | `left`, `right`, `top`, `bottom`, `centerX` or `centerY` | The item's own edge (or centre line) that is placed. |
-| `to` | string | A sibling's `id`; `"@group"`, the box around the items of the item's `group` (its container's inner box if it has none); or `"@parent"`, the container's inner box. |
-| `side` | string | The target's edge or centre line, one of the keys above. Defaults to the item's own key. |
-| `gap` | Expression&lt;number&gt; | The distance. Defaults to the container's column gap for `left`, `right` and `centerX`, and its row gap for the others. |
+| key | `left`, `right`, `top`, `bottom`, `centerX`, or `centerY` | Edge or centerline of this item being positioned. |
+| `to` | string | Target anchor: a sibling's `id`, `"@group"` (bounding box of the item's `group`, or container inner box if ungrouped), or `"@parent"` (container inner box). |
+| `side` | string | Edge or centerline on the target (same valid keys as above). Defaults to the same key. |
+| `gap` | Expression&lt;number&gt; | Offset distance. Defaults to the container's column gap for horizontal keys (`left`, `right`, `centerX`) and row gap for vertical keys. |
 
-An item with `snap` and no `basis` takes no part in the container's steps: it is placed over their result at its
-design size, from the inner box's start. Any other item first takes its place by the steps. Then, for each axis:
+An item with `snap` and no `basis` is excluded from flex layout and starts at its design size at the inner box origin.
+Other snapped items take their initial box from flex layout. Then, for each axis:
 
 <ol class="algo">
-<li>Let <var>t</var> be the target's edge named by <code>side</code>. For <code>left</code> and <code>top</code> the item's edge is at <var>t</var> + <var>gap</var>; for <code>right</code> and <code>bottom</code> at <var>t</var> − <var>gap</var>; for a centre line at <var>t</var> + <var>gap</var>.</li>
-<li>If both edges of the axis are snapped, the item spans between them, whatever its size. If one edge or the centre line is, the item keeps its size and is moved so that edge or line lies there.</li>
+<li>Let <var>t</var> be the coordinate of the target's <code>side</code>. Set the item's edge to <var>t</var> + <var>gap</var> for <code>left</code>, <code>top</code>, or a centerline, and <var>t</var> − <var>gap</var> for <code>right</code> or <code>bottom</code>.</li>
+<li>If both opposite edges along an axis are snapped, stretch the item to span between them. If only one edge or centerline is snapped, move the item to align that edge while preserving its size.</li>
 </ol>
 
-Items are snapped in an order in which every target is snapped before what snaps to it. The snaps of items on a cycle,
-of items that wait on one, and of those naming no shown sibling, are ignored: such items keep their boxes. `snap` to `"@parent"` does what a `frame` does.
+Snaps are resolved in topological order so targets are positioned before dependents. Snaps involved in a cycle,
+depending on a cycle, or targeting an absent/hidden sibling are ignored and leave those items at their pre-snap boxes.
+Snapping to `"@parent"` behaves like a `frame`.
 
 ## Arranged rows
 
-A wrapping row or column breaks its lines in array order, each item going to a new line as soon as it does not fit.
-A container with `arrange` instead **chooses** its line breaks, the order of the items within the freedom the author
-declares, and their sizes, as the arrangement of least *cost* among a bounded set. The choice is exact and
-deterministic: every runtime given the same items and box chooses the same arrangement and the same boxes. A container
-without `arrange` is laid out exactly as the steps above say.
+Standard wrapping rows break lines greedily in array order. Adding `arrange` enables an exact, deterministic optimizer
+that selects line breaks, allowed item reorderings, and item sizes to minimize a cost function over a bounded search
+space. Every runtime produces identical arrangements for the same inputs. Containers without `arrange` follow the
+standard flex steps above.
 
 ### The container
 
-`arrange` is a member of `layout`. It applies only when `wrap` is true and there is no `grid`; otherwise it is ignored.
+`arrange` is a property on `layout` that takes effect only when `wrap` is `true` and `grid` is absent.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `arrange` | object or `true` | not given | Opts the container in. `true` is the object with every member at its default. |
-| `fill` | Expression&lt;number&gt; | `1` | The weight of empty area, the term *E*. |
-| `size` | Expression&lt;number&gt; | `0.3` | The weight of sizes away from those preferred, the term *S*. |
-| `order` | Expression&lt;number&gt; | `0.2` | The weight of placement wishes not met, the term *P*. |
-| `lines` | Expression&lt;number&gt; | `0.1` | The weight of each line after the first, the term *L*. |
-| `target` | object | `{ aspect: inner width ⁄ inner height, weight: 0.3 }` | `{ aspect, weight }`, Expressions: the proportions, width ⁄ height, that the arranged items' bounding box should have, and the weight of the term *A*. |
-| `step` | number | `1` | The quantum, in design units, to which sizes are rounded before they are costed. |
-| `orders` | integer | `64` | The most item orders considered. Clamped to 1 to 256. |
+| `arrange` | object or `true` | not given | Enables arranged layout. `true` uses default values for all options. |
+| `fill` | Expression&lt;number&gt; | `1` | Weight for unused area (*E*). |
+| `size` | Expression&lt;number&gt; | `0.3` | Weight for deviation from preferred sizes (*S*). |
+| `order` | Expression&lt;number&gt; | `0.2` | Weight for unsatisfied placement preferences (*P*). |
+| `lines` | Expression&lt;number&gt; | `0.1` | Weight for each extra line beyond the first (*L*). |
+| `target` | object | `{ aspect: inner width ⁄ inner height, weight: 0.3 }` | `{ aspect, weight }` expressions defining the desired bounding-box aspect ratio (width / height) and weight of *A*. |
+| `step` | number | `1` | Rounding quantum (in design units) applied to sizes before evaluating cost. |
+| `orders` | integer | `64` | Maximum candidate item orders evaluated, clamped to `[1, 256]`. |
 
-A member that is not given takes the value of the design token `layout.arrange.`*name* (for example
-`layout.arrange.fill`) when the document's tokens define one [[DTCG](/spec/references#dtcg)], and otherwise the default
-above. So a design system sets the weights once for every arranged container.
+Any omitted property falls back to the design token `layout.arrange.<name>` (such as `layout.arrange.fill`) if defined
+[[DTCG](/spec/references#dtcg)], and otherwise to the default above—allowing a design system to configure arrangement
+weights globally.
 
 ### Items
 
-The members of [Items](#items) keep their meaning. An arranged container adds these:
+Standard [Items](#items) properties apply, along with these additional properties for arranged containers:
 
 | Property | Type | Description |
 |---|---|---|
-| `id` | string | The item's name, which `place` and `snap` refer to. |
-| `group` | string | Items with the same `group` form one **block**. A block's items stay on one line, next to each other, in array order; the block moves and wraps as one, at the position of its first item. |
-| `prefer` | object | Soft wishes, `{ size?, aspect?, weight? }`. `size` is the preferred main size (default: the item's `basis`, or its design size along the line). `aspect` is the preferred width ⁄ height of the item's box. `weight` scales the item's share of *S* (default `1`). |
-| `place` | object | Where the item may go, and where it would rather be (below). |
+| `id` | string | Unique identifier referenced by `place` and `snap`. |
+| `group` | string | Items sharing a `group` form an indivisible **block** that stays together on one line in array order, moving and wrapping as a single unit anchored at its first item. |
+| `prefer` | object | Soft sizing preferences `{ size?, aspect?, weight? }`. `size` defaults to `basis` or main-axis design size; `aspect` is preferred width / height; `weight` scales the item's contribution to *S* (default `1`). |
+| `place` | object | Hard ordering constraints and soft line-placement costs (below). |
 
-`place` has these members. Those marked hard limit the arrangements considered; the others add to the cost.
+`place` supports the following members (hard constraints restrict the search space; soft rules add to cost):
 
 | Member | Type | Description |
 |---|---|---|
-| `pin` | `"start"`, `"end"` or `true` | Hard. `"start"` and `"end"` keep the item's block first or last in the container. `true` keeps it in its array position, which is also what an item without `before` or `after` does. |
-| `before`, `after` | string or list of strings | Hard. The item's block may move from its array position to just before (or after) the block of any item named, by `id`. |
-| `alone` | boolean | Hard. Breaks beside the item's block are allowed even where a neighbour's `breakBefore` or `breakAfter` is `"avoid"`. |
-| `lineStart`, `lineEnd` | number | A cost when the item's block is not first (or last) on its line. |
-| `with` | string | A cost of `1` when the item is not on the same line as the item named. |
-| `breakBefore`, `breakAfter` | `"always"`, `"avoid"` or a number | `"always"`: a line ends there. `"avoid"`: no line ends there. A positive number *c*: a cost of *c* when no line ends there. A negative number −*c*: a cost of *c* when a line ends there. |
+| `pin` | `"start"`, `"end"`, or `true` | Hard. `"start"` or `"end"` locks the block at the beginning or end of the container; `true` keeps it at its original array position (the default when `before` and `after` are omitted). |
+| `before`, `after` | string or array of strings | Hard. Allows the block to move directly before or after the block containing any referenced item `id`. |
+| `alone` | boolean | Hard. Permits line breaks adjacent to this block even if a neighbor specifies `breakBefore: "avoid"` or `breakAfter: "avoid"`. |
+| `lineStart`, `lineEnd` | number | Cost penalty when this block is not first (`lineStart`) or last (`lineEnd`) on its line. |
+| `with` | string | Adds a cost of `1` if this item is not placed on the same line as the named item `id`. |
+| `breakBefore`, `breakAfter` | `"always"`, `"avoid"`, or number | `"always"` forces a line break; `"avoid"` forbids one. A positive number *c* penalizes omitting a break by *c*; a negative number −*c* penalizes inserting a break by *c*. |
 
-Only `place` moves an item. An item with no `before` or `after` keeps its array order, since an author's order is a
-strong statement and freedom has to be declared.
+Only explicit `before` / `after` declarations allow reordering; items without them preserve array order.
 
 ### Sizes in an arranged line
 
-Before an arrangement is costed, every `basis`, `min`, `max`, `prefer.size`, gap, margin and design size is rounded to
-a multiple of `step` (round half to even), and so is the inner box. In an arranged container, an item's *least* size is
-its `min` if given, and otherwise its basis (`yield` applies only when [collapsing](#collapsing)). An item's *basis*
-here is *clamp*(`basis` or the design size along the line, least, `max`).
+Before costing, round `basis`, `min`, `max`, `prefer.size`, gaps, margins, design sizes, and inner box dimensions to
+multiples of `step` using round-half-to-even. An item's *least* size is `min` if given, else its basis (`yield` is not
+used in arranged containers). Its *basis* is *clamp*(`basis` or main-axis design size, least, `max`).
 
-A **line** is a run of consecutive blocks. It *fits* when the sum of its items' least sizes, main margins and the gaps
-between them is at most *main*; a line of one block always fits. The sizes of a line's items are:
+A **line** is a contiguous run of blocks. It *fits* if the sum of its items' least sizes, main margins, and gaps is at
+most *main*; a single-block line always fits. Compute item sizes on a line as follows:
 
 <ol class="algo">
-<li>If the bases, main margins and gaps fit in <var>main</var>, the items grow by the <a href="#laying-out-a-row-or-column">Growing</a> steps.</li>
-<li>Otherwise, let <var>over</var> be the bases, margins and gaps less <var>main</var>, and <var>give</var> the sum over the items of (basis − least). Each item's size is its basis less <var>over</var> × (basis − least) ⁄ <var>give</var>, and not less than its least size. (This is the rule of <code>yield: "shrink"</code>.)</li>
-<li>Round every size to <code>step</code>. Add the difference between the rounded total of the unrounded sizes and the sum of the rounded sizes to the last item with a <code>flex</code> above 0, if there is one.</li>
+<li>If bases, main margins, and gaps fit within <var>main</var>, grow items using the <a href="#laying-out-a-row-or-column">Growing</a> steps.</li>
+<li>Otherwise, let <var>over</var> be total bases, margins, and gaps minus <var>main</var>, and <var>give</var> be the sum of (basis − least) across all items. Set each item's size to basis − <var>over</var> × (basis − least) ⁄ <var>give</var>, clamped below by its least size.</li>
+<li>Round each size to <code>step</code>. Add any rounding discrepancy (rounded sum of unrounded sizes minus sum of rounded sizes) to the last item with <code>flex</code> &gt; 0, if one exists.</li>
 </ol>
 
-The line's cross size *lc* is the largest of its items' design sizes across the line plus their cross margins.
+The line's cross size *lc* is the maximum across its items of cross-axis design size plus cross margins.
 
 ### The cost of an arrangement
 
-An **arrangement** is an order of the blocks, the line breaks, and the sizes those give. Its cost is
+An **arrangement** consists of a block order, line breaks, and the resulting item sizes. Its total cost is:
 
 cost = `fill` × *E* + `size` × *S* + `order` × *P* + `lines` × *L* + `target.weight` × *A*
 
-with each part computed as follows, *main* × *cross* being the inner box:
+Given inner dimensions *main* × *cross*:
 
-- *E*, the empty area. Each line counts the share of it left empty: ((*main* − its length) plus, for each item that is
-  not stretched, (*lc* − its cross size and cross margins) × its size ⁄ *lc*) ⁄ *main*. A line that does not fit (one
-  block wider than *main*) counts 2 × its overflow ⁄ *main* instead of the first part. Then, with *h* the
-  arrangement's height (the lines' *lc* and the line gaps between them), the arrangement counts
-  (*cross* − *h*) ⁄ *cross* when *h* < *cross*, or 2 × (*h* − *cross*) ⁄ *cross* when *h* > *cross*.
-- *S*, the sizes: the sum over items of `prefer.weight` × ((size − preferred) ⁄ preferred)², preferred being
-  `prefer.size` or the basis (and items with a preferred size of 0 left out). For an item with a `flex` above 0 and no
-  `prefer.size`, a size above the preferred one counts ⅛ of that, since growing is what `flex` asks for. An item with
-  `prefer.aspect` *a* adds `prefer.weight` × ((size ⁄ cross − *a*) ⁄ *a*)² in a row, or ((cross ⁄ size − *a*) ⁄ *a*)²
-  in a column, where cross is the item's cross size in its line.
-- *P*, the placement wishes: the costs of `lineStart`, `lineEnd`, `with`, `breakBefore` and `breakAfter` that apply,
-  plus 0.05 for each block that `place` moved from its array position, so that array order wins at equal cost.
-- *L*: the number of lines less 1.
-- *A*: (ln(*main* ⁄ *h*) − ln(`target.aspect`))² in a row, or (ln(*h* ⁄ *main*) − ln(`target.aspect`))² in a column.
-  *A* is 0 if `target.weight` is 0, or *main* or *h* is 0.
+- ***E* (empty area):** For each line, compute the unfilled fraction:
+  ((*main* − line length) + ∑<sub>unstretched</sub> (*lc* − item cross size − item cross margins) × item size ⁄ *lc*) ⁄ *main*.
+  If a single-block line overflows *main*, replace the first term with 2 × overflow ⁄ *main*. For total arrangement
+  cross height *h* (sum of *lc* plus line gaps), add (*cross* − *h*) ⁄ *cross* when *h* < *cross*, or
+  2 × (*h* − *cross*) ⁄ *cross* when *h* > *cross*.
+- ***S* (size deviation):** Sum over all items (skipping preferred = 0) of
+  `prefer.weight` × ((size − preferred) ⁄ preferred)², where `preferred` is `prefer.size` or basis. For flexible items
+  (`flex` > 0) without an explicit `prefer.size`, multiply deviations above `preferred` by ⅛ so growth is not overly
+  penalized. If `prefer.aspect` *a* is specified, add `prefer.weight` × ((size ⁄ cross − *a*) ⁄ *a*)² in a row or
+  ((cross ⁄ size − *a*) ⁄ *a*)² in a column, where `cross` is the item's cross size on its line.
+- ***P* (placement penalties):** Sum of triggered `lineStart`, `lineEnd`, `with`, `breakBefore`, and `breakAfter` costs,
+  plus 0.05 for each block moved away from its original array position so array order wins ties.
+- ***L* (line count):** Number of lines minus 1.
+- ***A* (target aspect):** (ln(*main* ⁄ *h*) − ln(`target.aspect`))² for rows, or
+  (ln(*h* ⁄ *main*) − ln(`target.aspect`))² for columns. Set to 0 if `target.weight`, *main*, or *h* is 0.
 
-Each part is computed per line where it can be (all but the area below or past the lines, and *A*), in IEEE 754 double
-precision [[IEEE-754](/spec/references#ieee-754)], multiplied by its weight, and converted to an integer number of
-millionths by rounding half to even. Costs are sums of those integers, so the order of summation cannot change a
-comparison.
+Compute each component per line where separable (everything except trailing vertical empty area and *A*) in IEEE 754
+double precision [[IEEE-754](/spec/references#ieee-754)], multiply by its weight, and quantize to integer millionths
+using round-half-to-even. Summing these integers guarantees summation order cannot affect comparisons.
 
 ### Choosing the arrangement
 
-**Orders.** The blocks' orders are made as follows.
+**Candidate orders.** Generate candidate block orders deterministically:
 
 <ol class="algo">
-<li>The <em>fixed</em> blocks are those none of whose items has <code>before</code> or <code>after</code>. A block with <code>pin: "start"</code> goes first, one with <code>pin: "end"</code> last, and the others between them in array order.</li>
-<li>Each other block is <em>movable</em>. Its choices are, in this order: its array position, then for each <code>id</code> in <code>before</code> (in the order written) just before that item's block, then for each in <code>after</code> just after it. A choice naming an item that is not shown, or in the same block, is left out.</li>
-<li>The combinations of choices are taken in lexicographic order of the movable blocks' choice indices, the first movable block in array order being the most significant.</li>
-<li>For each combination, start from the fixed blocks. Insert each movable block, in array order, after the last block already placed that comes before it in array order (or first if there is none). Then, for each movable block in array order whose choice is not its array position, take it out and insert it before or after its target's block. A block is never put before a block pinned at the start or after one pinned at the end.</li>
-<li>An order already made is skipped. Stop when <code>orders</code> orders are made, when 4 × <code>orders</code> combinations have been taken, or when there are no more.</li>
+<li>Blocks with no <code>before</code> or <code>after</code> constraints are <em>fixed</em>: place blocks with <code>pin: "start"</code> first, <code>pin: "end"</code> last, and the rest between them in array order.</li>
+<li>Every remaining block is <em>movable</em>. Its candidate slots, in order, are: its original array position, immediately before each block named in <code>before</code> (in written order), and immediately after each block named in <code>after</code>. Omit targets that are hidden or in the same block.</li>
+<li>Enumerate choice combinations in lexicographic order of choice indices, with the earliest movable block in array order as most significant.</li>
+<li>For each combination, start with the fixed blocks. Insert every movable block in array order after the last already-placed block that precedes it in array order (or at index 0 if none). Then, for each movable block whose chosen slot is not its array position, remove and reinsert it before or after its target block. Never insert before a <code>pin: "start"</code> block or after a <code>pin: "end"</code> block.</li>
+<li>Skip duplicate orders. Stop once <code>orders</code> unique orders are generated, 4 × <code>orders</code> combinations have been tried, or combinations are exhausted.</li>
 </ol>
 
-**Breaks.** For each order of *n* blocks, the least-cost breaks are found exactly by dynamic programming over the
-positions 0 to *n*. A state is a position *j*, a number of lines *k* and a height *h*; it holds the least cost of
-blocks 0 to *j* − 1 broken into *k* lines of total height *h* (line gaps included). Its successors are the lines
-from *j* to each *j*′ > *j* that fit and whose breaks are allowed. A line from *j* to *j*′ is allowed when no
-boundary inside it is `"always"`, and the boundaries at *j* and *j*′ (where they are not 0 or *n*) are not `"avoid"`,
-unless an item beside them has `alone`. The cost of a line covers its own *E*, *S* and *P* and the break wishes of its
-inner boundaries and of its end at *j*′. At position *n*, the area below or past the lines, *L* and *A* are added.
+**Optimal line breaks.** For each order of *n* blocks, find minimum-cost breaks via dynamic programming over block
+indices 0..*n*. A DP state `(j, k, h)` stores the minimum cost to arrange blocks `0..j−1` into *k* lines of total
+height *h* (including line gaps). Transitions advance from *j* to every *j*′ > *j* forming a line that fits and obeys
+hard break rules: no interior boundary is `"always"`, and neither boundary at *j* nor *j*′ (when interior to `0..n`) is
+`"avoid"` unless an adjacent block sets `alone`. Each line transition contributes its *E*, *S*, *P*, and break costs;
+at *j* = *n*, add the container-level empty area, *L*, and *A*.
 
-**Ties.** Among arrangements of equal cost, the one taken has: (1) fewer lines; (2) an earlier order; (3) the smaller
-list of line lengths, in blocks, compared from the first line (the earliest break). The search MUST consider exactly
-these arrangements, and MUST NOT stop early on time or any other measure that differs between machines.
+**Tie-breaking.** When arrangements have equal quantized cost, prefer: (1) fewer lines, (2) earlier candidate order,
+(3) lexicographically smaller sequence of block counts per line (preferring earlier breaks). Runtimes MUST evaluate
+this exact search space and MUST NOT terminate early based on elapsed time or platform-dependent heuristics.
 
-The arrangement chosen is laid out by the [Justify and align](#laying-out-a-row-or-column) steps with its sizes and
-lines. Boxes are then snapped to the device's pixels as any others are; that snapping never changes the choice.
+Position items from the winning arrangement using [Justify and align](#laying-out-a-row-or-column). Device pixel
+snapping runs afterward and never alters the chosen arrangement.
 
 ### When the items do not fit
 
-An arrangement *fits* when each of its lines fits and its height is at most *cross*. When the chosen arrangement
-does not fit, the container gives way in this order, choosing again after each step and stopping at the first
-arrangement that fits:
+An arrangement *fits* if every line fits and total height is at most *cross*. If the optimal arrangement overflows,
+fall back through these stages in order, re-running arrangement after each step and stopping at the first result that
+fits:
 
 <ol class="algo">
-<li><strong>Compact.</strong> Take the items that have a <em>compact</em> presentation (below) and do not show it yet, by <code>importance</code> ascending (items without one last), items of equal importance together. Switch the first such group to its compact presentation, and repeat while the arrangement does not fit and a group is left.</li>
-<li><strong>Optional.</strong> Take the items with <code>optional: true</code> in the same order. Remove the first such group, and repeat while it does not fit and a group is left. A removed item takes the box [0, 0, 0, 0] and a fade of 0. Items that are not optional are never removed here, whatever their <code>importance</code>.</li>
-<li><strong>Scale.</strong> For <var>k</var> = 0.98, 0.96, … down to <code>scaleFloor</code> (and <code>scaleFloor</code> itself), lay the container out at <var>W</var> ⁄ <var>k</var> × <var>H</var> ⁄ <var>k</var> and take the first <var>k</var> whose arrangement fits. Every box is then multiplied by <var>k</var>, and each item is drawn at its laid-out size scaled by <var>k</var> about its box's centre.</li>
-<li><strong>Scroll.</strong> If none fits, the container keeps the arrangement at <var>k</var> = <code>scaleFloor</code>, and what goes past its box is scrolled to, as [Scrolling](#scrolling) says.</li>
+<li><strong>Compact.</strong> Gather items that have a <em>compact</em> presentation (defined below) not yet active, ordered by ascending <code>importance</code> (unranked items last), grouped by equal importance. Switch the first group to its compact presentation and repeat while overflowing.</li>
+<li><strong>Optional.</strong> Gather items marked <code>optional: true</code> in the same order. Remove one group at a time while overflowing; removed items get box [0, 0, 0, 0] and fade 0. Non-optional items are never removed regardless of <code>importance</code>.</li>
+<li><strong>Scale.</strong> Try scale factors <var>k</var> = 0.98, 0.96, … down to <code>scaleFloor</code> (including <code>scaleFloor</code> itself), arranging at virtual dimensions <var>W</var> ⁄ <var>k</var> × <var>H</var> ⁄ <var>k</var>. Take the first <var>k</var> that fits, multiply all resulting boxes by <var>k</var>, and draw each item scaled by <var>k</var> around its box center.</li>
+<li><strong>Scroll.</strong> If overflow persists at <var>k</var> = <code>scaleFloor</code>, keep that arrangement and scroll any overflow as described in <a href="#scrolling">Scrolling</a>.</li>
 </ol>
 
-`scaleFloor` is a member of `arrange` (an Expression, default `0.8`, token `layout.arrange.scaleFloor`). The
-[Collapsing](#collapsing) steps do not run in an arranged container.
+`scaleFloor` is an Expression on `arrange` (default `0.8`, token `layout.arrange.scaleFloor`). Standard flex
+[Collapsing](#collapsing) does not run inside arranged containers.
 
-An item's presentations are listed in its component's widget as `presentations`, each an object with an `id`, and
-`min`, `prefer` and `max` as [w, h] pairs. While a presentation is shown it replaces the item's sizes: its `min` and
-`max` along the line are the item's `min` and `max`, its `prefer` (or else its `min`) along the line is the basis,
-and its `prefer` (or `min`) across the line is the design size across. The first presentation is the one shown
-unless another is chosen. The *compact* presentation is the one whose `id` is `"compact"` or, if none is, the last
-of two or more.
+A component declares presentations in `widget.presentations`, where each entry specifies `id` and `[w, h]` bounds
+`min`, `prefer`, and `max`. While active, a presentation supplies the item's `min` and `max` along the main axis,
+`prefer` (or `min`) as main-axis basis, and `prefer` (or `min`) as cross-axis design size. The first presentation is
+the default. The *compact* presentation is the one with `id: "compact"`, or the last entry if two or more exist.
 
 | Property | Type | Description |
 |---|---|---|
-| `optional` | boolean | On an item of an arranged container: the item may be removed when the items do not fit even compact. |
+| `optional` | boolean | On an item in an arranged container: permits removing the item if compact presentations still overflow. |
 
 ### Presentations
 
-A component may show itself in several **presentations**, from the richest to the least, and an arranged container
-chooses which each item shows as part of its arrangement. A presentation has these members:
+A component may define multiple **presentations** ranging from full detail to compact summaries, letting arranged
+containers choose the best presentation per item automatically:
 
 | Member | Type | Description |
 |---|---|---|
-| `id` | string | Its name. Inside the component, `ui.presentation` reads it. |
-| `info` | Expression&lt;number&gt; | How much of the richest presentation's information it keeps, 0 to 1. Defaults to `1`. |
-| `min`, `prefer`, `max` | [w, h] | Its sizes, as [above](#when-the-items-do-not-fit). |
-| `orientation` | string or list | `"landscape"`, `"portrait"` or `"square"`, or a list of them: the presentation is a candidate only in those [orientations](#orientation). If absent, in all. |
-| `layout`, `children`, `layers` | as in a widget | While it is shown, each one given replaces the widget's member of that name. |
-| `detail` | object | Named flags for its level of detail, such as `{ "labels": "short", "values": false }`, read inside the component as `ui.detail`. |
+| `id` | string | Presentation identifier, exposed inside the component as `ui.presentation`. |
+| `info` | Expression&lt;number&gt; | Information density from `0` to `1` relative to the richest presentation. Defaults to `1`. |
+| `min`, `prefer`, `max` | [w, h] | Size bounds as defined [above](#when-the-items-do-not-fit). |
+| `orientation` | string or array | Restricts this presentation to specific [orientations](#orientation) (`"landscape"`, `"portrait"`, or `"square"`). Available in all orientations if omitted. |
+| `layout`, `children`, `layers` | same as widget | When active, overrides the corresponding widget member. |
+| `detail` | object | Custom detail flags (such as `{ "labels": "short", "values": false }`) exposed inside the component as `ui.detail`. |
 
-A component without `presentations` has one, its own widget, with an `info` of 1. An item whose presentation is
-pinned (by the container's fallbacks, or by a host) shows that one; any other item of an arranged container shows the
-presentation that the search chooses, as follows.
+Components without `presentations` behave as having a single presentation (their base widget) with `info: 1`. If an
+item's presentation is pinned by a fallback or host, that presentation is used directly; otherwise the optimizer chooses
+as follows.
 
-**Cost.** The cost of an arrangement adds `info` × *I*, `info` being a member of `arrange` (an Expression, default
-`2`, token `layout.arrange.info`), and *I* the sum over items of (1 + *r*) × (1 − the shown presentation's `info`),
-where *r* is the item's `importance`, or the largest `importance` among the container's items plus 1 for an item
-without one (or 1 if none has one). The least important items therefore lose detail first.
+**Information loss cost.** Arrangement cost adds `info` × *I*, where `info` is an Expression on `arrange` (default `2`,
+token `layout.arrange.info`) and *I* is the sum over items of `(1 + r) × (1 − active info)`. Here *r* is the item's
+`importance`, defaulting to one plus the maximum `importance` in the container (or `1` if no item has `importance`), so
+less important items shed detail first.
 
-**Choice per line.** For a line, let the candidate heights be the distinct cross sizes of its items' presentations,
-ascending. For each candidate height *c*, each item takes, among its presentations whose cross size is at most *c*,
-the one of least (1 + *r*) × (1 − `info`) × the `info` weight, plus `fill` × (*c* − its cross size) × its preferred
-main size ⁄ *c* ⁄ *main* when it is not stretched; at equal value, the earlier in its list. While the line has more
-than one block and its least sizes, main margins and gaps pass *main*, one item is narrowed: among every item and
-every presentation of it at most *c* across whose least size and main margins are smaller than its current one's,
-the switch of least (increase in that value) ⁄ (width freed) is made, the first item and then the first presentation
-winning ties. A height for which some item has no such presentation, or that no switch makes narrow enough, is
-skipped; one that gives the same presentations as the height below it adds no line. The line so made, for each candidate height, is one of the lines the
-break search considers from that position (a state's height takes the line's own cross size). Equal arrangements go
-to the earlier candidate height.
+**Per-line selection.** For a candidate line, collect all distinct cross sizes of its items' presentations in ascending
+order. For each candidate height *c*, assign each item its valid presentation (cross size ≤ *c*) that minimizes
+`(1 + r) × (1 − info) × infoWeight` plus `fill × (c − crossSize) × preferredMain / c / main` (for unstretched items),
+breaking ties by earlier list order. If a multi-block line still exceeds *main* at minimum widths, repeatedly narrow
+one item: across all items and narrower presentations with cross size ≤ *c* that reduce `least + mainMargins`, apply
+the switch with the smallest ratio `(costIncrease) / (widthFreed)`, breaking ties by item order then presentation order.
+Skip any height where an item has no valid presentation or the line cannot be narrowed to fit, and deduplicate heights
+that produce identical presentation assignments. Each resulting line enters the DP break search with its actual cross
+size; ties favor the smaller candidate height.
 
 ### Placements
 
-An item of an arranged container may list candidate places for itself in `placements`, and the container chooses
-among them as part of its arrangement:
+Items inside an arranged container may also list candidate `placements` so the optimizer can dock items to container
+edges or keep them inline:
 
 | Member | Type | Description |
 |---|---|---|
-| `id` | string | The candidate's name. |
-| `edge` | `"top"`, `"bottom"`, `"left"` or `"right"` | Docked along that side of the container. If absent, the item stays in the flow (*inline*). |
-| `presentation` | string | The `id` of the presentation the item shows there. If absent, the first when docked, or the search's choice inline. |
-| `prefer` | number | A rank: the candidate costs `order` × 0.1 × `prefer`. Defaults to `0`. |
-| `orientation` | string or list | As for a presentation: a candidate only in those orientations. |
+| `id` | string | Candidate placement identifier. |
+| `edge` | `"top"`, `"bottom"`, `"left"`, or `"right"` | Docks the item along that container edge. If omitted, the item stays in the normal arranged flow (*inline*). |
+| `presentation` | string | Presentation `id` used for this placement. Defaults to the first presentation when docked, or the optimizer's choice when inline. |
+| `prefer` | number | Preference rank adding `order × 0.1 × prefer` to cost. Defaults to `0`. |
+| `orientation` | string or array | Restricts this candidate to matching orientations. |
 
-`placement` on the item, an Expression&lt;string&gt;, pins it: only the candidate with that `id` is considered. An
-item with `placements` takes no part in a `group`.
+Setting `placement` (an Expression&lt;string&gt;) on an item pins it to the matching candidate `id`. Items with
+`placements` cannot belong to a `group`.
 
-A docked item is placed as CSS grid layout [[CSS-GRID-1](/spec/references#css-grid-1)] places an item in an edge track:
-the container's inner box gets a track along that edge, as thick as the item's presentation is across it (its
-`prefer`, else its `min`), and the item fills it along the edge, its length clamped to the presentation's `min` and
-`max` along the edge and placed at the track's start. A gap of the container's `gap` on that axis separates the
-track from what is left. Docked items take their tracks in item order, each from what the earlier ones left. The other
-items are arranged in the remaining area as a container of that size with no `pad`, including the fallbacks of
-[When the items do not fit](#when-the-items-do-not-fit).
+Docked items carve edge tracks from the container's inner box like CSS Grid [[CSS-GRID-1](/spec/references#css-grid-1)]:
+each docked item claims a strip along its edge as thick as its presentation's cross size (`prefer`, else `min`), spans
+along that edge clamped between `min` and `max` (aligned to track start), and reserves a container `gap` separating it
+from the remaining area. Docked items allocate tracks sequentially in item order; all remaining inline items are then
+arranged inside the leftover rectangle with zero padding (applying [When the items do not fit](#when-the-items-do-not-fit)
+if needed).
 
-**Choosing.** A *configuration* gives each item with `placements` one of its candidates. Configurations are taken in
-lexicographic order of the candidates' indices, the first such item the most significant, at most `placements` of
-them (a member of `arrange`, default `16`, token `layout.arrange.placements`). For each, the remaining area is
-arranged without the fallbacks; its cost adds, for each docked item, the [presentation](#presentations) term of its
-presentation, `fill` × (the track's length not covered by the item × its thickness) ⁄ (the inner box's area), `size`
-× the *S* of its length along the edge against its presentation's `prefer` there (as for an item in a line), and each
-candidate's rank. The configuration taken is the cheapest of those whose arrangement fits, the earliest at equal cost.
-If none fits, the cheapest configuration is taken and its remaining area is arranged again with the
-[fallbacks](#when-the-items-do-not-fit).
+**Selecting placements.** A *configuration* assigns one candidate placement to each item with `placements`. Enumerate
+configurations in lexicographic order of candidate indices (first item most significant), capped at `placements`
+configurations (an `arrange` option, default `16`, token `layout.arrange.placements`). Evaluate each configuration's
+remaining area without fallbacks, adding for every docked item: its [presentation](#presentations) info cost, unused
+track area cost `fill × (uncoveredLength × thickness) / innerArea`, size deviation `size × S` along the edge, and
+candidate rank penalty. Select the lowest-cost configuration that fits (breaking ties by earliest configuration). If
+none fit, pick the lowest-cost configuration and re-run its remaining area with [fallbacks](#when-the-items-do-not-fit).
 
 ### While the host resizes
 
-The arrangement of a given box is the same whatever came before it, except while the host is resizing its area
-(`env.resizing` true). Then the arrangement shown, its order, breaks, presentations and placements, is kept as long as
-its lines still fit and its cost is no more than the best arrangement's plus `fill` × `hold` ⁄ *main*, the cost of a
-line left `hold` design units short. `hold` is a member of `arrange` (an Expression, default `24`, token
-`layout.arrange.hold`). Dragging back and forth over the point where two arrangements cost the same therefore changes
-the arrangement once, not at every step. When the resize ends, the container takes the best arrangement again.
+Layout normally depends only on the current container size. However, while the host is actively resizing
+(`env.resizing` is true), the container retains its current order, line breaks, presentations, and placements as long
+as all lines still fit and its cost stays within `bestCost + fill × hold / main` (equivalent to leaving a line `hold`
+design units short). `hold` is an Expression on `arrange` (default `24`, token `layout.arrange.hold`). This hysteresis
+prevents layouts from flickering back and forth across equal-cost boundaries while dragging a window edge. Once
+resizing ends, the globally optimal arrangement resumes.
 
-When the arrangement changes, each item that stays moves from its old box to its new one, eased out (cubic) over
-220 ms, and is drawn at its new presentation from the start. An item that comes or goes does so by its `when`, as any
-other. With reduced motion, items take their new boxes at once.
+When an arrangement switches, persisting items animate smoothly from their old box to their new box over 220 ms with a
+cubic ease-out while displaying their new presentation immediately. Appearing and disappearing items follow their
+`when` conditions normally. Under reduced-motion preferences, boxes snap immediately without animation.
 
 ### Orientation
 
-The runtime sets `env.orientation` and `env.frameAspect` from the root's area of W × H, before scaling: with *r* = W ⁄ H
-and *t* the token `layout.orientation.threshold` (default `1.15`), the orientation is `"portrait"` when *r* < 1 ⁄ *t*,
-`"landscape"` when *r* > *t*, and `"square"` otherwise. While the host is resizing its area (`env.resizing` true),
-a change takes effect only once *r* has passed the threshold by a further share *h*, the token
-`layout.orientation.hold` (default `0.05`): out of portrait above (1 ⁄ *t*) × (1 + *h*), into portrait below
-(1 ⁄ *t*) × (1 − *h*), and likewise at *t* for landscape. Outside a resize, the plain thresholds apply, so the
-orientation of any given area is the same whatever came before.
+The runtime derives `env.orientation` and `env.frameAspect` from the unscaled root area *W* × *H*. With *r* = *W* ⁄ *H*
+and threshold *t* from token `layout.orientation.threshold` (default `1.15`), orientation is `"portrait"` when
+*r* < 1 ⁄ *t*, `"landscape"` when *r* > *t*, and `"square"` otherwise. While `env.resizing` is true, orientation
+transitions require crossing a hysteresis margin *h* from token `layout.orientation.hold` (default `0.05`): leaving
+portrait requires *r* > (1 ⁄ *t*) × (1 + *h*), entering portrait requires *r* < (1 ⁄ *t*) × (1 − *h*), and analogously
+around *t* for landscape. Outside active resizes, plain thresholds apply so orientation is stateless.
 
-Note: For *n* blocks and at most `orders` orders, the work is bounded by `orders` × *n*² line evaluations, each
-linear in the line's items, whatever the window. The line-breaking method is that of optimal paragraph filling,
-applied to boxes of two sizes.
+Note: For *n* blocks and up to `orders` candidate orders, worst-case runtime is bounded by `orders × n²` line
+evaluations—each linear in line length—regardless of viewport size. This adapts Knuth–Plass optimal line breaking to
+two-dimensional boxes.
 
 ## Adapting to the container
 
-A root instance in a host area that the host resizes (a window, a panel or a plug-in editor) adapts in three steps.
-The widget declares its limits:
+A root widget placed inside a resizable host surface (window, panel, or plugin editor) adapts in three stages using
+optional sizing bounds:
 
 | Property | Type | Description |
 |---|---|---|
-| `minSize` | [w, h] | The smallest layout the widget works at, in design units. Below it, the picture is scaled down as a whole. |
-| `maxSize` | [w, h] | The largest layout. Beyond it the layout stops growing, and the widget is centred in its area. |
-| `scaling` | object | An object `{ min, max, base? }` that sets how far everything grows or shrinks together. If absent, nothing scales. |
-| `aspect` | object or array | An object `{ min?, max? }` that sets the proportions the widget keeps, as width over height. In an area that is too tall or too wide, the long side of the layout is cut back to the nearest allowed proportion, and the widget is centred. A list of ranges, each `{ below?, min?, max? }`, selects the first range whose `below` is greater than the layout's width, or that has no `below`. This lets a narrow area, such as a phone's, take other proportions, for example a tall one with the layout stacked. |
+| `minSize` | [w, h] | Minimum layout dimensions in design units. Below this threshold, the entire rendered output scales down uniformly. |
+| `maxSize` | [w, h] | Maximum layout dimensions. Above this limit, layout stops expanding and centers inside the host area. |
+| `scaling` | object | `{ min, max, base? }` enabling proportional zoom with viewport size. Omitting it disables uniform scaling. |
+| `aspect` | object or array | `{ min?, max? }` constraining width-to-height ratio; oversized axes clamp to the nearest allowed ratio and center. Alternatively, an array of `{ below?, min?, max? }` rules selects the first entry whose `below` exceeds layout width (or has no `below`), letting narrow viewports like phones switch to taller stacked proportions. |
 
-Each of these properties is the author's choice. A widget that declares none of them is laid out at its area's size,
-and nothing in it scales, shrinks or hides. A host MAY instead preview a component on its own, as a tool shows it rather
-than as an application in its window: shown with no zoom, a root that declares none of them is then drawn at its design
-size, centred, scaled to 0.9 of the scale that fits it in the area (CSS `object-fit: contain`), so that a margin is left
-round it. A widget that needs a fixed picture declares `minSize` and `maxSize` equal
-to its `size`. Only parts that have an `importance` ever give way.
+All four properties are optional. A root widget omitting all of them lays out at the exact host area size with no
+uniform scaling or collapsing. Hosts previewing standalone components (such as design tools) MAY render an unbounded
+root at its design size, centered and scaled to `0.9 × containScale` so a visual margin surrounds it. Widgets requiring
+fixed dimensions set both `minSize` and `maxSize` equal to `size`. Only items with `importance` ever collapse.
 
-The layout size and the shown factor of a root in an area of W × H are computed as follows. Let *size* be the widget's
-`size`, or the area if not given.
+To compute the root layout size and display scale for a host area *W* × *H* (letting *size* be `widget.size`, or
+`[W, H]` if omitted):
 
 <ol class="algo">
-<li>If the widget has no <code>scaling</code>, let <var>k</var> be 1. Otherwise, let <var>base</var> be <code>scaling.base</code>, or <var>size</var> if not given, and let <var>k</var> be <em>clamp</em>(√((W ⁄ <var>base</var><sub>w</sub>) × (H ⁄ <var>base</var><sub>h</sub>)), <code>scaling.min</code>, <code>scaling.max</code>), which default to <code>0.5</code> and <code>2</code>.</li>
-<li>Let <var>w</var> be <em>min</em>(<code>maxSize</code><sub>w</sub>, <em>max</em>(<code>minSize</code><sub>w</sub>, 1, the floor of W ⁄ <var>k</var>)), and <var>h</var> the same with the heights. An absent <code>minSize</code> is [0, 0], and an absent <code>maxSize</code> is unbounded.</li>
-<li>If <code>aspect</code> is a list, let <var>r</var> be its first range with no <code>below</code>, or whose <code>below</code> is greater than <var>w</var>; if there is none, there is no limit. Otherwise, let <var>r</var> be <code>aspect</code>.</li>
-<li>If <var>r</var> has a <code>min</code> and <var>w</var> ⁄ <var>h</var> is less than it, set <var>h</var> to the floor of <var>w</var> ⁄ <code>min</code>.</li>
-<li>Then, if <var>r</var> has a <code>max</code> and <var>w</var> ⁄ <var>h</var> is greater than it, set <var>w</var> to the floor of <var>h</var> × <code>max</code>.</li>
-<li>The layout size is <var>w</var> × <var>h</var>, and the picture is shown at <em>min</em>(<var>k</var>, W ⁄ <var>w</var>, H ⁄ <var>h</var>), centred in the area.</li>
+<li>If <code>scaling</code> is omitted, set <var>k</var> = 1. Otherwise, let <var>base</var> be <code>scaling.base</code> (default <var>size</var>), and set <var>k</var> = <em>clamp</em>(√((W ⁄ <var>base</var><sub>w</sub>) × (H ⁄ <var>base</var><sub>h</sub>)), <code>scaling.min</code>, <code>scaling.max</code>), where <code>min</code> and <code>max</code> default to <code>0.5</code> and <code>2</code>.</li>
+<li>Set <var>w</var> = <em>min</em>(<code>maxSize</code><sub>w</sub>, <em>max</em>(<code>minSize</code><sub>w</sub>, 1, floor(W ⁄ <var>k</var>))) and compute <var>h</var> identically for height. Omitted <code>minSize</code> defaults to [0, 0]; omitted <code>maxSize</code> is unbounded.</li>
+<li>If <code>aspect</code> is an array, let <var>r</var> be the first entry without <code>below</code> or with <code>below</code> &gt; <var>w</var> (none if no entry matches); otherwise let <var>r</var> be <code>aspect</code>.</li>
+<li>If <var>r</var> has <code>min</code> and <var>w</var> ⁄ <var>h</var> &lt; <code>min</code>, set <var>h</var> = floor(<var>w</var> ⁄ <code>min</code>).</li>
+<li>If <var>r</var> has <code>max</code> and <var>w</var> ⁄ <var>h</var> &gt; <code>max</code>, set <var>w</var> = floor(<var>h</var> × <code>max</code>).</li>
+<li>Lay out the root at <var>w</var> × <var>h</var> design units, and display it centered in the host area at scale <em>min</em>(<var>k</var>, W ⁄ <var>w</var>, H ⁄ <var>h</var>).</li>
 </ol>
 
-The aspect's cut comes last, so it can take the layout under `minSize`, and it is not undone.
+Aspect clamping runs last and is not re-clamped against `minSize`.
 
-In these terms, adapting has three parts:
+In summary, responsive adaptation works in three continuous stages:
 
-1. **Scale.** The runtime computes the factor *k* = √((W ⁄ *base*w) × (H ⁄ *base*h)) for an area of W × H, clamped to
-   [`min`, `max`], where *base* is `scaling.base` or, if absent, the widget's `size`. Type, controls, strokes and
-   displays are all in design units, so they all grow and shrink by *k* together, in proportion, as design tokens scaled as one.
-2. **Reflow.** The layout is computed at W ⁄ *k* × H ⁄ *k* design units, held within `minSize`, `maxSize` and `aspect`. Flex
-   items grow, frames anchored to edges follow them, and expressions read the new size as `ui.w` and `ui.h`.
-3. **Collapse.** Where even the minimum sizes do not fit, parts give way by [importance](#collapsing).
+1. **Scale:** Compute *k* = √((W ⁄ *base*<sub>w</sub>) × (H ⁄ *base*<sub>h</sub>)), clamped to `[min, max]`. Because
+   typography, strokes, and controls all use design units, everything scales proportionally together.
+2. **Reflow:** Compute layout at *W* ⁄ *k* × *H* ⁄ *k* design units within `minSize`, `maxSize`, and `aspect`. Flex
+   items grow, anchored frames track edges, and expressions observe the updated `ui.w` and `ui.h`.
+3. **Collapse:** When content cannot fit even at minimum sizes, items collapse in order of [importance](#collapsing).
 
-The picture is shown at *k*, or smaller when it is held at `minSize` in an area that is too small. These steps are
-continuous in the area's size. There are no breakpoints, and growing back retraces shrinking.
+When constrained by `minSize` in a smaller viewport, the final rendered output scales below *k* to fit. Every stage is
+continuous with no hard breakpoints, and enlarging a window retraces shrinking smoothly.
 
-Note: The model follows CSS. Steps 1 and 2 are what `clamp()` sizes and a flex container give a page. Collapsing has
-no CSS property, and is defined here so that every runtime sheds parts in the same order.
-[Size classes](#size-classes) remain for designs that are different, not only smaller, at a given size.
+Note: Stages 1 and 2 mirror CSS `clamp()` scaling and flex containers. Collapsing is specified here so every runtime
+sheds low-priority controls consistently. Use [Size classes](#size-classes) when a different layout structure—not just
+scaling or collapsing—is needed at a given viewport width.
 
 ## Size classes
 
-A root instance is shown in an area of the host's size. The runtime sets [`env.sizeClass`](/spec/expressions#the-environment)
-from the area's width in design units:
+Runtimes set [`env.sizeClass`](/spec/expressions#the-environment) based on the root viewport's width in design units:
 
 | Size class | Width | Typical device |
 |---|---|---|
-| `watch` | below 240 | watches, round or rectangular |
-| `compact` | 240 to below 600 | phones |
-| `regular` | 600 to below 1024 | tablets, small windows |
-| `wide` | 1024 and above | desktop windows |
-| `spatial` | set by the host | panels in a 3D space |
+| `watch` | below 240 | Round or rectangular watches |
+| `compact` | 240 to under 600 | Phones |
+| `regular` | 600 to under 1024 | Tablets and small windows |
+| `wide` | 1024 and above | Desktop windows |
+| `spatial` | set by host | Panels in 3D/spatial environments |
 
-A component adapts to size through conditions on `env` in `when`, in frames and in expressions. A component MAY also
-provide **variants**, which are whole widgets for a size class, in `extensions.OOIDGET_VARIANTS` (see [Extensions](/spec/extensions)).
+Components can branch on `env.sizeClass` inside `when`, frames, and expressions, or supply entire alternate widget
+definitions per size class via `extensions.OOIDGET_VARIANTS` (see [Extensions](/spec/extensions)).
 
 ## What the suite does not test
 
-The [conformance suite](/spec/conformance) tests boxes and fades from `layout`, `size` and `items`, and fits from
-`widget` and `area`. It has no case yet for the following, which are normative all the same:
+The [conformance suite](/spec/conformance) currently verifies computed flex/grid/arranged boxes, fades, and root fit
+calculations. The following behaviors remain normative even though automated test cases do not yet cover them:
 
-- Collapsing as drawn: the scale about the centre, the opacity, and no input below *f* = ½. The suite's `flex` cases
-  check the box and the fade only.
-- The [scrolling](#scrolling) measure, and the scrolled offset of a row or column.
-- A root's picture centred in its area, and a host's resize reflowing it, including growing back retracing shrinking.
-- A child coming or going by its `when`.
-- Absolute placement of a child at `x`, `y`, and `frameItem`.
-- [Size classes](#size-classes) and variants.
-- Values outside the types above: a negative or fractional `cell` line or span, an empty `columns` list, members of the
-  wrong type, an `"Nfr"` written with an exponent, and sizes that give NaN or a division by zero. Their outcome is not
-  defined.
+- Visual rendering of collapsing items (centered scaling, opacity curve, and disabling input below *f* = 0.5); `flex`
+  cases currently verify only boxes and fade values.
+- Scrollable content-size expansion and scroll offset translation for rows and columns.
+- Centering of the root viewport and symmetric resize reflow behavior.
+- Dynamic child insertion/removal via `when`.
+- Absolute child placement via `x`, `y`, and `frameItem`.
+- [Size classes](#size-classes) and `OOIDGET_VARIANTS`.
+- Malformed or out-of-domain inputs (negative or fractional grid `cell` lines/spans, empty `columns` arrays, wrong
+  property types, scientific notation in `"Nfr"`, or inputs causing NaN or division by zero), whose behavior is
+  undefined.

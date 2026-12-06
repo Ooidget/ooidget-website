@@ -1,98 +1,93 @@
 ---
 title: Procedural fields
-description: Values computed at every point - gradient noise, its sums, cellular noise and their combinations - and fields written by authors in an ECMAScript subset or a shading language, compiled rather than interpreted; and a fill painted from a field.
+description: Resolution-independent procedural textures—gradient noise, fractal sums, cellular noise, combinators, and compiled JS/GLSL/WGSL fields—used in fills and shaders.
 section: Drawing
 order: 12
 ---
 
 # Procedural fields
 
-A **field** is a function from a point to a value: a number, or a colour. Fields describe textures that are computed
-rather than stored - stone, wood, grain, clouds - at any resolution, from a few numbers. A field is written as a JSON
-object, its **field description**; descriptions nest, so fields compose. A runtime evaluates a field over a grid of
-points, for example the pixels of a layer's box (see [Field fills](#field-fills)).
+A **field** is a pure function mapping a 3D point to a scalar number or a color. Fields express procedural textures—such
+as stone, wood, grain, or clouds—at any resolution using compact JSON rather than bitmap assets. A **field description**
+is a JSON object that can nest arbitrarily to compose complex patterns. Runtimes evaluate fields across sample grids,
+such as the pixels of a layer's box (see [Field fills](#field-fills)).
 
-This section defines the built-in fields exactly, so that every conforming runtime computes the same values, and
-how authors add their own (see [Author fields](#author-fields)).
+This chapter defines the built-in field primitives mathematically so all conforming runtimes produce matching output,
+and specifies how authors write custom compiled fields (see [Author fields](#author-fields)).
 
 ## Field descriptions
 
-A field description is a JSON object with a member `field`, a string naming the field's type, and members giving its
-parameters. Every field description MAY also have:
+Every field description is a JSON object with a `field` string naming the field type and type-specific parameters, plus
+two optional transform properties supported on all fields:
 
-| Member | Type | Default | Meaning |
+| Member | Type | Default | Description |
 |---|---|---|---|
-| `scale` | number, or array of 2 or 3 numbers | `1` | The point is divided by it, per axis, before the field is evaluated: a larger scale gives larger features |
-| `offset` | array of 2 or 3 numbers | `[0, 0, 0]` | Added to the point after scaling |
+| `scale` | number, or array of 2–3 numbers | `1` | Divides the sample point per axis before evaluation (larger values produce larger features). |
+| `offset` | array of 2–3 numbers | `[0, 0, 0]` | Added to the sample point after scaling. |
 
-A point is three numbers `[x, y, z]`; a field evaluated over a surface uses `z = 0` unless its use says otherwise.
-Where a parameter takes a field, it MAY instead be a number, meaning a field with that value everywhere.
+Sample points are 3D coordinates `[x, y, z]`; 2D surface evaluations use `z = 0` unless stated otherwise. Wherever a
+parameter accepts a field description, a plain number MAY be supplied as a constant field.
 
-A description whose `field` names no type known to the runtime is an error; the runtime MUST NOT paint anything
-from it and SHOULD report it.
+An unknown `field` type is an error: the runtime MUST NOT paint anything from it and SHOULD report a diagnostic.
 
 ## Value types
 
-A field's value is a **number** or a **colour**. A colour is four numbers, red, green, blue and alpha, in the
-`srgb-linear` colour space of [[CSS-COLOR-4](/spec/references#css-color-4)], alpha not premultiplied. Where a colour
-is written in a description it is any CSS colour string, converted to `srgb-linear`. Where a number is used as a
-colour it is grey: `[v, v, v, 1]`.
+A field evaluates to either a **number** or a **color**. Colors are unpremultiplied 4-channel `[r, g, b, a]` tuples in
+linear sRGB (`srgb-linear` in [[CSS-COLOR-4](/spec/references#css-color-4)]). CSS color strings in field descriptions
+are converted to `srgb-linear` on load. Where a number *v* is promoted to a color, it becomes grayscale `[v, v, v, 1]`.
 
-Arithmetic is IEEE 754 binary32 [[IEEE-754](/spec/references#ieee-754)]. Results of the built-in fields MUST be
-within `1e-4` of the values the algorithms below give in binary64.
+Field arithmetic uses IEEE 754 `binary32` single precision [[IEEE-754](/spec/references#ieee-754)]. Built-in fields
+MUST match the reference `binary64` algorithms below within `1e-4`.
 
 ## Built-in fields
 
 ### Gradient noise
 
-`{"field": "noise"}`: improved gradient noise [[PERLIN-2002](/spec/references#perlin-2002)] at the point, a number in
-about `[-1, 1]`.
+`{"field": "noise"}` computes Ken Perlin's improved gradient noise [[PERLIN-2002](/spec/references#perlin-2002)],
+returning a scalar roughly in `[-1, 1]`.
 
-Let `P` be the permutation of 0..255 published with that paper, extended to 512 entries by `P[i + 256] = P[i]`. For a
-point `(x, y, z)`: let `X, Y, Z` be the integer parts of `floor(x), floor(y), floor(z)` modulo 256, and `u, v, w` the
-fractional parts `x - floor(x)` and so on. With `fade(t) = t³ (t (6t - 15) + 10)` and `grad(h, a, b, c)` the
-paper's gradient function of the low four bits of `h`, the value is the trilinear interpolation, weighted by
-`fade(u), fade(v), fade(w)`, of `grad(P[P[P[X + i] + Y + j] + Z + k], u - i, v - j, w - k)` over the cell's corners
-`i, j, k ∈ {0, 1}`.
+Let `P` be the standard 256-entry permutation table from Perlin (2002), doubled to 512 entries via `P[i + 256] = P[i]`.
+For point `(x, y, z)`, let `(X, Y, Z) = (floor(x), floor(y), floor(z)) mod 256` and `(u, v, w) = (x − floor(x),
+y − floor(y), z − floor(z))`. Using `fade(t) = t³(t(6t − 15) + 10)` and Perlin's 4-bit `grad(h, a, b, c)`, return the
+trilinear interpolation—weighted by `fade(u)`, `fade(v)`, `fade(w)`—of
+`grad(P[P[P[X + i] + Y + j] + Z + k], u − i, v − j, w − k)` over the 8 unit cube corners `i, j, k ∈ {0, 1}`.
 
 ### Fractal sums
 
-`{"field": "fbm", "octaves": 5, "lacunarity": 2, "gain": 0.5}` and `{"field": "turbulence", …}` with the same
-parameters:
+`{"field": "fbm", "octaves": 5, "lacunarity": 2, "gain": 0.5}` and `{"field": "turbulence", …}` accept the same
+parameters (`octaves` is an integer in `1..16`):
 
-- `fbm(p) = Σ gainᵒ · noise(p · lacunarityᵒ)` for `o` from 0 to `octaves - 1`;
-- `turbulence(p) = Σ gainᵒ · |noise(p · lacunarityᵒ)|`.
-
-`octaves` is an integer from 1 to 16.
+- `fbm(p) = Σ gainᵒ · noise(p · lacunarityᵒ)` for `o = 0 .. octaves − 1`
+- `turbulence(p) = Σ gainᵒ · |noise(p · lacunarityᵒ)|` for `o = 0 .. octaves − 1`
 
 ### Cellular noise
 
-`{"field": "cellular", "return": "f1"}`: the distance from the point to the nearest of a set of feature points, one
-in each unit cell [[WORLEY-1996](/spec/references#worley-1996)]. The feature point of the cell `(X, Y, Z)` (the
-integer parts, modulo 256) is the cell's corner plus `(P[h] / 256, P[h + 1] / 256, P[h + 2] / 256)` with
-`h = P[P[P[X] + Y] + Z]`. The 27 cells round the point's own are searched. `return` is `"f1"` (the nearest distance),
-`"f2"` (the second nearest) or `"f2-f1"`.
+`{"field": "cellular", "return": "f1"}` computes 3D Worley/Voronoi distance to scattered feature points, one per unit
+cell [[WORLEY-1996](/spec/references#worley-1996)]. Cell `(X, Y, Z)` (integer coordinates modulo 256) places its feature
+point at `(X, Y, Z) + (P[h] / 256, P[h + 1] / 256, P[h + 2] / 256)`, where `h = P[P[P[X] + Y] + Z]`. Search all 27
+neighboring cells around the sample point. `return` selects `"f1"` (nearest distance), `"f2"` (second nearest), or
+`"f2-f1"`.
 
 ### Operations
 
-`{"field": <op>, …}` combines fields. Every operand named below is a field description or a number.
+Combinator nodes (`{"field": <op>, …}`) take nested field descriptions or constant numbers as operands:
 
-| `field` | Operands | Value |
+| `field` | Operands | Result |
 |---|---|---|
-| `add`, `sub`, `mul`, `div`, `min`, `max`, `pow` | `a`, `b` | the operation on `a` and `b` (per channel for colours) |
-| `abs`, `sin`, `cos`, `sqrt`, `floor`, `fract` | `a` | the function of `a` |
-| `mix` | `a`, `b`, `t` | `a + (b - a) · t` |
-| `clamp` | `a`, `lo`, `hi` | `a` limited to `[lo, hi]` |
-| `smoothstep` | `a`, `lo`, `hi` | the cubic Hermite step of `a` between `lo` and `hi` |
-| `warp` | `of`, `by`, `amount` | `of` evaluated at `p + amount · (by(p), by(p + [5.2, 1.3, 0]), by(p + [1.7, 9.2, 0]))` |
-| `ramp` | `of`, `stops` | the colour at `of`'s value along `stops`, an array of `[position, colour]` pairs in increasing position, interpolated linearly in `srgb-linear`; beyond the ends, the end colours |
+| `add`, `sub`, `mul`, `div`, `min`, `max`, `pow` | `a`, `b` | Binary operation on `a` and `b` (applied per channel for colors). |
+| `abs`, `sin`, `cos`, `sqrt`, `floor`, `fract` | `a` | Unary math function on `a`. |
+| `mix` | `a`, `b`, `t` | Linear interpolation `a + (b − a) · t`. |
+| `clamp` | `a`, `lo`, `hi` | `a` clamped to `[lo, hi]`. |
+| `smoothstep` | `a`, `lo`, `hi` | Cubic Hermite interpolation of `a` between `lo` and `hi`. |
+| `warp` | `of`, `by`, `amount` | Evaluates `of` at displaced point `p + amount · (by(p), by(p + [5.2, 1.3, 0]), by(p + [1.7, 9.2, 0]))`. |
+| `ramp` | `of`, `stops` | Maps scalar `of` along ascending `[position, color]` stops via linear interpolation in `srgb-linear` (clamped at endpoints). |
 
-Operands are evaluated at the operation's own point (after its `scale` and `offset`), except `warp`'s `of`, evaluated
-at the displaced point.
+All operands evaluate at the node's transformed point (after applying `scale` and `offset`), except `warp.of`, which
+evaluates at the warped point.
 
 ### Example
 
-A white marble, its grey veins following the peaks of a sine bent by turbulence:
+White marble with gray veins formed by warping a sine wave with turbulence:
 
 ```json
 { "field": "ramp",
@@ -108,20 +103,20 @@ A white marble, its grey veins following the peaks of a sine bent by turbulence:
 
 ## Author fields
 
-`{"field": "code", "lang": …, "source": …, "params": {…}}` is a field written by the document's author. Its
-`params` are values (numbers, arrays of numbers, colours) passed to it unchanged; a parameter MAY also be a field
-description, passed as a function of a point.
+`{"field": "code", "lang": …, "source": …, "params": {…}}` defines a custom author-written field. Entries in `params`
+pass constant numbers, 2–4 element numeric arrays, or CSS colors as uniforms; a parameter MAY also be a nested field
+description passed as a callable function of a point.
 
-Author fields are **compiled**, not interpreted: a runtime translates the source, once, to the code its processor
-runs (for example a shader for a graphics processor, or native instructions), and evaluates that. A runtime MUST NOT
-require authors to choose a processor. A runtime that cannot compile an author field for any processor it has MUST
-report the field as unsupported rather than evaluate it more slowly by other means, unless the document's host
-allows it.
+Author fields MUST be **compiled** rather than interpreted per pixel: the runtime compiles the source once to its
+target backend (such as a GPU shader or native machine code) and executes that compiled kernel. Runtimes MUST NOT force
+authors to target a specific processor. If a runtime cannot compile an author field for any available backend, it MUST
+report the field as unsupported rather than silently falling back to a slow interpreter, unless explicitly permitted by
+the host.
 
 ### In ECMAScript
 
-`"lang": "js"`: the source is an ECMAScript module [[ECMA-262](/spec/references#ecma-262)] whose default export is
-a function of the point and the parameters, returning a number or a colour:
+With `"lang": "js"`, `source` is an ECMAScript module [[ECMA-262](/spec/references#ecma-262)] whose default export
+takes `(p, u)` (sample point and params) and returns a number or color:
 
 ```js
 export default (p, u) => {
@@ -130,42 +125,43 @@ export default (p, u) => {
 }
 ```
 
-The source MUST use only the **field subset** of ECMAScript:
+`source` MUST stay within the **field subset** of ECMAScript:
 
-- function declarations and arrow functions, defined at the module's top level; recursion is not allowed;
-- `const` and `let` bindings of numbers and vectors; assignment, including compound assignment, to `let` bindings;
-- number literals; the arithmetic, comparison, logical and conditional operators;
-- `if` / `else`; `for` loops whose count is bounded by a number literal or a `const` of one; `break`, `continue` and
-  `return`;
-- the members `x`, `y`, `z`, `w` (and `r`, `g`, `b`, `a`) of vectors, and of the point;
-- the functions and constants of `Math`, except `random`;
-- the library: `vec2`, `vec3`, `vec4` (vector constructors; arithmetic on vectors goes through `add`, `sub`, `mul`,
-  `div`, `dot`, `length`, `normalize`); `mix`, `clamp`, `smoothstep`, `fract`; and the built-in fields as functions
-  of a point's coordinates: `noise(x, y, z)`, `fbm(x, y, z, octaves, lacunarity, gain)`,
-  `turbulence(x, y, z, octaves, lacunarity, gain)`, `cellular(x, y, z)`; omitted arguments take the defaults above.
+- Top-level function declarations and arrow functions only (no recursion).
+- `const` and `let` variables holding numbers or vectors, plus simple and compound assignments to `let` bindings.
+- Numeric literals and standard arithmetic, comparison, logical, and ternary operators.
+- `if` / `else`, `for` loops with iteration counts bounded by a literal or `const` literal, `break`, `continue`, and
+  `return`.
+- Component accessors `x`, `y`, `z`, `w` (and `r`, `g`, `b`, `a`) on vectors and points.
+- `Math` functions and constants except `Math.random`.
+- Built-in library: `vec2`, `vec3`, `vec4` constructors; vector ops `add`, `sub`, `mul`, `div`, `dot`, `length`,
+  `normalize`; `mix`, `clamp`, `smoothstep`, `fract`; and built-in fields `noise(x, y, z)`,
+  `fbm(x, y, z, octaves, lacunarity, gain)`, `turbulence(x, y, z, octaves, lacunarity, gain)`, and
+  `cellular(x, y, z)` (trailing arguments use the defaults above).
 
-A value's type - number, or a vector of 2, 3 or 4 - is fixed where it is first bound and MUST NOT change. Source
-outside the subset MUST be rejected when the document is processed, the error naming its line and column.
+Every variable has a single static type (scalar or `vec2`/`vec3`/`vec4`) fixed at declaration and MUST NOT change type.
+Code outside this subset MUST be rejected during document loading with an error naming the offending line and column.
 
-A source within the subset has, by construction, a meaning both as ECMAScript and as compiled code; a runtime MAY
-run it as ECMAScript where its ECMAScript engine compiles to native code.
+Valid field-subset source is both legal ECMAScript and directly compilable to GPU shaders; runtimes MAY execute it on
+a JIT-compiled JS engine where appropriate.
 
 ### In a shading language
 
-`"lang": "glsl"`: the source is GLSL ES 3.00 [[GLSL-ES-3](/spec/references#glsl-es-3)] defining
-`vec4 field(vec3 p)`; `"lang": "wgsl"`: WGSL [[WGSL](/spec/references#wgsl)] defining `fn field(p: vec3f) -> vec4f`.
-The parameters are visible as a uniform block `u` with the members of `params` in their order, numbers as `float`
-(`f32`), arrays of 2 to 4 numbers and colours as vectors. The library functions above are declared for it, in its
-language's form. A source in one shading language MAY be translated by a runtime to another.
+- `"lang": "glsl"`: GLSL ES 3.00 [[GLSL-ES-3](/spec/references#glsl-es-3)] defining `vec4 field(vec3 p)`.
+- `"lang": "wgsl"`: WGSL [[WGSL](/spec/references#wgsl)] defining `fn field(p: vec3f) -> vec4f`.
 
-A field returning a vector of 4 is a colour; to return a number, return it as all four channels' red.
+Parameters are exposed on a uniform struct `u` matching `params` in order (numbers as `float`/`f32`, 2–4 element arrays
+and colors as vectors), with all built-in library helpers predeclared. Runtimes MAY cross-compile between shading
+languages.
+
+Returning a 4-component vector represents a color; to return a scalar, replicate it into the red channel (or all four
+channels).
 
 ## Field fills
 
-A `fill` effect (see [Effects](/spec/effects#effects)) MAY have a member `field`, a field description, instead of a
-`color` or gradient. The fill paints each pixel of the shape with the field's value, as a colour, at the pixel's
-centre in the shape's box: `x` and `y` in the component's units from the box's top left, `z = 0`. Its `opacity`
-multiplies the colour's alpha.
+A `fill` effect (see [Effects](/spec/effects#effects)) MAY supply `field` instead of `color` or a gradient. Each pixel
+inside the shape is painted with the field evaluated at the pixel center in local box coordinates (`x`, `y` in design
+units from the top-left corner of the shape's box, `z = 0`), with alpha multiplied by the fill's `opacity`.
 
 ```json
 { "shape": "rect", "frame": { "l": 0, "t": 0, "w": 240, "h": 160 }, "radius": 12,
@@ -173,10 +169,10 @@ multiplies the colour's alpha.
                                            "stops": [[-0.6, "#18242c"], [0.6, "#8fb4c9"]] } }] }
 ```
 
-A runtime MAY evaluate a field fill at a lower resolution and interpolate, provided that the result does not differ
-from the full evaluation by more than one unit in eight bits per channel.
+Runtimes MAY evaluate field fills at a lower resolution and interpolate, provided no channel differs from full-resolution
+evaluation by more than 1 out of 255.
 
 ## Other uses *(non-normative)*
 
-The same descriptions serve renderers that use this format's documents: a three-dimensional material's base colour,
-roughness or height may be given as a field over its surface's texture coordinates, or over points in space.
+The same field format can drive non-2D renderers—for example, defining base color, roughness, or height maps across 3D
+UV coordinates or world space.

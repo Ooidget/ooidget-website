@@ -1,39 +1,39 @@
 ---
 title: Procedural fields
-description: Textures computed from a few numbers - noise, stone, wood, clouds - written as JSON or as code in JavaScript or a shading language, compiled to run on the GPU, natively and on the web. With live examples you can edit.
+description: Resolution-independent textures (noise, stone, wood, clouds) defined in JSON, JavaScript, or WGSL/GLSL and compiled to GPU shaders on native and web. Includes interactive demos.
 section: Drawing
 order: 20
 ---
 
 # Procedural fields
 
-A **field** gives a value at every point: a number, or a colour. Noise, marble, wood grain, clouds and cells are all
-fields. They are computed, not stored, so they look sharp at any size and cost a few lines instead of an image.
+A **field** maps every point in space to a number or a color. Noise, marble, wood grain, clouds, and cellular patterns
+are all procedural fields. Because they are computed rather than stored as bitmaps, they stay sharp at any zoom level
+and take only a few lines of JSON instead of large image files.
 
-You describe a field in JSON. Small fields combine into bigger ones, and when the built-in ones are not enough you write
-your own in JavaScript or in a shading language. Either way the field is **compiled**, not interpreted: it becomes a GPU
-shader, which the graphics driver turns into the GPU's own code. Native runtimes and the web compile a field the same
-way, so it looks the same everywhere.
+You can build fields by composing built-in JSON nodes, or write custom ones in JavaScript or a shading language (WGSL /
+GLSL). Either way, fields are **compiled** into GPU shaders rather than interpreted per pixel. Native and web runtimes
+compile the same definition identically, producing matching visuals everywhere.
 
-The format is defined in the specification: [Procedural fields](/spec/fields).
+See [Procedural fields](/spec/fields) in the specification for the normative format.
 
-## Try it
+## Interactive playground
 
-Every example on this page is live: edit the JSON or the code and the picture follows as you type. Move **z** to slide
-through the field's third dimension. (They need a browser that can run them on the GPU.)
+Every example on this page is live—edit the JSON or code and watch the preview update in real time. Drag **z** to slice
+through the field's third dimension. (Requires a browser with WebGPU support.)
 
 <iframe src="/demo/fields/playground.html?preset=marble" title="Field playground: marble" loading="lazy" style="width:100%;height:520px;border:0;border-radius:12px"></iframe>
 
 ## Built-in fields
 
-| Field | What it gives |
+| Field | Output |
 |---|---|
-| `noise` | Smooth gradient noise, about −1 to 1: Perlin's improved noise, with his own permutation, so every runtime gives the same values |
-| `fbm` | Fractal noise: octaves of noise, each finer and fainter (`octaves`, `lacunarity`, `gain`) |
-| `turbulence` | The same, of the noise's absolute value: billowy, with sharp creases |
-| `cellular` | Distance to the nearest of scattered points (`return`: `f1`, `f2`, `f2-f1`): cells, stones, cracks |
+| `noise` | Smooth gradient noise (roughly −1 to 1) using Ken Perlin's improved noise and standard permutation table, so every runtime produces identical values. |
+| `fbm` | Fractal Brownian motion: layered octaves of noise with configurable `octaves`, `lacunarity`, and `gain`. |
+| `turbulence` | Fractal sum of `abs(noise)`, producing billowy patterns with sharp creases. |
+| `cellular` | Worley/Voronoi distance to scattered feature points (`return`: `f1`, `f2`, or `f2-f1`) for cells, stone, and cracks. |
 
-Every field takes `scale` (bigger features) and `offset` (move it).
+All built-in fields accept `scale` (feature size) and `offset` (translation).
 
 <iframe src="/demo/fields/playground.html?only=fbm" title="Fractal noise" loading="lazy" style="width:100%;height:360px;border:0;border-radius:12px"></iframe>
 
@@ -41,18 +41,19 @@ Every field takes `scale` (bigger features) and `offset` (move it).
 
 ## Combining fields
 
-Operations take fields (or plain numbers) as their operands: `add`, `sub`, `mul`, `div`, `min`, `max`, `pow`, `abs`,
-`sin`, `cos`, `sqrt`, `floor`, `fract`, `mix`, `clamp`, `smoothstep`. Two more do most of the visual work:
+Standard math nodes accept nested fields or constant numbers as operands: `add`, `sub`, `mul`, `div`, `min`, `max`,
+`pow`, `abs`, `sin`, `cos`, `sqrt`, `floor`, `fract`, `mix`, `clamp`, and `smoothstep`. Two additional nodes handle
+most styling work:
 
-- **`ramp`** turns a number into a colour, along `stops`: `[[position, colour], …]`.
-- **`warp`** moves the point by another field before evaluating: noise bent by noise.
+- **`ramp`** maps a scalar field to a color gradient along `stops`: `[[position, color], …]`.
+- **`warp`** displaces the sample coordinates using another field before evaluating—useful for swirling marble or smoke.
 
 <iframe src="/demo/fields/playground.html?only=warp" title="Domain warping" loading="lazy" style="width:100%;height:380px;border:0;border-radius:12px"></iframe>
 
-## Your own fields, in JavaScript
+## Writing custom fields in JavaScript
 
-`{"field": "code", "lang": "js", "source": …, "params": {…}}`. The source exports a function of the point `p` and the
-parameters `u`:
+Use `{"field": "code", "lang": "js", "source": …, "params": {…}}` to write a custom field in JavaScript. The module
+exports a default function taking the sample point `p` and uniform parameters `u`:
 
 ```js
 export default (p, u) => {
@@ -61,25 +62,27 @@ export default (p, u) => {
 }
 ```
 
-It is ordinary JavaScript, from a subset that has a meaning on a GPU: numbers and vectors (`vec2`, `vec3`, `vec4`),
-arithmetic, `if`, `for` loops with a fixed count, helper functions, `Math`, and the library - `noise`, `fbm`,
-`turbulence`, `cellular`, `mix`, `clamp`, `smoothstep`, `fract`, `dot`, `length`, `normalize`, and `add`, `sub`, `mul`,
-`div` for vectors. A value keeps the type it starts with. Anything else - an object, a string, an array, recursion,
-`Math.random` - is reported where it is, with its line and column, when the field is compiled; it never silently runs
-slower. The parameters (`params`) are numbers, 2 to 4 numbers, or colours.
+Custom JS fields use a GPU-compilable subset of JavaScript: numbers, vectors (`vec2`, `vec3`, `vec4`), standard
+arithmetic, `if` statements, bounded `for` loops, helper functions, `Math`, and the built-in library (`noise`, `fbm`,
+`turbulence`, `cellular`, `mix`, `clamp`, `smoothstep`, `fract`, `dot`, `length`, `normalize`, plus vector `add`,
+`sub`, `mul`, and `div`). Variables keep a fixed type once initialized. Unsupported constructs—such as objects, strings,
+arrays, recursion, or `Math.random`—produce a compile error with line and column numbers instead of silently falling
+back to a slow path. Uniforms in `params` can be numbers, 2–4 element vectors, or colors.
 
 <iframe src="/demo/fields/playground.html?only=wood" title="Walnut, in JavaScript" loading="lazy" style="width:100%;height:520px;border:0;border-radius:12px"></iframe>
 
-## In a shading language
+## Writing fields in WGSL or GLSL
 
-If you think in shaders, write the field in WGSL (on the web) or GLSL (natively): a function `field` of the point,
-returning a colour, the parameters as `u.name` and the library already declared.
+If you prefer shader languages directly, write the field in WGSL (for web) or GLSL (for native). Define a `field`
+function taking a point and returning a color; parameters are exposed on `u.name` and the noise/math helpers are
+predeclared.
 
 <iframe src="/demo/fields/playground.html?only=wgsl" title="A field in WGSL" loading="lazy" style="width:100%;height:440px;border:0;border-radius:12px"></iframe>
 
-## In a component
+## Using a field in a component
 
-A `fill` effect can take a field instead of a colour; `x` and `y` are the component's units from its box's top left:
+Pass `field` instead of `color` on any `fill` effect. Coordinates `x` and `y` are measured in design units from the
+top-left corner of the layer's box:
 
 ```json
 { "shape": "rect", "frame": { "l": 0, "t": 0, "w": 240, "h": 160 }, "radius": 12,
@@ -87,9 +90,10 @@ A `fill` effect can take a field instead of a colour; `x` and `y` are the compon
                                            "stops": [[-0.6, "#18242c"], [0.6, "#8fb4c9"]] } }] }
 ```
 
-## From C++
+## Using fields from C++
 
-A native runtime evaluates fields on the CPU (the reference) or compiled for the GPU:
+Native runtimes can evaluate fields on the CPU (reference evaluator) or compile them to a GLSL shader for GPU
+rendering:
 
 ```cpp
 #include "Fields.h"
@@ -97,16 +101,16 @@ A native runtime evaluates fields on the CPU (the reference) or compiled for the
 using namespace ooidget;
 
 const auto description = nlohmann::json::parse(text);
-// on the CPU: the reference
+// CPU reference evaluation
 const auto field = fields::Registry::standard().make(description);
 const auto rgba = fields::raster(*field, 512, 512, 0, 0, 1);
-// for the GPU: compiled once to a shader (GLSL), which the application runs with its own graphics
+// Compile once to a GLSL shader for your application's GPU pipeline
 const fields::Shader s = fields::compileShader(description);
 ```
 
-### Adding your own field types
+### Registering custom C++ field types
 
-The registry finds a type by name; add your own and use it in any description:
+You can register new named field types on a `fields::Registry` and reference them from JSON:
 
 ```cpp
 fields::Registry r = fields::Registry::standard();
@@ -120,4 +124,4 @@ r.add("stripes", [](const nlohmann::json& d, const fields::Registry&) -> fields:
 auto f = r.make(nlohmann::json::parse(R"({ "field": "mix", "a": "#000", "b": "#fff", "t": { "field": "stripes", "width": 8 } })"));
 ```
 
-A type added in C++ runs on the CPU. For the GPU, write it as a `code` field: it compiles everywhere.
+Custom C++ field types evaluate on the CPU only. To run on the GPU across native and web, write a `code` field instead.

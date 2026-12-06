@@ -1,117 +1,113 @@
 ---
 title: Host interface
-description: What a runtime asks of the application that embeds it, covering components, assets, slots, primitives, painters and commands.
+description: Services an embedding host application provides to a runtime: component resolution, assets, slots, primitives, painters, commands, clipboard, and diagnostics.
 section: Runtimes
 order: 40
 ---
 
 # Host interface
 
-A runtime is embedded in a **host** application. This section defines what the runtime asks of the host. It defines
-behaviour, not an API. The web runtime, which runs the reference core compiled to WebAssembly, is one binding of it; the specification, not that runtime, defines it. In each frame's
-[draw list](/spec/draw-list), what the host draws is a [`host` op](/spec/draw-list#host) with its box, its layer and
-the view.
+Every runtime runs embedded inside a **host** application. This chapter specifies the behavior a runtime expects from
+its host, independent of any specific language API. The web runtime (wrapping the reference core in WebAssembly) is one
+binding of this contract; the specification itself is the authority. In each frame's [draw list](/spec/draw-list),
+host-rendered regions appear as [`host` ops](/spec/draw-list#host) carrying their box, layer object, and view.
 
-What a platform runtime gives an application that uses it - windows, a loop, files, timers - is the
-[application host interface](/spec/app-host).
+For the reverse direction—windows, event loops, file dialogs, timers, and other services a platform runtime exposes to
+an application—see [Application host interface](/spec/app-host).
 
 ## Component resolver
 
-Given a component name, the host returns the component file, or nothing. A runtime calls the resolver for names that
-are not found in the current bundle.
+Given a component name not found in the active bundle, the host returns the corresponding component file or nothing.
 
 ## Assets
 
-Given an asset name from an `image` layer, the host returns the asset's bytes and media type, or nothing. Names
-are opaque to the runtime. Hosts typically resolve them against the project's folder.
+Given an asset name from an `image` layer, the host returns the asset's raw bytes and media type, or nothing. Asset
+names are opaque to the runtime and are typically resolved relative to the project folder.
 
 ## Boxes
 
-A host MAY give an instance drawings by name, which its decorated inputs draw in place of stretches of their text, as
-[Boxes](/spec/layers#boxes) defines: the `#boxes` member of a state patch it applies.
+A host MAY supply named SVG drawings for a component's decorated inputs by passing `#boxes` in a state patch (see
+[Boxes](/spec/layers#boxes)).
 
 ## Use
 
-For a `use` layer whose name is not a component, the runtime gives the host the name, the layer and its box in
-device coordinates, and the host MAY draw into that box.
+When a `use` layer references a name that does not resolve to a component, the runtime forwards the name, layer, and
+device-space box to the host so the host MAY draw custom content there.
 
 ## Slots
 
-For each `slot` layer, the host receives its name and device box every frame it is shown, draws its contents, and
-receives the pointer and keyboard input that falls in it instead of the instance.
+For every visible `slot` layer, the runtime reports its name and device-space box to the host on each frame. The host
+owns both rendering and pointer/keyboard input inside that box.
 
-A slot named `"$key"` takes its name from the view's member `key`, so one layer can host different contents as the
-state changes. The host receives the resolved name. When the member is missing or is not a non-empty string, the
-layer is not passed to the host and nothing is drawn.
+A slot named `"$key"` resolves its name dynamically from `key` in the instance's view, letting one slot swap hosted
+views as state changes. If that property is absent or not a non-empty string, nothing is passed to the host or drawn.
 
-A slot MAY carry a `fallback` layer ([Extensions](/spec/extensions#fallbacks)), drawn in the slot's box when the host
-does not know the slot's name. A host that draws no slots at all, such as an editor or a preview of the component,
-draws every slot's fallback; a fallback `image` is the usual way to show a mock of the slot's contents there, and a
-fallback `use` layer shows a demo component, its `props` giving it example values (`"$key"` the view's member `key`).
-A fallback is authoring data: a host that draws the slot never shows it.
+A slot MAY include a `fallback` layer ([Fallbacks](/spec/extensions#fallbacks)), which renders inside the slot's box if
+the host does not recognize the slot name. Preview tools and editors that do not host live slots draw each slot's
+fallback—typically an `image` mockup or a `use` demo component with example `props` (`"$key"` reading from the view).
+Hosts that render the slot never display its fallback.
 
 ## Primitives
 
-For each `primitive` layer, the host receives the layer, its box and the instance's view, and draws. Primitives let
-an application add drawings that the format cannot express, such as an LCD's dot matrix. A component that relies on
-a primitive is not portable to hosts without it, and SHOULD provide a `fallback` layer ([Extensions](/spec/extensions#fallbacks)).
+For each `primitive` layer, the runtime passes the layer object, box, and instance view to the host for custom
+rendering (such as a specialized LCD dot matrix). Because primitives tie a component to a specific host, components
+using them SHOULD include a `fallback` layer ([Fallbacks](/spec/extensions#fallbacks)).
 
 ## Painters
 
-A `paint` layer names a **painter**, a program in a widget's `painters` object that draws into the layer's box
-through an immediate-mode canvas API. The canvas API is that of the HTML Canvas 2D context
-[[HTML](/spec/references#html) §4.12.5], restricted to drawing (no image data readback, no DOM). A runtime MAY run a
-painter compiled ahead of time if it produces the same pixels as the source.
+A `paint` layer references a named **painter** program in the widget's `painters` object that draws into the layer box
+using an immediate-mode Canvas 2D subset [[HTML](/spec/references#html) §4.12.5] (drawing operations only; no pixel
+readback or DOM access). Runtimes MAY compile painters ahead of time provided they produce identical pixels.
 
 ## Commands
 
-The host receives each [command](/spec/interaction#commands) an interaction returns.
+The host receives every [command](/spec/interaction#commands) returned by an interaction.
 
-A host that shows menus itself receives a part's menu as the command
-[`$menu`](/spec/interaction#part-menus) and answers with the item chosen.
+Hosts that draw native menus receive part menus as [`$menu`](/spec/interaction#part-menus) commands and return the
+selected item ID to the runtime.
 
-A field has a menu of the host's too. A secondary press that does not open the runtime's
-[text menu](/spec/layers#context-menu) gives the command `input.menu`, and no `context` event, in two cases:
+Text inputs also emit a host menu command: whenever a secondary click does not open the runtime's
+[text context menu](/spec/layers#context-menu), the runtime emits `input.menu` (instead of a `context` event) if:
 
-- while a field is edited, a press on the edited instance;
-- while nothing is edited, a press on a focusable instance whose input a click begins
-  (`"activate": "click"`). Its edit begins first, its caret at the point.
+- a text input is currently being edited and the secondary press lands on that instance; or
+- no edit is active and the secondary press lands on a focusable instance whose input uses `"activate": "click"` (in
+  which case editing begins first with the caret placed at the click point).
 
-The command is from that instance, with `{ x, y, cut, copy, paste, selectAll, undo }`: the point in the host's units,
-and whether each of those commands can act now. The host shows its own menu and gives the choice back to the runtime
-as an editing command. Any other secondary press the text menu does not take is the instances' `context` event.
+The `input.menu` command originates from that instance with params `{ x, y, cut, copy, paste, selectAll, undo }`, giving
+the pointer coordinates in host units and boolean availability for each editing action. The host displays a native
+editing menu and forwards the user's choice back as an editing command. All other secondary presses not handled by the
+text menu dispatch normal `context` events.
 
 ## Selection
 
-A runtime MUST let its host read the root's [text selection](/spec/layers#text-selection) - its anchor and focus, or
-none - and the text a copy of it would give, and set or clear it.
+Runtimes MUST allow hosts to read the root's current [text selection](/spec/layers#text-selection) (anchor and focus,
+or none) and its formatted copy text, as well as to set or clear the selection.
 
-*Informative.* The reference core's C++ and C interfaces and its WebAssembly module give and set it. The web runtime
-does not meet this: its committed build of the core, on 29 November 2026, predates text selection.
+*Informative.* The reference core's C++, C, and WebAssembly APIs implement this. The committed core build inside
+`ooidget-web` as of 29 November 2026 predates text selection.
 
 ## Clipboard
 
-The runtime reads and writes the platform's clipboard through the host, as text. When the user copies - an edited
-field's selection ([Text input](/spec/layers#text-input)), or selected text
-([Text selection](/spec/layers#text-selection)) by a key, the context menu or the host's own Copy command - the
-host's **copy** hook receives the copied text, and the host puts it on the clipboard. When the user pastes into an
-edited field, the runtime asks the host for the clipboard's text.
+The runtime accesses the system clipboard as plain text through the host. When a user copies text—from an active
+[text input](/spec/layers#text-input) or [text selection](/spec/layers#text-selection) via keyboard shortcut, context
+menu, or host command—the runtime passes the text to the host's **copy** hook. When pasting into an edited field, the
+runtime reads plain text from the host clipboard.
 
-*Informative.* The reference core's C API keeps the copied text for the host to take (`oo_widget_get` with
-`OO_GET_COPIED`), as it keeps commands; its web runtime calls the page's clipboard port.
+*Informative.* The reference core's C API buffers copied text for the host to retrieve via `oo_widget_get` with
+`OO_GET_COPIED`; the web runtime invokes the browser clipboard adapter.
 
 ## Cursor
 
-The runtime tells the host the pointer's cursor, a CSS `cursor` keyword: an instance's own
-([`cursor`](/spec/document#the-widget-object)); else `"text"`, an I-beam, over selectable text and while a selection is
-dragged; else `"default"` over the runtime's context menu; else none, the host's own. A host with a pointer SHOULD show
-it.
+The runtime reports the desired CSS `cursor` keyword to the host: the hovered or pressed instance's
+[`cursor`](/spec/document#the-widget-object) if set, otherwise `"text"` (I-beam) over or dragging selectable text,
+otherwise `"default"` over an open runtime context menu, otherwise none (host default). Hosts with pointer devices
+SHOULD apply this cursor.
 
 ## Diagnostics
 
-A runtime SHOULD report the following to the host, without stopping:
+Runtimes SHOULD report non-fatal diagnostics to the host without aborting rendering:
 
-- names that did not resolve;
-- expressions that failed;
-- layers and members that it skipped;
-- extensions that it does not support.
+- unresolved component, style, token, or asset names;
+- expression parse, runtime, or budget errors;
+- skipped layers or unrecognized properties;
+- unsupported extensions.

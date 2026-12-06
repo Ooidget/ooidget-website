@@ -1,18 +1,18 @@
 ---
 title: Your first component
-description: A toggle button, from an empty file to a widget that responds to clicks, step by step.
+description: Step-by-step guide to building a toggle button, from an empty file to an interactive widget.
 section: Getting started
 order: 1
 ---
 
 # Your first component
 
-This walk-through builds a toggle button: a rounded rectangle that lights up when clicked, with a hover look and a
-label. Each step adds one idea of the format.
+In this walkthrough, you will build a toggle button: a rounded rectangle with hover and press states, a text label, and
+click handling. Each step introduces one concept of the Ooidget format.
 
-## 1. The size and a face
+## 1. Size and background shape
 
-Every widget has a design size. Its layers are drawn in order, back to front:
+Every widget declares a design size. Its layers are drawn in array order from back to front:
 
 ```json title="toggle.json"
 {
@@ -27,9 +27,10 @@ Every widget has a design size. Its layers are drawn in order, back to front:
 }
 ```
 
-A layer without a `frame` covers the whole widget. `effects` paint the shape, as CSS backgrounds and borders do.
+A layer without a `frame` fills the entire widget. The `effects` array paints the shape using fills, strokes, and shadows
+similar to CSS backgrounds and borders.
 
-Try it: change the colour or the radius, and the widget redraws as you type.
+Try editing the color or corner radius below—the preview updates as you type.
 
 <div class="live"></div>
 
@@ -46,9 +47,9 @@ Try it: change the colour or the radius, and the widget redraws as you type.
 }
 ```
 
-## 2. State, and a colour that depends on it
+## 2. State and computed properties
 
-Add an initial state, and compute the fill's colour from it:
+Add an initial `state` object and bind the fill color to it:
 
 ```json
 "state": { "on": false, "label": "Loop" },
@@ -57,10 +58,11 @@ Add an initial state, and compute the fill's colour from it:
 ]
 ```
 
-`colorExpr` is an ECMAScript expression standing for `color`; `s` is the state as this widget sees it. Any property
-can be computed this way: add `Expr` to its name ([computed properties](/spec/layers#computed-properties)).
+`colorExpr` is an ECMAScript expression that computes `color`, where `s` is the widget's current state. Any layer or
+effect property can be computed dynamically by appending `Expr` to its name (see
+[Computed properties](/spec/layers#computed-properties)).
 
-Set `"on"` to `true` in the state to see the other colour.
+Change `"on"` to `true` below to see the active fill color.
 
 <div class="live"></div>
 
@@ -78,16 +80,17 @@ Set `"on"` to `true` in the state to see the other colour.
 }
 ```
 
-## 3. Hover and press
+## 3. Hover and press feedback
 
-`ui` describes the pointer. Add a veil, light while hovered and dark while pressed:
+The `ui` object exposes pointer state (`ui.hover`, `ui.down`, and more). Add a second layer on top that lightens the
+button on hover and darkens it while pressed:
 
 ```json
 { "shape": "rect", "radius": 6, "effects": [{ "type": "fill", "colorExpr": "ui.down ? '#000000' : '#ffffff'" }],
   "opacityExpr": "ui.down ? 0.18 : ui.hover ? 0.08 : 0" }
 ```
 
-Move the pointer over the widget, then press it.
+Hover over the preview and press it to test the highlight layer.
 
 <div class="live"></div>
 
@@ -106,17 +109,17 @@ Move the pointer over the widget, then press it.
 }
 ```
 
-## 4. A label
+## 4. Text label
 
-A text layer's `text` is an expression too, here reading the state:
+A text layer's `text` property is already an expression, so it can read directly from `s`:
 
 ```json
 { "text": "s.label", "frame": { "l": 8, "t": 0, "r": 8, "b": 0 }, "size": 13, "color": "#ececec", "align": "center" }
 ```
 
-The `frame` insets the text 8 units from the left and right edges, as CSS `left` and `right` would.
+The `frame` insets the text 8 design units from the left and right edges, matching CSS `left` and `right` positioning.
 
-Change `"label"` in the state.
+Try changing `"label"` in the state below.
 
 <div class="live"></div>
 
@@ -136,23 +139,22 @@ Change `"label"` in the state.
 }
 ```
 
-## 5. Interaction
+## 5. Interaction and accessibility
 
-Finally, an interaction maps a click to a new state. It is a JavaScript object of handlers, each returning the state to
-change:
+Add an `interaction` to handle clicks. An interaction evaluates to a JavaScript object of event handlers, where each
+handler returns a state patch:
 
 ```json
 "interaction": "({ click(s) { return { on: !s.on } } })"
 ```
 
-That is the whole component. The same file runs in every Ooidget runtime; with an accessible role it is also a proper
-toggle to screen readers:
+Adding a WAI-ARIA `role` and `label` exposes the widget as a native switch to screen readers on every platform:
 
 ```json
 "role": "switch", "label": "s.label"
 ```
 
-The finished component. Click it to switch it on and off; its state below follows.
+Here is the complete component. Click it to toggle its state and watch the live state readout update underneath.
 
 <div class="live"></div>
 

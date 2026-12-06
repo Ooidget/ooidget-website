@@ -1,16 +1,16 @@
 ---
 title: Interface and tests
-description: What a component declares to its host (props as JSON Schema, events and methods), how a host sets state and calls methods, and the tests a component carries.
+description: Component public contracts (JSON Schema props, events, and methods), host state validation, embedded unit tests, and accessibility audits.
 section: Interaction
 order: 33
 ---
 
 # Interface and tests
 
-A component file MAY declare its **interface**, which states what a host may set, what it will receive, and what it
-may call. Together with `about` and the `description` of each member, the interface is the component's
-documentation. Tools generate reference pages and property editors from it. A component MAY also carry **tests**
-that any runtime can run.
+A component file MAY declare an `interface` specifying which properties a host can set, which events it emits, and
+which methods it exposes. Combined with `about` and per-member `description` strings, `interface` serves as
+machine-readable component documentation for generating reference docs and property inspectors. Components MAY also
+embed self-contained `tests` runnable by any conforming runtime.
 
 ```json
 {
@@ -23,14 +23,14 @@ that any runtime can run.
     },
     "events": { "changed": { "description": "The volume moved.", "params": { "type": "number" } } },
     "methods": {
-      "reset": { "description": "Back to the default level.", "source": "s => ({ volume: 0.5, muted: false })" },
+      "reset": { "description": "Reset to the default level.", "source": "s => ({ volume: 0.5, muted: false })" },
       "nudge": { "params": { "type": "object", "properties": { "by": { "type": "number" } }, "required": ["by"] },
                  "fn": "knob#nudge" },
-      "mute": { "description": "The interaction's own mute handler." }
+      "mute": { "description": "Delegates to the interaction's mute handler." }
     }
   },
   "tests": [
-    { "name": "the wheel raises it", "steps": [{ "wheel": [24, 24, 1], "expect": { "volume": 0.52 } }] },
+    { "name": "wheel raises volume", "steps": [{ "wheel": [24, 24, 1], "expect": { "volume": 0.52 } }] },
     { "name": "reset", "state": { "volume": 0.9 }, "steps": [{ "call": ["reset"], "expect": { "volume": 0.5 } }] }
   ]
 }
@@ -38,84 +38,82 @@ that any runtime can run.
 
 ## Props
 
-`interface.props` maps each root state member to a schema, in JSON Schema 2020-12
-[[JSON-SCHEMA](https://json-schema.org/draft/2020-12/json-schema-core)]. A prop's default is the component's initial
-state. A runtime reports it as the schema's `default`.
+`interface.props` maps root state keys to JSON Schema 2020-12 definitions
+[[JSON-SCHEMA](https://json-schema.org/draft/2020-12/json-schema-core)]. Each prop's default comes from the widget's
+initial `state` and is exposed as the schema's `default`.
 
-When a host **sets** state, a runtime MUST check the patch against the props, refuse a member the props do not
-declare, and apply nothing of a patch that has an error. It MUST check at least `type`, `enum`, `const`, `minimum`,
-`maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minLength`, `maxLength`, `items`, `minItems`,
-`maxItems`, `properties`, `required` and `additionalProperties`. It MAY treat other keywords as documentation. A
-component without props accepts any patch. State written by the widget's own interactions is not checked.
+When a host **sets** state, the runtime MUST validate the entire patch atomically against `interface.props`, rejecting
+undeclared keys and applying nothing if any validation error occurs. Runtimes MUST validate at least `type`, `enum`,
+`const`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minLength`, `maxLength`, `items`,
+`minItems`, `maxItems`, `properties`, `required`, and `additionalProperties`, and MAY treat other keywords as
+documentation. Components without `interface.props` accept any patch. Internal state updates returned by widget
+interactions are not schema-checked.
 
-A host's set is not a change made inside the widget, and runtimes MUST NOT report it back as one. On the web, this
-means that no `change` event is dispatched. As a result, a framework that passes state down and listens for changes
-cannot loop.
+Host-initiated state sets MUST NOT emit change notifications back to the host (for example, no DOM `change` event on
+the web), preventing feedback loops in reactive frameworks that bind props downward and listen for changes.
 
 ## Events
 
-`interface.events` documents the [commands](/spec/interaction#commands) the component sends. Each command is listed
-by its `$cmd` name, with a `description` and the schema of its `params` (`$args`).
+`interface.events` documents the [commands](/spec/interaction#commands) emitted by the component, keyed by `$cmd` name
+with a `description` and a JSON Schema for `params` (`$args`).
 
 ## Methods
 
-`interface.methods` names what a host may call. A method's `params` is the schema its arguments MUST fit. A call
-whose arguments do not fit fails without effect. A method runs the first of the following that exists:
+`interface.methods` declares callable operations exposed to the host. If `params` is present, arguments MUST satisfy
+its schema or the call fails with no effect. A method invokes the first available implementation in order:
 
-1. its `fn`, a [function reference](/spec/document#code-modules);
-2. its `source`, the source of an ECMAScript function;
-3. the root interaction's handler with the method's name.
+1. `fn` — a [code module function reference](/spec/document#code-modules);
+2. `source` — an inline ECMAScript function;
+3. a matching handler function on the root interaction.
 
-It is called with the root's view and the arguments. Its return value is treated as a handler's return value, which
-is a state patch and, optionally, a command.
+The function receives `(view, args)` and its return value is processed identically to an interaction handler (applying
+any state patch and forwarding any command).
 
 ## Tests
 
-`tests` is an array of tests, each of the form `{ name, state?, size?, steps }`. A runtime runs each test in a widget
-of its own. The widget starts from the component's state with `state` applied, is laid out at `size` (or the
-component's size if `size` is absent), and is laid out again before each step. A step first does, in order, what it
-names, and then checks what it expects:
+`tests` is an array of test objects `{ name, state?, size?, steps }`. Each test runs in a fresh widget instance
+initialized with `state` overlaid onto its default state and laid out at `size` (defaulting to `widget.size`) before
+each step. Each step executes its input actions in order, then verifies its assertions:
 
-| Member | Does |
+| Member | Behavior |
 |---|---|
-| `set` | Sets state as a host does. A refused patch fails the test. |
-| `apply` | Merges into state without checking. |
-| `call` | Takes `[name, args?]` and calls a method. |
-| `down`, `move`, `up`, `click` | Takes `[x, y]` and sends pointer input in design units. `click` is a move, a down and an up. |
-| `wheel` | Takes `[x, y, notches]`. |
-| `key` | Sends `{ key, code, shift, ctrl, alt, meta }` to the focused instance. |
-| `expect` | The state MUST hold these members, with numbers equal within 1e-9. |
-| `commands` | The commands the step produced MUST match these, in order. |
+| `set` | Applies a validated host state patch; fails the test if rejected. |
+| `apply` | Merges state directly without prop validation. |
+| `call` | Invokes `[methodName, args?]`. |
+| `down`, `move`, `up`, `click` | Sends pointer events at `[x, y]` in design units (`click` performs move, down, up). |
+| `wheel` | Sends scroll event `[x, y, notches]`. |
+| `key` | Dispatches `{ key, code, shift, ctrl, alt, meta }` to the focused instance. |
+| `expect` | Asserts state contains matching values (numbers compared within 1e-9). |
+| `commands` | Asserts commands emitted during the step match in exact order. |
 
-These are the steps of the [conformance suite's](/spec/conformance) scenes, so a component's tests run anywhere the
-suite does. Hosts and tools SHOULD offer to run them. For example, an editor runs them on every save, and a store
-runs them before it lists a component.
+Because these mirror [conformance suite](/spec/conformance) scene steps, embedded component tests run in any conforming
+runtime. Tooling SHOULD run them automatically (such as on save in an editor or before publishing to a registry).
 
 ## In a host
 
-| | C ABI | Web |
+| Operation | C API | Web runtime |
 |---|---|---|
-| describe | | `describe(bundle, name)`, `el.describe()` |
-| set | `oo_widget_patch` | `w.set(patch)`, `el.state = patch` |
-| call | `oo_widget_method` | `w.call(name, args)`, `el.call(name, args)` |
-| read state | `oo_widget_get` (`OO_GET_STATE`) | `w.state` |
-| tests | | `runTests(bundle, name)`, `el.test()` |
+| Describe interface | — | `describe(bundle, name)`, `el.describe()` |
+| Set state | `oo_widget_patch` | `w.set(patch)`, `el.state = patch` |
+| Call method | `oo_widget_method` | `w.call(name, args)`, `el.call(name, args)` |
+| Read state | `oo_widget_get` (`OO_GET_STATE`) | `w.state` |
+| Run embedded tests | — | `runTests(bundle, name)`, `el.test()` |
 
-The C API (`include/ooidget.h` in ooidget-core) has no entry for describing a component or running its tests.
+(`include/ooidget.h` in `ooidget-core` does not currently expose reflection or test-runner entry points.)
 
-On the web, `<oo-widget>` is a standard custom element. A page, or any framework, uses it through its properties and
-DOM events.
+On the web, `<oo-widget>` is a standard custom element usable from plain HTML or any UI framework through standard
+properties and DOM events.
 
 ## Accessibility audit
 
-A runtime SHOULD offer an audit of a widget against WCAG 2.2 [[WCAG22](https://www.w3.org/TR/WCAG22/)] for the
-success criteria that a frame decides:
+Runtimes SHOULD provide an automated audit checking rendered frames against machine-verifiable WCAG 2.2 criteria
+[[WCAG22](https://www.w3.org/TR/WCAG22/)]:
 
-- 1.4.3 Contrast (Minimum): text against the solid fill under it;
-- 2.1.1 Keyboard: operable instances are focusable;
-- 2.4.7 Focus Visible: a focused instance draws differently;
-- 2.5.8 Target Size (Minimum): operable instances are at least 24 × 24 design units;
-- 4.1.2 Name, Role, Value.
+- **1.4.3 Contrast (Minimum):** text contrast against its underlying solid fill.
+- **2.1.1 Keyboard:** interactive instances are keyboard-focusable.
+- **2.4.7 Focus Visible:** focused instances show a distinct visual state.
+- **2.5.8 Target Size (Minimum):** interactive targets are at least 24 × 24 design units.
+- **4.1.2 Name, Role, Value:** accessible roles, names, and state values are exposed.
 
-Each finding names its criterion, level and instance. Passing the audit is not conformance. Whether names are
-meaningful, whether the order is sensible, and zoom and reflow remain for a person and the host to judge.
+Each diagnostic reports the criterion, conformance level, and instance path. Passing an automated audit does not
+guarantee full WCAG compliance—meaningful labels, logical focus order, zoom, and reflow still require human review.

@@ -7,8 +7,8 @@
 const SITE = "https://ooidget.org";
 
 export function render(state, html) {
-  const title = state.data?.title && state.data.title !== "Ooidget" ?`${state.data.title} · Ooidget` : "Ooidget — interactive UI as data, on every platform";
-  const description = state.data?.description ?? "An open specification for interactive user interface components and applications, written once as data and rendered alike on desktop, web, mobile and wearables.";
+  const title = state.data?.title && state.data.title !== "Ooidget" ? `${state.data.title} · Ooidget` : "Ooidget — interactive UI as data, on every platform";
+  const description = state.data?.description ?? "An open specification for interactive UI components and applications, written once as data and rendered consistently on desktop, web, mobile, and wearables.";
   const on = (prefix) => state.url === prefix || String(state.url ?? "").startsWith(`${prefix}/`);
   return html`<!doctype html>
 <html lang="en">
@@ -115,7 +115,7 @@ export function render(state, html) {
   <main id="main" tabindex="-1" class="outline-none">${state.content}</main>
   <footer class="border-t border-border pt-8 pb-12 text-sm text-muted-foreground">
     <div class="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-4 px-4 sm:px-6 [&_a]:text-muted-foreground">
-      <span class="inline-flex items-center gap-2"><span class="logo-mono text-foreground" aria-hidden="true"></span> © 2026 Ooidget Contributors · MIT licence</span>
+      <span class="inline-flex items-center gap-2"><span class="logo-mono text-foreground" aria-hidden="true"></span> © 2026 Ooidget Contributors · MIT license</span>
       <span><a href="/spec">Specification</a> · <a href="/docs">Docs</a> · <a href="/examples">Examples</a> · <a href="/licensing">Licensing</a> · <a href="/llms.txt">llms.txt</a></span>
     </div>
   </footer>

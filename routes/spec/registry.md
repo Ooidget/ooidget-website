@@ -1,44 +1,45 @@
 ---
 title: Extension registry
-description: The registered extension prefixes and names - their owners, versions, dependencies and fallbacks.
+description: Registered extension prefixes and extension names, including owners, versions, dependencies, and fallback behavior.
 section: Runtimes
 order: 45
 ---
 
 # Extension registry
 
-The registry lists the prefixes and the [extensions](/spec/extensions) registered so far. It is kept as
-`registry/extensions.json` in the specification's repository. The suite's `extensions` cases are written from it.
+The extension registry tracks all registered prefixes and [extensions](/spec/extensions) in `registry/extensions.json`
+in the specification repository, from which the conformance suite's `extensions` cases are generated.
 
-A registry entry exists so that names do not collide, and so that validators and runtimes know how extensions depend
-on each other. An extension's definition is its owner's. Proprietary extensions are registered here with no public
-definition: their name, owner, version, dependencies and fallback are enough.
+Registration prevents naming collisions and declares dependency graphs for validators and runtimes. Extension owners
+retain full control over their specifications—proprietary extensions only need to register their name, owner, version,
+dependencies, and fallback behavior.
 
 ## Registering
 
-- **A prefix.** Open a pull request that adds the prefix, owner, contact and, if it has one, domain to `registry/extensions.json`.
-  It is accepted when the prefix is free, and it belongs to its owner from then on.
-- **An extension.** Under your own prefix, add its entry. The tool `tools/registry.mjs` checks it:
-  - its name and version;
-  - that its dependencies are registered;
-  - that its features name only dependencies it has;
-  - that it has no cycle of requires.
+- **Prefixes:** Open a pull request adding your prefix, owner name, contact, and optional domain to
+  `registry/extensions.json`. Available prefixes are assigned first-come, first-served.
+- **Extensions:** Add your extension entry under your prefix and validate it with `node tools/registry.mjs`, which
+  verifies:
+  - valid name format and version;
+  - all referenced dependencies are registered;
+  - every feature lists only dependencies declared in `requires` or `enhances`;
+  - no cycles exist in `requires`.
 
-  Registering is recommended for every extension a document may carry outside its owner's own products.
-- **Promotion.** An extension becomes `EXT_` with an open definition and conformance cases, and `OOIDGET_` when this
-  specification adopts it, after two independent implementations.
+  Registration is recommended for any extension expected to appear in documents shared outside a single product.
+- **Promotion:** Open multi-vendor extensions with conformance cases use the `EXT_` prefix and may be adopted into
+  `OOIDGET_` after two independent implementations exist.
 
 ## Prefixes
 
-| Prefix | Owner | Kind |
+| Prefix | Owner | Scope |
 |---|---|---|
-| `OOIDGET` | The Ooidget project | Defined by this specification |
-| `EXT` | The Ooidget project | Defined openly, by several vendors |
+| `OOIDGET` | Ooidget project | Official specification extensions |
+| `EXT` | Ooidget project | Open multi-vendor extensions |
 
 ## Extensions
 
-| Name | Legacy spelling | Version | Status | Licence | Requires | Enhances | Without it |
+| Name | Legacy spelling | Version | Status | License | Requires | Enhances | Fallback without support |
 |---|---|---|---|---|---|---|---|
-| `OOIDGET_APP` | `OOIDGET_app` | 0.1 | draft | open | | | Windows, menus and chrome are left to the host. The component is drawn alone. |
-| `OOIDGET_VARIANTS` | `OOIDGET_variants` | 0.1 | draft | open | | | The component's own widget is used at every size class. |
-| `OOIDGET_EMBEDDED` | `OOIDGET_embedded` | 0.1 | draft | open | | | The bounds and text sizes for microcontrollers are ignored. Other runtimes draw the component as written. |
+| `OOIDGET_APP` | `OOIDGET_app` | 0.1 | draft | open | | | Windows, menus, and app chrome are handled by the host; the component renders standalone. |
+| `OOIDGET_VARIANTS` | `OOIDGET_variants` | 0.1 | draft | open | | | The base widget renders across all size classes. |
+| `OOIDGET_EMBEDDED` | `OOIDGET_embedded` | 0.1 | draft | open | | | Microcontroller limits and pre-rasterized text sizes are ignored; standard runtimes render normally. |

@@ -1,31 +1,32 @@
 ---
 title: Licensing
-description: Ooidget is open source under the MIT licence.
+description: Ooidget is open source under the MIT license.
 ---
 
 <div class="doc mx-auto max-w-[820px] px-4 pt-12 pb-24 sm:px-6">
 
 # Licensing
 
-Ooidget is open source under the [MIT licence](https://opensource.org/license/mit), copyright (c) 2026 Ooidget
-Contributors. Use it in any product, open or closed, and keep the copyright and licence notice.
+Ooidget is open source under the [MIT license](https://opensource.org/license/mit), copyright (c) 2026 Ooidget
+Contributors. You may use it in any open-source or commercial product as long as you keep the copyright and license
+notice.
 
-## What is MIT
+## MIT-licensed components
 
-| Part | Includes |
+| Area | Included |
 |---|---|
-| Specification | The text, conformance tests, extension registry and examples |
-| Runtimes | The core engine, the web runtime, the native hosts and the Swift kit |
-| Plugin interface | The plugin headers, so a plugin under any licence can be built against them |
-| Tools | The MCP server |
-| This website | Its pages, code and examples |
+| Specification | Normative text, conformance suite, extension registry, and examples |
+| Runtimes | Portable core engine, web runtime, native hosts, and Swift bindings |
+| Plugin interface | Plugin headers, allowing plugins under any license to build against them |
+| Tools | MCP server |
+| This website | Pages, code, and examples |
 
-## What keeps its own licence
+## Separate licenses
 
-Third-party material (fonts, icons, libraries, photographs and sounds) keeps its own licence. Each repository lists it
-in `THIRD-PARTY.md`, says which file is under which in `REUSE.toml`, and keeps the texts in `LICENSES/`. The chess
-example includes Stockfish, which is under the GPL-3.0.
+Third-party assets and dependencies (fonts, icons, libraries, images, and audio) retain their own licenses. Each
+repository documents them in `THIRD-PARTY.md`, maps files to licenses in `REUSE.toml`, and includes full license texts
+in `LICENSES/`. The chess example includes Stockfish under the GPL-3.0 license.
 
-The Ooidget logo identifies the project and is not covered by the MIT licence.
+The Ooidget logo identifies the project and is not covered by the MIT license.
 
 </div>

@@ -1,41 +1,43 @@
 ---
 title: Ooidget for developers
-description: What Ooidget is, how the pieces fit, and where to start.
+description: What Ooidget is, how the pieces fit together, and where to start.
 ---
 
 # Ooidget for developers
 
-Ooidget is an open format for interactive user interface, from a single control to an application's whole window,
-written once as JSON and rendered alike on Windows, macOS, Linux, the web, iOS, Android, watches and, later,
-spatial devices.
+Ooidget is an open format for interactive user interfaces—from a single control to an entire application window.
+Components are written once as JSON and render consistently on Windows, macOS, Linux, the web, iOS, Android, watches,
+and future spatial devices.
 
-A component is data: its **state**, **layers** drawn from that state, the **children** it contains and how they are
-**laid out**, and an **interaction** that turns input into new state. Nothing in a component is specific to a platform,
-so the same file is the button in a desktop app, on a phone and on a web page.
+A component is pure data: its **state**, visual **layers** driven by that state, **children** and their **layout**, and
+an **interaction** that maps input events to state updates. Nothing in a component is tied to a specific platform, so
+the same file can serve as a button in a desktop app, a mobile app, and a web page.
 
-## The pieces
+## Components of the ecosystem
 
-| Piece | What it is | Licence |
+| Component | Description | License |
 |---|---|---|
-| [Specification](/spec) | The normative definition of the format: its objects, processing model and conformance. | MIT |
-| Conformance tests | The test suite runtimes are measured against. There is no JSON Schema for documents: the specification is the definition, and a component's `interface.props` use JSON Schema keywords for its own state. | MIT |
-| Core | The reference core: the implementation the other runtimes reuse, in portable C++: it loads documents, keeps state, evaluates expressions and lays out into a draw list. | MIT |
-| Web runtime | Runs the core as WebAssembly in a web page and draws its draw list: the reference rendering. | MIT |
-| Native core and hosts | The portable engine, the hosts that put it on a platform, and the Swift kit. | MIT |
+| [Specification](/spec) | Normative definition of the format: object schemas, processing model, and conformance profiles. | MIT |
+| Conformance tests | Headless test suite that runtimes are verified against. There is no JSON Schema for Ooidget documents—the specification text is the authority (individual components use JSON Schema keywords inside `interface.props` to describe their own state). | MIT |
+| Core | Reference core library in portable C++, reused across runtimes. Loads documents, manages state, evaluates expressions, computes layout, and produces a draw list. | MIT |
+| Web runtime | Runs the core as WebAssembly in the browser and renders its draw list (the reference renderer). | MIT |
+| Native hosts and Swift kit | Desktop platform hosts built on the portable core, plus Swift bindings for Apple platforms. | MIT |
 
-The specification and the conformance tests are the authority; where an implementation differs from them, the
-implementation is wrong. The core is the reference in a practical sense only: the code the other runtimes reuse for the
-processing model (state, expressions, layout and the draw list), not its definition. The web runtime is the reference rendering of that draw list.
-Both cover two-dimensional components; extensions specified outside the specification are not part of them. The native hosts are not reference
-renderings: a runtime is written from the specification and measured against the conformance tests.
+The specification and conformance suite are the sole authority—if an implementation disagrees with them, the
+implementation has a bug. The C++ core is a reference implementation only in a practical sense: other runtimes reuse it
+for the processing model (state, expressions, layout, and draw-list generation), not as the definition of the format.
+Likewise, the web runtime serves as the reference renderer for 2D draw lists. Extensions defined outside the core
+specification are not part of either reference implementation. Native hosts are not reference renderers; any
+implementation is written against the specification and validated against the conformance suite.
 
-## Built on standards
+## Built on existing standards
 
-Ooidget specifies only its component model. Expressions and interactions are ECMAScript; layout is CSS flexbox and CSS
-positioning; drawing is SVG and CSS painting; colours are CSS colours; design tokens are the W3C DTCG format;
-accessibility is WAI-ARIA. If you know the web platform, you already know most of Ooidget.
+Ooidget specifies only its component model. Everything else builds on established open standards: ECMAScript for
+expressions and interactions, CSS flexbox and positioning for layout, SVG and CSS painting for drawing, CSS Color for
+colors, W3C DTCG for design tokens, and WAI-ARIA for accessibility. If you are familiar with the web platform, you
+already know most of Ooidget.
 
-## Where to start
+## Next steps
 
-- [Your first component](/docs/first-component): a toggle button, from an empty file to a running widget.
-- [The specification](/spec), when you need the exact rules.
+- [Your first component](/docs/first-component): build a working toggle button step by step.
+- [The specification](/spec): full reference for exact rules and algorithms.

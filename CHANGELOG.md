@@ -1,33 +1,34 @@
 # Changelog
 
-All notable changes to this repository, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes
-to the specification text itself are listed on the site, in `routes/spec/changes.md`.
+All notable changes to this repository are documented here following the
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. Changes to the specification itself are tracked in
+`routes/spec/changes.md`.
 
 ## [Unreleased]
 
 ### Added
-- `tools/c_names.test.mjs`: every `oo_*` function named in the documentation must exist in `ooidget.h` of ooidget-core.
-- `tools/demo-assets.mjs`, `demo/SOURCE.json`, CONTRIBUTING, SECURITY, CI, formatter configuration.
+- `tools/c_names.test.mjs` to verify that every `oo_*` function named in the documentation exists in `ooidget-core/include/ooidget.h`.
+- `tools/demo-assets.mjs`, `demo/SOURCE.json`, `CONTRIBUTING.md`, `SECURITY.md`, CI workflows, and formatter configs.
 
 ### Changed
-- `routes/spec/host.md`, `routes/docs/index.md`: the core is the reference only in the sense of the code the other runtimes reuse; the specification text is normative, as in ARCHITECTURE.md.
-- The chess example's large assets are stored once, under `examples/chess`, and copied into `demo/` by `tools/demo-assets.mjs`;
-  the duplicates in `demo/` and in `examples/chess/layers4k` are gone (about 100 MB less in the tree; history is unchanged).
-- `package.json`: removed sixteen unused `@sluurp-plugins/*` packages; the Twist package is pinned to a commit.
-- The documentation agrees about the reference implementation: the core for the processing model, the web runtime for the
-  reference rendering; the specification and the conformance tests are the authority.
+- Clarified in `routes/spec/host.md` and `routes/docs/index.md` that `ooidget-core` is a practical reference
+  implementation for the processing model and `ooidget-web` is the reference renderer, while the specification text and
+  conformance suite remain normative (matching `ARCHITECTURE.md`).
+- Deduplicated large chess assets so they live once under `examples/chess` and are copied into `demo/` by
+  `tools/demo-assets.mjs`, removing ~100 MB of duplicate files from the working tree (git history unchanged).
+- Removed 16 unused `@sluurp-plugins/*` dependencies from `package.json` and pinned `@sluurp/twist` to a commit.
 
 ### Fixed
-- `routes/spec/interface.md` named C functions that do not exist; it now lists `oo_widget_patch`, `oo_widget_method` and
+- Replaced non-existent C function names in `routes/spec/interface.md` with `oo_widget_patch`, `oo_widget_method`, and
   `oo_widget_get`.
-- Links to the specification repository point at `ooidget-spec`.
-- The README's run command.
+- Updated specification repository links to point to `ooidget-spec`.
+- Corrected the local run command in `README.md`.
 
 ### Removed
-- `deploy.sh` and `deploy/ooidget-website.service`, which described one private server; any server that runs `sluurp serve
-  --public .` (or serves `sluurp static` output) will do.
-- The claim that a JSON Schema for documents is published; there is none.
+- Removed private server deployment files (`deploy.sh`, `deploy/ooidget-website.service`); the site can be hosted with
+  `sluurp serve --public .` or any static host serving `sluurp static` output.
+- Removed outdated claims of a published JSON Schema for Ooidget documents.
 
 ## [0.1.0]
 
-The site as first published: specification 0.1 (Editor's Draft), developer documentation, examples and licensing page.
+Initial site launch: Editor's Draft 0.1 of the specification, developer documentation, live examples, and licensing page.

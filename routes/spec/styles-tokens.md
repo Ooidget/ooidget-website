@@ -1,6 +1,6 @@
 ---
 title: Styles and design tokens
-description: Shared looks that a layer names, and design tokens in the W3C Design Tokens Community Group format.
+description: Reusable named shape styles, W3C DTCG design tokens, CSS-compatible token formulas, and multi-theme switching.
 section: Composition
 order: 22
 ---
@@ -9,216 +9,213 @@ order: 22
 
 ## Styles
 
-A **style** is a named, shared look for a rectangle. It is an object with `radius` and `effects`, as for a
-[shape](/spec/layers#shape). Styles are supplied by a bundle's `styles` or by the host. A layer that names a `style`
-is drawn as a `rect`. Its radius is the layer's `radius` if present, else the style's. Its effects are the style's
-followed by the layer's.
+A **style** is a named, reusable appearance for a rectangle consisting of `radius` and `effects` (same schema as a
+[shape](/spec/layers#shape) layer). Styles are provided by a bundle's `styles` map or by the host. Any layer
+referencing a `style` renders as a `rect`, taking the layer's `radius` if specified (otherwise the style's) and
+painting the style's `effects` followed by the layer's own `effects`.
 
-A layer that names a style that does not exist is skipped.
+If a layer references a style name that does not exist, the layer is skipped.
 
 ## Design tokens
 
-A document MAY carry design tokens in the format of the W3C Design Tokens Community Group
-[[DTCG](/spec/references#dtcg)]. Tokens are arranged in groups, and each token is an object with `$value` and `$type`.
+Documents MAY define design tokens following the W3C Design Tokens Community Group format
+[[DTCG](/spec/references#dtcg)], organizing tokens into nested groups where each leaf token object defines `$value` and
+`$type`.
 
-Wherever a document accepts a Color, number or string, it MAY instead give a **token reference**, which is a string of
-the form `"{group.subgroup.token}"` as defined by that format, or, for a Color or number, a [formula](#formulas). A
-runtime MUST resolve references against the bundle's `tokens`, then against the host's, following aliases. A reference
-that does not resolve - to a token there is none of, or through aliases that loop - resolves to nothing: the member
-that holds it is treated as absent, as if it were not written. In an expression (a member named `…Expr`, or `when`) a
-reference is not replaced by the token's value; it is read by the expression, as
-[Token references in expressions](/spec/expressions#token-references-in-expressions) describes.
+Anywhere a document accepts a Color, number, or string, it MAY provide a **token reference** of the form
+`"{group.subgroup.token}"`—or, for Colors and numbers, a [formula](#formulas). Runtimes MUST resolve references against
+the bundle's `tokens` first, then against host tokens, following chained aliases. Unresolved references (missing tokens
+or alias cycles) resolve to nothing, causing the containing property to be treated as omitted. Inside expressions
+(`…Expr` members and `when`), token references are not textually substituted before parsing; instead, expressions read
+them directly as described in [Token references in expressions](/spec/expressions#token-references-in-expressions).
 
-A reference may also appear inside text that a layer draws, such as the SVG markup a code module returns. Each
-reference that resolves is replaced by its value, and each one that does not is left as written. The steps below are
-normative, and the token and value cases of the [conformance suite](/spec/conformance) test them.
+Token references may also appear inside rendered text or SVG markup returned by code modules: resolvable references are
+substituted in place, while unresolved references remain verbatim. The resolution rules below are normative and tested
+by the `tokens` and `value` cases in the [conformance suite](/spec/conformance).
 
 ### Resolving tokens
 
-**Flattening.** The tokens of a list of token sets are a map from dotted names to values. For each set in order, walk
-its members. A member whose name starts with `$` is skipped. An object with a `$value` member is a token: its name is
-the member names on the way to it, from the set's top, joined by `.`, and its value is its `$value`; the members inside
-a token are not walked. Any other object is a group, and is walked in turn. Anything else is ignored. A token replaces
-one of the same name from an earlier set. A token's type is its `$type`, or else that of the nearest group around it
-that has one, as the format defines.
+**Flattening.** Given an ordered list of token sets, build a flat map from dotted token names to values. Traverse each
+set in order: skip keys starting with `$`; if an object contains `$value`, record it under the dot-joined path of its
+ancestor keys with its `$value` and stop descending into it; otherwise recursively traverse nested group objects and
+ignore non-objects. Later sets overwrite tokens with the same name from earlier sets. Each token's `$type` is its own
+`$type` or, if omitted, the `$type` inherited from its nearest enclosing group.
 
-**A whole reference** is a string that is `{`, then one or more characters none of which is `{`, `}` or white space,
-then `}`, with nothing before or after. The characters between the braces are the token's name.
+**Whole references.** A *whole reference* is a string consisting solely of `{`, one or more characters other than `{`,
+`}`, or whitespace, and `}`. The substring inside the braces is the token name.
 
-**The value of** *v*, against the map:
+**Evaluating a value *v* against the token map:**
 
 <ol class="algo">
-<li>If <var>v</var> is a <a href="#formulas">formula</a>, take the value of each token name it reads. If any is not in the map, or is unresolved, <var>v</var> is unresolved. Otherwise, evaluate the formula with those values. If it has no value, the value is <var>v</var> as written.</li>
-<li>If <var>v</var> is a whole reference whose name is not in the map, it is unresolved. If it is one whose name is, the value is the value of that token's value.</li>
-<li>Otherwise, the value is <var>v</var>, read for the token's <a href="#token-types">type</a>.</li>
+<li>If <var>v</var> is a <a href="#formulas">formula</a>, resolve every token name it references. If any referenced token is missing or unresolved, <var>v</var> is unresolved. Otherwise, evaluate the formula with those resolved values; if evaluation fails, return <var>v</var> unchanged.</li>
+<li>If <var>v</var> is a whole reference, return unresolved if the token name is absent from the map; otherwise recursively resolve that token's value.</li>
+<li>Otherwise, interpret <var>v</var> according to its <a href="#token-types">token type</a>.</li>
 </ol>
 
-Aliases are followed however many there are. A reference that leads back to itself is unresolved.
+Alias chains of any depth are followed; any cycle resolves to unresolved.
 
-A token's text is never arithmetic, and a reference inside it is not replaced: `"2 + 2"` and `"x {color.accent}"` are
-values as written. Only a whole reference and a formula are read.
+Plain token strings are never evaluated as arithmetic or interpolated unless they are a whole reference or a formula:
+`"2 + 2"` and `"x {color.accent}"` remain literal strings.
 
-**Resolving a member.** A list is resolved element by element, and an object member by member. A member whose value
-is unresolved is left out of its object, and an element whose value is unresolved is left out of its list: it is
-absent, and its default applies. Any other value is replaced by its value. Expression members, as above, are not
-resolved.
+**Resolving document members.** Resolve arrays element-by-element and objects key-by-key. Any object property or array
+element that evaluates to unresolved is omitted so its default value applies. Expression members are left untouched.
 
 ### Token types
 
-These types of the format [[DTCG](/spec/references#dtcg)] become the values a document takes. A whole reference
-inside a composite value, such as a shadow's colour, is resolved first. A value that does not have its type's form is
-kept as written. Every other type's value is kept as it is.
+The following DTCG `$type` values [[DTCG](/spec/references#dtcg)] convert into native Ooidget values (whole references
+inside composite values, such as a shadow's color, resolve first). Malformed values and all other token types pass
+through unchanged.
 
-| `$type` | `$value` | Value |
+| `$type` | `$value` | Resolved value |
 |---|---|---|
-| `dimension` | `{ "value": n, "unit": "px" \| "rem" }`, or a string of a decimal number directly followed by `px` or `rem` | A number of design units: *n* for `px`, 16 × *n* for `rem` (CSS's initial font size). |
-| `duration` | `{ "value": n, "unit": "ms" \| "s" }`, or a string of a decimal number directly followed by `ms` or `s` | A number of milliseconds: *n* for `ms`, 1000 × *n* for `s`. |
-| `gradient` | a list of `{ "color", "position" }` | A fill's stops: a list of [*position*, *color*]. |
-| `shadow` | `{ "color", "offsetX", "offsetY", "blur", "spread", "inset"? }`, or a list of them | An [effect](/spec/effects) for each: `innerShadow` when `inset` is true, else `dropShadow`, with `x`, `y`, `blur` and `spread` the lengths read as dimensions, `color` the colour's `#rrggbb`, and `opacity` its alpha (1 for a colour without one) rounded to three decimals. |
+| `dimension` | `{ "value": n, "unit": "px" \| "rem" }` or string `<number>px` / `<number>rem` | Design units: *n* for `px`, `16 × n` for `rem` (matching CSS default font size). |
+| `duration` | `{ "value": n, "unit": "ms" \| "s" }` or string `<number>ms` / `<number>s` | Milliseconds: *n* for `ms`, `1000 × n` for `s`. |
+| `gradient` | array of `{ "color", "position" }` | Gradient stops array `[[position, color], ...]`. |
+| `shadow` | `{ "color", "offsetX", "offsetY", "blur", "spread", "inset"? }` or array thereof | One [effect](/spec/effects) per shadow: `innerShadow` if `inset` is true, else `dropShadow`, with dimension lengths mapped to `x`, `y`, `blur`, `spread`, `#rrggbb` `color`, and `opacity` rounded to 3 decimal places (default `1`). |
 
-**Inside text**, a reference is `{`, a letter, then letters, digits, `_` and `-`, then one or more parts that are each
-a `.` and one or more letters, digits, `_` and `-`, then `}`. Each one whose name is in the map, and whose value is
-neither unresolved nor null, is replaced by that value as text: a string as it is, a number as ECMAScript's
-`Number::toString` writes it [[ECMA-262](/spec/references#ecma-262)]. Any other text, braces included, is left as
-written.
+**Inline markup substitution.** Inside SVG or text markup, a reference matches `{<letter>[A-Za-z0-9_-]*(.[A-Za-z0-9_-]+)+}`.
+Any reference whose token exists and resolves to a non-null value is replaced with its string representation (numbers
+formatted via ECMAScript `Number::toString` [[ECMA-262](/spec/references#ecma-262)]). All other text, including
+unresolved braces, is preserved verbatim.
 
 ### Formulas
 
-A **formula** is a CSS function [[CSS-VALUES](/spec/references#css-values)] [[CSS-COLOR-5](/spec/references#css-color-5)]
-over values and token references, such as `"calc({size.arc} * 1.5)"`, `"color-mix(in oklab, {color.accent} 70%, white)"`
-or `"oklch(from {color.accent} calc(l + 0.1) c h)"`. A token's `$value`, and a value that a document accepts as a Color
-or a number, MAY be a formula. Its value is a number or a colour. A string is a formula when, with white space at
-either end removed, it starts with `calc`, `min`, `max`, `clamp`, `color-mix`, `oklch`, `oklab`, `rgb`, `rgba`, `hsl` or
-`hsla` directly followed by `(`, and ends with `)`. A formula that does not evaluate has no value.
+A **formula** is a CSS functional expression [[CSS-VALUES](/spec/references#css-values)]
+[[CSS-COLOR-5](/spec/references#css-color-5)] combining literals and token references—for example,
+`"calc({size.arc} * 1.5)"`, `"color-mix(in oklab, {color.accent} 70%, white)"`, or
+`"oklch(from {color.accent} calc(l + 0.1) c h)"`. Formulas are valid in token `$value` fields and wherever a document
+accepts a Color or number. After trimming leading/trailing whitespace, a string qualifies as a formula if it starts
+with one of `calc(`, `min(`, `max(`, `clamp(`, `color-mix(`, `oklch(`, `oklab(`, `rgb(`, `rgba(`, `hsl(`, or `hsla(`
+and ends with `)`. Invalid formulas produce no value.
 
-**Reading.** The text is read as a sequence of tokens, skipping spaces, tabs and line feeds between them:
+**Lexing.** Tokenize the string while skipping spaces, tabs, and line feeds:
 
-- a reference: `{` up to the next `}`, naming the token between them;
-- a hex colour: `#` and the longest run of up to eight hexadecimal digits, at least three;
-- a number: digits with an optional `.` and digits, or `.` and digits, then an optional `%` or run of lowercase
-  letters (a unit). The unit is dropped: `4px` is 4, and a percentage is its number, so `50%` is 50;
-- a name: a letter, then letters, digits, `_` and `-`, compared in lowercase;
-- one of `(`, `)`, `,`, `/`, `+`, `-` and `*`.
+- **Reference:** `{` through the next `}`.
+- **Hex color:** `#` followed by 3–8 hex digits (longest match).
+- **Number:** digits with optional decimal point (or leading `.` + digits), optionally followed by `%` or lowercase
+  unit letters. Units are stripped (`4px` → `4`, `50%` → `50`).
+- **Identifier:** ASCII letter followed by letters, digits, `_`, or `-`, matched case-insensitively.
+- **Punctuation / operators:** `(`, `)`, `,`, `/`, `+`, `-`, `*`.
 
-Anything else, or a `{` with no `}` after it, gives no value.
+Unrecognized characters or unclosed `{` braces fail evaluation.
 
-**Values.** A *primary* is one of:
+**Grammar and primaries.** A *primary* is one of:
 
-- a number;
-- a hex colour, of 3, 4, 6 or 8 digits as CSS reads them [[CSS-COLOR-4](/spec/references#css-color-4)];
-- a reference, whose token's value is read: a number as it is; a formula's value, a colour rounded to bytes as below;
-  a string that is a hex colour or a named colour as that colour; a string that is a decimal number as that number.
-  Anything else, or a name that is not a token, gives no value;
-- `(` a sum `)`;
-- `-` and a primary that is a number, negated;
-- a name directly followed by `(`: a function, below;
-- a channel name bound by a relative colour (below);
-- a named colour of CSS Color 4 [[CSS-COLOR-4](/spec/references#css-color-4)], such as `white`, `rebeccapurple` or
-  `transparent` (#00000000).
+- a numeric literal;
+- a 3-, 4-, 6-, or 8-digit CSS hex color [[CSS-COLOR-4](/spec/references#css-color-4)];
+- a token reference whose resolved value is a number, a formula result (colors quantized to 8-bit bytes as below), a
+  hex or named CSS color string, or a numeric string (missing tokens or other types fail);
+- a parenthesized sum `( sum )`;
+- unary negation `-` applied to a numeric primary;
+- a function call `name( … )`;
+- a channel identifier bound inside a relative color function;
+- a CSS Color 4 named color [[CSS-COLOR-4](/spec/references#css-color-4)] (such as `white`, `rebeccapurple`, or
+  `transparent`).
 
-A *product* is primaries joined by `*` and `/`, and a *sum* is products joined by `+` and `-`, left to right, each
-operand a number. The formula is a function, and every token of the text MUST be read by it.
+A *product* combines numeric primaries with `*` and `/` left-to-right; a *sum* combines products with `+` and `-`
+left-to-right. A formula MUST parse as a single top-level function consuming all tokens.
 
-**Functions.**
+**Supported functions:**
 
-| Function | Value |
+| Function | Result |
 |---|---|
-| `calc(sum)` | The sum. |
-| `min(a, …)`, `max(a, …)` | The least or greatest of one or more sums, each a number. |
-| `clamp(lo, v, hi)` | *max*(*lo*, *min*(*v*, *hi*)), of exactly three numbers: *lo* wins when it passes *hi*, as in CSS. |
-| `color-mix(in space, c1 [p1], c2 [p2])` | The mix below. |
-| `oklch(…)`, `oklab(…)`, `rgb(…)`, `rgba(…)`, `hsl(…)`, `hsla(…)` | A colour from its channels, below. |
+| `calc(sum)` | Evaluated numeric sum. |
+| `min(a, …)`, `max(a, …)` | Minimum or maximum of one or more numeric sums. |
+| `clamp(lo, v, hi)` | *max*(*lo*, *min*(*v*, *hi*)) over exactly three numbers (*lo* takes precedence if *lo* > *hi*, matching CSS). |
+| `color-mix(in space, c1 [p1], c2 [p2])` | Mixed color (see below). |
+| `oklch(…)`, `oklab(…)`, `rgb(…)`, `rgba(…)`, `hsl(…)`, `hsla(…)` | Constructed or relative color (see below). |
 
-Any other function gives no value.
+Any other function name fails evaluation.
 
-**Colours** are held as sRGB channels from 0 to 1 and an alpha, not premultiplied. They are converted to and from
-OKLab as CSS Color 4 does [[CSS-COLOR-4](/spec/references#css-color-4)]: each channel is linearised by the sRGB transfer
-function; *l*, *m*, *s* are the cube roots of (0.4122214708 *r* + 0.5363325363 *g* + 0.0514459929 *b*),
-(0.2119034982 *r* + 0.6806995451 *g* + 0.1073969566 *b*) and (0.0883024619 *r* + 0.2817188376 *g* + 0.6299787005 *b*);
-and *L* = 0.2104542553 *l* + 0.793617785 *m* − 0.0040720468 *s*, *a* = 1.9779984951 *l* − 2.428592205 *m* +
-0.4505937099 *s*, *b* = 0.0259040371 *l* + 0.7827717662 *m* − 0.808675766 *s*. The way back cubes
-*L* + 0.3963377774 *a* + 0.2158037573 *b*, *L* − 0.1055613458 *a* − 0.0638541728 *b* and
-*L* − 0.0894841775 *a* − 1.291485548 *b*, takes *r* = 4.0767416621 *l* − 3.3077115913 *m* + 0.2309699292 *s*,
-*g* = −1.2684380046 *l* + 2.6097574011 *m* − 0.3413193965 *s*, *b* = −0.0041960863 *l* − 0.7034186147 *m* +
-1.707614701 *s*, clips each to 0..1, applies the sRGB transfer function and clips again. OKLCH is OKLab with
-*C* = √(*a*² + *b*²) and *H* the angle of (*a*, *b*) in degrees, from 0 to 360.
+**Color math.** Colors are stored as unpremultiplied sRGB channels in `0..1` plus alpha. Conversions between sRGB and
+OKLab follow CSS Color 4 [[CSS-COLOR-4](/spec/references#css-color-4)]: linearize sRGB, compute cube roots
+*l* = ∛(0.4122214708 *r* + 0.5363325363 *g* + 0.0514459929 *b*),
+*m* = ∛(0.2119034982 *r* + 0.6806995451 *g* + 0.1073969566 *b*),
+*s* = ∛(0.0883024619 *r* + 0.2817188376 *g* + 0.6299787005 *b*), and map to
+*L* = 0.2104542553 *l* + 0.793617785 *m* − 0.0040720468 *s*,
+*a* = 1.9779984951 *l* − 2.428592205 *m* + 0.4505937099 *s*,
+*b* = 0.0259040371 *l* + 0.7827717662 *m* − 0.808675766 *s*.
+For the inverse transform, cube
+(*L* + 0.3963377774 *a* + 0.2158037573 *b*, *L* − 0.1055613458 *a* − 0.0638541728 *b*,
+*L* − 0.0894841775 *a* − 1.291485548 *b*), compute
+*r* = 4.0767416621 *l* − 3.3077115913 *m* + 0.2309699292 *s*,
+*g* = −1.2684380046 *l* + 2.6097574011 *m* − 0.3413193965 *s*,
+*b* = −0.0041960863 *l* − 0.7034186147 *m* + 1.707614701 *s*, clamp to `0..1`, apply the sRGB transfer function, and
+clamp again. OKLCH uses polar coordinates *C* = √(*a*² + *b*²) and *H* = atan2(*b*, *a*) in degrees `0..360`.
 
-**`color-mix(in space, c1 [p1], c2 [p2])`**: *space* is `srgb`, `oklab` or `oklch`; any other gives no value. Each
-colour is a primary that is a colour, optionally followed by a number, its share in percent, as CSS Color 5 mixes
-[[CSS-COLOR-5](/spec/references#css-color-5)]:
-
-<ol class="algo">
-<li>A share above 100 gives no value. With both shares absent each is 50; with one absent it is 100 less the other. If the shares add up to 0, there is no value.</li>
-<li>Let <var>s</var> be <var>p1</var> + <var>p2</var> and <var>t</var> be <var>p2</var> ⁄ <var>s</var>. The mixed alpha <var>α</var> is <var>a1</var> + (<var>a2</var> − <var>a1</var>) × <var>t</var>. If <var>α</var> is 0, the colour is <code>#00000000</code>.</li>
-<li>Each channel <var>x</var> is premultiplied by its colour's alpha and interpolated, then divided by <var>α</var>: (<var>x1</var> × <var>a1</var> + (<var>x2</var> × <var>a2</var> − <var>x1</var> × <var>a1</var>) × <var>t</var>) ⁄ <var>α</var>. The channels are the encoded sRGB channels in <code>srgb</code>, <var>L</var>, <var>a</var> and <var>b</var> in <code>oklab</code>, and <var>L</var> and <var>C</var> in <code>oklch</code>, whose hue is not premultiplied: it goes the shorter way round, the difference brought within −180 to 180 degrees and the result taken modulo 360.</li>
-<li>The colour's alpha is <var>α</var> × <em>min</em>(1, <var>s</var> ⁄ 100): shares that add up to less than 100 make the mix more transparent.</li>
-</ol>
-
-**`oklch()`, `oklab()`, `rgb()`, `rgba()`, `hsl()` and `hsla()`**:
+**`color-mix(in space, c1 [p1], c2 [p2])`:** `space` MUST be `srgb`, `oklab`, or `oklch`. Each color primary may be
+followed by an optional percentage weight, following CSS Color 5 [[CSS-COLOR-5](/spec/references#css-color-5)]:
 
 <ol class="algo">
-<li>If the first token is the name <code>from</code>, the colour is relative: read a primary that is a colour (else no value), and bind the names of its channels, <code>l</code>, <code>c</code>, <code>h</code> for <code>oklch</code>, <code>l</code>, <code>a</code>, <code>b</code> for <code>oklab</code>, <code>r</code>, <code>g</code>, <code>b</code> (0 to 255) for <code>rgb</code> and <code>rgba</code>, and <code>h</code>, <code>s</code>, <code>l</code> (degrees, then percentages) for <code>hsl</code> and <code>hsla</code>, and <code>alpha</code>, to that colour's values for the rest of the function.</li>
-<li>For <code>rgb</code>, <code>rgba</code>, <code>hsl</code> and <code>hsla</code> that are not relative, if a <code>,</code> separates the function's own arguments (one before its closing parenthesis, outside any parentheses within it), the arguments are sums separated by commas: the first three are the channels and a fourth, if any, the alpha.</li>
-<li>Otherwise, the channels are three primaries separated by white space, each a single value (a number, a name, a reference, a parenthesised sum or a function such as <code>calc()</code>), and the alpha, if any, is a primary after a <code>/</code>.</li>
-<li>If there are not three channels, or any channel or the alpha is not a number, there is no value.</li>
-<li>The alpha is the one given, or else the base colour's when relative, or else 1; an alpha above 1 is divided by 100. In <code>oklch</code> and <code>oklab</code>, a lightness above 1 is divided by 100. The colour is <code>oklch</code>(<var>L</var>, <var>C</var>, <var>H</var>) or <code>oklab</code>(<var>L</var>, <var>a</var>, <var>b</var>) converted as above; <code>hsl</code>(<var>H</var>, <var>S</var>, <var>L</var>) is converted as CSS Color 4 converts HSL, with the hue in degrees and <var>S</var> and <var>L</var> percentages; otherwise it is sRGB with each channel ⁄ 255.</li>
+<li>Reject any weight above 100. If both weights are omitted, both default to 50; if one is omitted, it equals 100 minus the other. Reject if <var>p1</var> + <var>p2</var> = 0.</li>
+<li>Let <var>s</var> = <var>p1</var> + <var>p2</var> and <var>t</var> = <var>p2</var> ⁄ <var>s</var>. Compute interpolated alpha <var>α</var> = <var>a1</var> + (<var>a2</var> − <var>a1</var>) × <var>t</var>. If <var>α</var> = 0, return <code>#00000000</code>.</li>
+<li>Interpolate premultiplied channels and divide by <var>α</var>: (<var>x1</var> × <var>a1</var> + (<var>x2</var> × <var>a2</var> − <var>x1</var> × <var>a1</var>) × <var>t</var>) ⁄ <var>α</var>. Use encoded sRGB in <code>srgb</code>, (<var>L</var>, <var>a</var>, <var>b</var>) in <code>oklab</code>, and (<var>L</var>, <var>C</var>) in <code>oklch</code>. In <code>oklch</code>, interpolate hue <var>H</var> without premultiplication along the shorter arc (wrapping difference into −180..180 and final result modulo 360).</li>
+<li>Set final alpha to <var>α</var> × <em>min</em>(1, <var>s</var> ⁄ 100), scaling transparency down when weights sum below 100.</li>
 </ol>
 
-**The result** is the number, or the colour written as `#rrggbb`, each channel clipped to 0..1, multiplied by 255,
-rounded half up and written as two lowercase hexadecimal digits, followed by the alpha in the same way when the alpha
-is below 0.999.
+**Color constructors (`oklch`, `oklab`, `rgb`, `rgba`, `hsl`, `hsla`):**
 
-A formula's *references* are the token names it reads, in the order they are written, each once: each `{…}` whose
-name is a letter, then letters, digits, `_` and `-`, with one or more parts that are a `.` and one or more of those.
+<ol class="algo">
+<li>If the first token is <code>from</code>, parse a base color primary and bind its channels for the remainder of the call: <code>l, c, h</code> for <code>oklch</code>; <code>l, a, b</code> for <code>oklab</code>; <code>r, g, b</code> (0–255) for <code>rgb</code>/<code>rgba</code>; <code>h, s, l</code> (degrees and percentages) for <code>hsl</code>/<code>hsla</code>; plus <code>alpha</code>.</li>
+<li>For non-relative <code>rgb</code>, <code>rgba</code>, <code>hsl</code>, and <code>hsla</code>, if a top-level comma appears inside the argument list, parse comma-separated sums (3 channels plus optional 4th alpha).</li>
+<li>Otherwise, parse 3 whitespace-separated primaries (literals, identifiers, references, parenthesized sums, or functions like <code>calc()</code>) with an optional <code>/</code> followed by an alpha primary.</li>
+<li>Fail if there are not exactly 3 numeric channels or if a provided alpha is not numeric.</li>
+<li>Default alpha to the base color's alpha (for relative colors) or 1; divide alpha &gt; 1 by 100. In <code>oklch</code> and <code>oklab</code>, divide lightness &gt; 1 by 100. Convert <code>oklch</code>/<code>oklab</code> as above, <code>hsl</code> per CSS Color 4, and <code>rgb</code> by dividing channels by 255.</li>
+</ol>
+
+**Formatting results.** Numeric formulas return the number directly. Color formulas serialize to lowercase `#rrggbb`
+(each channel clamped to `0..1`, multiplied by 255, and rounded half up), appending two hex alpha digits whenever alpha
+is below `0.999`.
+
+A formula's *references* list consists of all unique valid token names `{<letter>[A-Za-z0-9_-]*(.[A-Za-z0-9_-]+)+}`
+appearing in it, in order of first appearance.
 
 ## Themes
 
-A **theme** is a named choice of token sets. Themes let one component take on several looks, such as the look of a
-platform's native controls in light and dark appearance, without changing the component.
+A **theme** selects a named combination of token sets, letting a single component adapt to different visual systems
+(such as platform-native light and dark modes) without altering component markup.
 
-A token file that defines themes arranges its tokens in named **token sets**, each a top-level group, and lists its
-themes in a `$themes` member, in the form used by the W3C Design Tokens Community Group format's tooling
-[[DTCG](/spec/references#dtcg)]:
-
-| Member | Type | Description |
-|---|---|---|
-| `$themes` | array of Theme | The themes the file defines. |
-| `$metadata.tokenSetOrder` | array of string | The order in which token sets apply. A later set overrides an earlier one. If absent, the sets apply in the order they are written. |
-| `$metadata.activeThemes` | array of string | The themes that are active when the host names none. |
-
-Each **Theme** is an object with these members:
+Theme-capable token files group tokens into top-level **token sets** and declare themes in `$themes`, following W3C
+DTCG tooling conventions [[DTCG](/spec/references#dtcg)]:
 
 | Member | Type | Description |
 |---|---|---|
-| `name` | string | The theme's name. |
-| `group` | string | The group the theme belongs to, such as `"Style"` or `"Mode"`. At most one theme of a group is active at a time. Optional. |
-| `selectedTokenSets` | object | Maps a token set's name to `"enabled"`, `"source"` or `"disabled"`. The theme applies the sets marked `"enabled"` or `"source"`. |
+| `$themes` | array of Theme | Theme definitions in this file. |
+| `$metadata.tokenSetOrder` | array of string | Precedence order for applying token sets (later sets override earlier ones). Defaults to key order if omitted. |
+| `$metadata.activeThemes` | array of string | Default active themes when the host does not specify any. |
 
-A theme is identified as `group/name`, or as `name` when it has no group; a theme with a group also answers to its
-`name` alone. Token sets that `$metadata.tokenSetOrder` does not list, or that the file does not have, are not applied.
-The host selects the active themes, for
-example `["Style/fluent", "Mode/dark"]`. To compute the tokens of a document with active themes *A*, run these steps:
+Each **Theme** object has:
+
+| Member | Type | Description |
+|---|---|---|
+| `name` | string | Theme name. |
+| `group` | string | Optional theme group (e.g., `"Style"` or `"Mode"`). At most one theme per group may be active at once. |
+| `selectedTokenSets` | object | Maps token set names to `"enabled"`, `"source"`, or `"disabled"`. Sets marked `"enabled"` or `"source"` are included. |
+
+Themes are addressed as `group/name` (or `name` alone, which also matches a grouped theme). Token sets missing from
+`$metadata.tokenSetOrder` or absent from the file are ignored. When a host selects active themes *A* (such as
+`["Style/fluent", "Mode/dark"]`), compute the active tokens as follows:
 
 <ol class="algo">
-<li>Let <var>sets</var> be the set names that any theme in <var>A</var> marks <code>"enabled"</code> or <code>"source"</code>.</li>
-<li>Order <var>sets</var> by <code>$metadata.tokenSetOrder</code>, or by the order in which the sets are written if that member is absent.</li>
-<li>Flatten the sets in that order. A token in a later set replaces the token with the same name in an earlier set.</li>
-<li>Resolve references against the result, as described in <a href="#design-tokens">Design tokens</a>.</li>
+<li>Collect all token set names marked <code>"enabled"</code> or <code>"source"</code> by any theme in <var>A</var>.</li>
+<li>Order those sets according to <code>$metadata.tokenSetOrder</code> (or file order if omitted).</li>
+<li>Flatten the sets in order, with later sets overriding earlier tokens of the same name.</li>
+<li>Resolve references and formulas against the flattened map as described in <a href="#design-tokens">Design tokens</a>.</li>
 </ol>
 
-A token file without `$themes` is a single token set. A host MAY change the active themes at any time. A runtime MUST then
-resolve every token again and redraw. It releases a press or key held; an edit under way, the focus and the selection
-go on.
+A token file without `$themes` acts as a single token set. Hosts MAY switch active themes at runtime; the runtime MUST
+re-resolve all tokens and redraw, releasing any active pointer press or held key while preserving ongoing text edits,
+focus, and text selections.
 
 ### Reading themes in expressions
 
-A component that changes its structure with the theme, and not only its values, reads the theme through the
-[environment](/spec/expressions#the-environment). `env.themes` lists the active themes, and `env.tokens` maps each
-token's dotted name to its resolved value. A component SHOULD branch on token values, such as
-`env.tokens["tabs.indicator"] === "underline"`, rather than on theme names, so that a new theme can use it unchanged.
+Components that need structural changes—not just restyled values—can inspect the active theme through the
+[environment](/spec/expressions#the-environment): `env.themes` lists active theme names, and `env.tokens` maps dotted
+token names to their resolved values. Prefer branching on semantic token values (e.g.,
+`env.tokens["tabs.indicator"] === "underline"`) rather than hardcoded theme names so future themes work automatically.
 
-Note: a theme that imitates a platform's controls carries that platform's measurements as tokens: sizes, radii, border
-widths, colours for each state, fonts and shadows. The components stay the same for every theme.
+Note: Platform-emulation themes express native metrics—sizes, corner radii, border widths, state colors, fonts, and
+shadows—purely as tokens while sharing the same underlying component definitions.
 
-The host also selects the token sets for light and dark colour schemes, either through a `Mode` group of themes or
-through its own tokens. Documents do not branch on the scheme except through `env.dark` and `env.themes`.
+Light and dark color schemes are switched by the host via `Mode` themes or host token overrides. Components should
+rely on tokens, `env.dark`, and `env.themes` rather than separate scheme branches.
