@@ -13,7 +13,7 @@ export const SPEC = {
   stage: "Editor's Draft",
   date: "7 November 2026",
   editors: ["Ooidget Contributors"],
-  repository: "https://github.com/Ooidget/spec",
+  repository: "https://github.com/Ooidget/ooidget-spec",
 };
 
 export function render(state, html) {
@@ -25,7 +25,7 @@ export function render(state, html) {
     <div class="${row}"><dt class="text-muted-foreground">Latest published</dt><dd class="m-0">none yet</dd></div>
     <div class="${row}"><dt class="text-muted-foreground">Editors</dt><dd class="m-0">${SPEC.editors.join(", ")}</dd></div>
     <div class="${row}"><dt class="text-muted-foreground">Repository</dt><dd class="m-0"><a href="${SPEC.repository}">${SPEC.repository.replace("https://", "")}</a></dd></div>
-    <div class="${row}"><dt class="text-muted-foreground">Licence</dt><dd class="m-0">MIT: text, schema and tests</dd></div>
+    <div class="${row}"><dt class="text-muted-foreground">Licence</dt><dd class="m-0">MIT: text and conformance tests</dd></div>
   </dl>`;
   const source = typeof state.content === "string" ? state.content : String(state.content?.__raw ?? state.content?.html ?? state.content ?? "");
   const content = state.url === "/spec" ? html.raw(source.replace("</h1>", `</h1>${status}`)) : state.content;

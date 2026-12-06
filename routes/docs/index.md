@@ -18,13 +18,16 @@ so the same file is the button in a desktop app, on a phone and on a web page.
 | Piece | What it is | Licence |
 |---|---|---|
 | [Specification](/spec) | The normative definition of the format: its objects, processing model and conformance. | MIT |
-| JSON Schema and conformance tests | Validation for documents; the test suite runtimes are measured against. | MIT |
-| Web runtime | The reference implementation: two-dimensional components in a web page - it loads documents, keeps state, evaluates expressions, lays out and draws them, the reference rendering. | MIT |
+| Conformance tests | The test suite runtimes are measured against. There is no JSON Schema for documents: the specification is the definition, and a component's `interface.props` use JSON Schema keywords for its own state. | MIT |
+| Core | The reference implementation of the processing model, in portable C++: it loads documents, keeps state, evaluates expressions and lays out into a draw list. | MIT |
+| Web runtime | Runs the core as WebAssembly in a web page and draws its draw list: the reference rendering. | MIT |
 | Native core and hosts | The portable engine, the hosts that put it on a platform, and the Swift kit. | MIT |
 
-The reference implementation covers the web, and two-dimensional components; extensions
-specified outside the specification are not part of it. The native runtimes are not reference implementations: a runtime is written from
-the specification and measured against the conformance tests.
+The specification and the conformance tests are the authority; where an implementation differs from them, the
+implementation is wrong. The core is the reference implementation of the processing model (state, expressions, layout
+and the draw list) and the web runtime is the reference rendering of that draw list. Both cover two-dimensional
+components; extensions specified outside the specification are not part of them. The native hosts are not reference
+implementations: a runtime is written from the specification and measured against the conformance tests.
 
 ## Built on standards
 

@@ -20,7 +20,7 @@ Design Tokens Community Group format; for accessibility, WAI-ARIA.
 
 This is an **Editor's Draft**, published for review. It has not been implemented interoperably and may change in
 any way, including incompatibly, before a version 1.0 is published. Implementers should not depend on it for
-products and should follow the [repository](https://github.com/Ooidget/spec) for changes.
+products and should follow the [repository](https://github.com/Ooidget/ooidget-spec) for changes.
 
 The format described here generalises one that has been in production use in Ooidget UI, with a
 native runtime in C++ and a web runtime in JavaScript. Where that practice and this document differ, this document

@@ -95,11 +95,13 @@ runs them before it lists a component.
 
 | | C ABI | Web |
 |---|---|---|
-| describe | `oo_document_describe` | `describe(bundle, name)`, `el.describe()` |
-| set | `oo_widget_set` | `w.set(patch)`, `el.state = patch` |
-| call | `oo_widget_call` | `w.call(name, args)`, `el.call(name, args)` |
-| a child's own state | `oo_widget_write` | |
-| tests | `oo_document_test` | `runTests(bundle, name)`, `el.test()` |
+| describe | | `describe(bundle, name)`, `el.describe()` |
+| set | `oo_widget_patch` | `w.set(patch)`, `el.state = patch` |
+| call | `oo_widget_method` | `w.call(name, args)`, `el.call(name, args)` |
+| read state | `oo_widget_get` (`OO_GET_STATE`) | `w.state` |
+| tests | | `runTests(bundle, name)`, `el.test()` |
+
+The C API (`include/ooidget.h` in ooidget-core) has no entry for describing a component or running its tests.
 
 On the web, `<oo-widget>` is a standard custom element. A page, or any framework, uses it through its properties and
 DOM events.
