@@ -116,12 +116,12 @@ Change the duration or the easing to compare.
   "spec": "0.1",
   "about": "A button whose glow eases in on hover.",
   "widget": {
-    "size": [120, 40],
+    "size": [152, 72],
     "motions": { "glow": { "follow": "ui.hover ? 1 : 0", "duration": 220, "easing": "cubic-bezier(0.2, 0, 0, 1)" } },
     "layers": [
-      { "shape": "rect", "radius": 8, "effects": [{ "type": "outerGlow", "blur": 10, "color": "#5b8def" }], "opacityExpr": "m.glow" },
-      { "shape": "rect", "radius": 8, "effects": [{ "type": "fill", "color": "#26282e" }] },
-      { "text": "'Hover me'", "size": 13, "color": "#ececec", "align": "center" }
+      { "shape": "rect", "radius": 8, "box": [16, 16, 120, 40], "effects": [{ "type": "outerGlow", "blur": 10, "color": "#5b8def" }], "opacityExpr": "m.glow" },
+      { "shape": "rect", "radius": 8, "box": [16, 16, 120, 40], "effects": [{ "type": "fill", "color": "#26282e" }] },
+      { "text": "'Hover me'", "box": [16, 16, 120, 40], "size": 13, "color": "#ececec", "align": "center" }
     ]
   }
 }

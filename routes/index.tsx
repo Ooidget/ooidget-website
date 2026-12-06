@@ -31,7 +31,7 @@ const STANDARDS = [
 const PLATFORMS = ["Windows", "macOS", "Linux", "Web", "iOS", "Android", "Wear OS", "watchOS", "Microcontrollers", "Spatial (planned)"];
 
 const PARTS = [
-  ["Open", "The specification", "MIT licensed, with its JSON Schema and conformance suite. Implement it in any language.", "/spec", "Read it"],
+  ["Open", "The specification", "MIT licensed, with its conformance suite. Implement it in any language.", "/spec", "Read it"],
   ["MIT", "Runtimes", "The web reference runtime, drawing two-dimensional components in any browser, and the native core, hosts and Swift kit.", "/licensing", "Licensing"],
 ];
 

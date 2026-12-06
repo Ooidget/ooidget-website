@@ -11,7 +11,7 @@
 // component's code module is its "module" (source), or the bundle's modules { name: source }.
 // The module waits for the core before it exports: an importer is ready when its import is.
 import { createCore } from './core/core.mjs?v=17dfcce166'
-import { mountWidgetOn } from './core/render-svg.mjs?v=9344046b57'
+import { mountWidgetOn } from './core/render-svg.mjs?v=face2e5ea0'
 import * as iface from './core/interface.mjs?v=6770239766'
 
 // a procedural field's picture, made on the GPU (fields.js, WebGPU) the first time a field and a size are asked for: '' until it

@@ -1,5 +1,5 @@
 // The example "Chess": the runtime mounts its bundle; its code modules for the page's own use.
-import { mountWidget } from "./ooidget.js?v=f19a26c258";
+import { mountWidget } from "./ooidget.js?v=cc8f5d0c2c";
 import { debugPane } from "./debug.js?v=7e6a30be13";
 
 const modules = {  };

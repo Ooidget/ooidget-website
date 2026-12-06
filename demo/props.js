@@ -4,7 +4,7 @@
 // following the widget when it changes itself. Copied beside the examples by tools/examples.mjs; any example whose
 // widget declares params gets it.
 
-import { mountWidget } from "./ooidget.js?v=f19a26c258";
+import { mountWidget } from "./ooidget.js?v=cc8f5d0c2c";
 // (the params as sections and fields: one source, shared with any other host of the panel)
 import { back, groupsOf, sections as sectionsOf } from "./params.js?v=5877bf0346";
 

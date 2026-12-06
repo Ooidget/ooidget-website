@@ -14,7 +14,7 @@
 <div id="w"></div>
 <script type="module">
   // A component whose shapes are filled with procedural fields: a card of marble, a badge of cellular noise
-  import { mountWidget } from '../ooidget.js?v=f19a26c258'
+  import { mountWidget } from '../ooidget.js?v=cc8f5d0c2c'
   const marble = { field: 'code', lang: 'js', params: { base: '#e7e5e0', vein: '#46484c' },
     source: 'export default (p, u) => mix(u.base, u.vein, Math.pow(0.5 + 0.5 * Math.sin(7 * p.x / 90 + 5.5 * turbulence(p.x / 90, p.y / 90, 0, 6)), 14))' }
   const bundle = { spec: '0.1', components: { card: { widget: {
