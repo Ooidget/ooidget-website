@@ -67,6 +67,7 @@ copyFileSync(join(web, "src", "qoi.js"), join(out, "qoi.js"));   // (and QOI, th
 copyFileSync(join(web, "src", "layers.js"), join(out, "layers.js"));   // (and its compositor: layers the build tool traced, put together)
 // (procedural fields: the compiler (the build tool's C++ as WebAssembly), WebGPU's side, and the playground the documentation embeds)
 copyFileSync(join(web, "src", "fields.js"), join(out, "fields.js"));
+copyFileSync(join(web, "src", "fields-shaders.js"), join(out, "fields-shaders.js"));
 copyFileSync(join(web, "src", "fields.wasm"), join(out, "fields.wasm"));
 cpSync(join(here, "examples", "fields"), join(out, "fields"), { recursive: true });
 copyFileSync(join(web, "src", "composite.wasm"), join(out, "composite.wasm"));   // (the build tool's compositor, its C++ as WebAssembly)

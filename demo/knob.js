@@ -1,5 +1,5 @@
 // The example "A knob": the runtime mounts its bundle; its code modules for the page's own use.
-import { mountWidget } from "./ooidget.js?v=1a5699384a";
+import { mountWidget } from "./ooidget.js?v=f19a26c258";
 import { debugPane } from "./debug.js?v=7e6a30be13";
 import { statePane } from "./states.js?v=fb2a3bc699";
 import * as m0 from "./knob/temp_control.js?v=61ed2fc343";
@@ -16,7 +16,7 @@ const modules = { "temp_control": m0, "controls/color": m1, "controls/detents": 
 const bundle = await (await fetch("./knob.json?v=883871e7e5")).json();
 const out = document.getElementById("out");
 const show = s => Math.round(s.capStyle) === 2 ? '' : m0.knobLabel(s);
-import { propsPane } from "./props.js?v=a4b03e7f73";
+import { propsPane } from "./props.js?v=6455686653";
 let follow = null;
 const w = mountWidget(document.getElementById("widget"), bundle, "temp_control", { scale: 2, fontBase: "./", onChange: s => { if (show) out.textContent = show(s); if (follow) follow(s) } });
 

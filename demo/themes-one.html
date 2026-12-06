@@ -11,7 +11,7 @@
      ?style=fluent&mode=light&c=ctl_button&w=96&h=44&scale=2&state={"label":"Save","accent":true}&hover=1&down=1 -->
 <div id="stage"></div>
 <script type="module">
-import { mountWidget, resolveTokens } from "./ooidget.js?v=1a5699384a";
+import { mountWidget, resolveTokens } from "./ooidget.js?v=f19a26c258";
 const q = new URLSearchParams(location.search);
 const bundle = await (await fetch("./themes.json?v=4c0bc11ee5", { cache: "no-store" })).json();
 const style = q.get("style") || "fluent", mode = q.get("mode") || "light", name = q.get("c") || "ctl_button";

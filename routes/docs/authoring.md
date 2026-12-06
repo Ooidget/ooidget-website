@@ -53,8 +53,8 @@ coding agents alike. The same text is published as an agent skill:
 - **Settle like a detent**: a stiff, well-damped spring (about 10% overshoot), not a long ease.
 
 Try it: a slider in the style of macOS. Drag the knob, or press anywhere on the track to jump there, and use the
-arrow keys once it has focus. The `x` motion follows the value with a short spring, so a jump glides and a drag stays
-under the pointer.
+arrow keys once it has focus. The `x` motion follows the value with a short spring, so a key press glides; while the pointer is
+down the layers read the value itself, so the knob stays under the pointer and never trails it.
 
 <div class="live"></div>
 
@@ -63,18 +63,18 @@ under the pointer.
   "spec": "0.1",
   "about": "A slider in the style of macOS: thin track, accent fill, round knob.",
   "widget": {
-    "size": [200, 28],
+    "size": [212, 28],
     "role": "slider",
     "label": "'Volume ' + Math.round(s.value * 100) + '%'",
     "state": { "value": 0.35 },
     "motions": { "x": { "follow": "s.value", "spring": { "stiffness": 900, "damping": 60 } } },
-    "interaction": "({ press(s, ui) { return { value: Math.min(1, Math.max(0, (ui.x - 10) / 180)) } }, drag(s0, dx, dy, ui) { return { value: Math.min(1, Math.max(0, (ui.x - 10) / 180)) } }, key(s, k) { const d = k.key === 'ArrowRight' || k.key === 'ArrowUp' ? 0.05 : k.key === 'ArrowLeft' || k.key === 'ArrowDown' ? -0.05 : 0; if (d) return { value: Math.min(1, Math.max(0, s.value + d)) } } })",
+    "interaction": "({ press(s, ui) { return { value: Math.min(1, Math.max(0, (ui.x - 16) / 180)) } }, drag(s0, dx, dy, ui) { return { value: Math.min(1, Math.max(0, (ui.x - 16) / 180)) } }, key(s, k) { const d = k.key === 'ArrowRight' || k.key === 'ArrowUp' ? 0.05 : k.key === 'ArrowLeft' || k.key === 'ArrowDown' ? -0.05 : 0; if (d) return { value: Math.min(1, Math.max(0, s.value + d)) } } })",
     "layers": [
-      { "shape": "rect", "radius": 2, "box": [10, 12, 180, 4], "effects": [{ "type": "fill", "color": "#d9d9de" }, { "type": "innerShadow", "blur": 1, "y": 0.5, "color": "#000000", "opacity": 0.12 }] },
-      { "shape": "rect", "radius": 2, "boxExpr": "[10, 12, Math.max(4, 180 * m.x), 4]", "effects": [{ "type": "fill", "color": "#0a84ff" }] },
-      { "shape": "circle", "boxExpr": "[1 + 180 * m.x, 5, 18, 18]", "effects": [{ "type": "dropShadow", "blur": 3, "y": 1, "color": "#000000", "opacity": 0.28 }, { "type": "fill", "color": "#ffffff" }, { "type": "stroke", "width": 0.5, "color": "#00000026" }] },
-      { "shape": "circle", "boxExpr": "[1 + 180 * m.x, 5, 18, 18]", "effects": [{ "type": "fill", "color": "#000000" }], "opacity": 0.06, "when": "ui.down" },
-      { "shape": "circle", "boxExpr": "[-2 + 180 * m.x, 2, 24, 24]", "effects": [{ "type": "stroke", "width": 3, "color": "#0a84ff80" }], "when": "ui.focusVisible" }
+      { "shape": "rect", "radius": 2, "box": [16, 12, 180, 4], "effects": [{ "type": "fill", "color": "#d9d9de" }, { "type": "innerShadow", "blur": 1, "y": 0.5, "color": "#000000", "opacity": 0.12 }] },
+      { "shape": "rect", "radius": 2, "boxExpr": "[16, 12, Math.max(4, 180 * (ui.down ? s.value : m.x)), 4]", "effects": [{ "type": "fill", "color": "#0a84ff" }] },
+      { "shape": "circle", "boxExpr": "[7 + 180 * (ui.down ? s.value : m.x), 5, 18, 18]", "effects": [{ "type": "dropShadow", "blur": 3, "y": 1, "color": "#000000", "opacity": 0.28 }, { "type": "fill", "color": "#ffffff" }, { "type": "stroke", "width": 0.5, "color": "#00000026" }] },
+      { "shape": "circle", "boxExpr": "[7 + 180 * (ui.down ? s.value : m.x), 5, 18, 18]", "effects": [{ "type": "fill", "color": "#000000" }], "opacity": 0.06, "when": "ui.down" },
+      { "shape": "circle", "boxExpr": "[4 + 180 * (ui.down ? s.value : m.x), 2, 24, 24]", "effects": [{ "type": "stroke", "width": 3, "color": "#0a84ff80" }], "when": "ui.focusVisible" }
     ]
   }
 }

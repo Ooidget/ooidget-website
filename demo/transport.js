@@ -1,5 +1,5 @@
 // The example "A transport bar": the runtime mounts its bundle; its code modules for the page's own use.
-import { mountWidget } from "./ooidget.js?v=1a5699384a";
+import { mountWidget } from "./ooidget.js?v=f19a26c258";
 import { debugPane } from "./debug.js?v=7e6a30be13";
 import * as m0 from "./transport/fl_loop.js?v=0e99ae5fbb";
 import * as m1 from "./transport/fl_play.js?v=184292bf70";

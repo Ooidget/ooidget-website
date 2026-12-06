@@ -22,7 +22,7 @@ function field (f, w, h, density, landed) {
   const key = `${JSON.stringify(f)}|${w}x${h}`, have = fieldPictures.get(key)
   if (have !== undefined) return have || ''
   fieldPictures.set(key, null)
-  fields ??= import('./fields.js?v=1b8841355f').then(m => m.createFields()).catch(err => { console.warn('fields:', err); return null })
+  fields ??= import('./fields.js?v=a57bb000ed').then(m => m.createFields()).catch(err => { console.warn('fields:', err); return null })
   fields.then(F => F?.render(f, w, h, { x0: 0.5 / density, y0: 0.5 / density, step: 1 / density, z0: 0 })).then(img => {
     if (!img || img.error) { if (img?.error) console.warn('field:', img.error); return }
     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(img, 0, 0)

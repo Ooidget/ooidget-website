@@ -7,7 +7,7 @@
 //   const F = await createFields()                       (null: no WebGPU)
 //   F.compile(description)  -> { wgsl, colour, error }   (error: what is wrong, with its line and column)
 //   await F.render(description, width, height, { x0, y0, step, z0 })  -> ImageData (sRGB, straight alpha) | { error }
-import { FIELDS } from './trace-shaders.js?v=6173a0d0d3'
+import { FIELDS } from './fields-shaders.js?v=3bb480942b'
 
 export async function loadFieldCompiler (url = new URL('./fields.wasm?v=19f53282ba', import.meta.url)) {
   const wasi = new Proxy({}, { get: () => () => 0 })
