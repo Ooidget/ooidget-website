@@ -1,0 +1,39 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # ooidget-core beside this repository, for the check of the documentation against the C API
+      - uses: actions/checkout@v4
+        with:
+          path: ooidget-website
+      - uses: actions/checkout@v4
+        with:
+          repository: Ooidget/ooidget-core
+          ref: main
+          path: ooidget-core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - run: pip install lizard ruff
+      - name: Install packages
+        working-directory: ooidget-website
+        run: bun install --frozen-lockfile
+      - name: Tests
+        working-directory: ooidget-website
+        run: node --test tools/*.test.mjs
+      - name: Python
+        working-directory: ooidget-website
+        run: ruff check tools && ruff format --check tools
+      - name: Format
+        working-directory: ooidget-website
+        run: npx --yes prettier@3 --check tools/demo-assets.mjs tools/c_names.test.mjs
+      - name: Complexity
+        working-directory: ooidget-website
+        run: lizard -l javascript -l python -C 15 -L 150 -i 11 -x './demo/*' -x '*/stockfish/*' -x './node_modules/*' -w .
