@@ -1,4 +1,4 @@
-// The chess example's host: the rules of chess, the board drawn by the baker's hybrid renderer, and Stockfish (in a worker)
+// The chess example's host: the rules of chess, the board drawn by the build tool's hybrid renderer, and Stockfish (in a worker)
 // playing black. The Ooidget component is the game's line of text.
 
 // ---- the rules: chess.wasm - src/Rules.cpp, the native app's own (rules.js); a1 = 0, h8 = 63
@@ -9,9 +9,9 @@ const isWhite = (p) => p && p === p.toUpperCase()
 
 const uciOf = (m) => sqName(m.from) + sqName(m.to) + (m.promo || '')
 
-// ---- the board: the baker's hybrid renderer - the empty board and each piece's layers (its picture, its shadow, its
-// reflection) path traced by the baker from one orthographic camera (tools/chess/web_layers.py), put together here on the GPU by
-// The baker's own compositor (its C++ as WebAssembly, its shader in WGSL). Moving a piece moves its layers; nothing is traced.
+// ---- the board: the build tool's hybrid renderer - the empty board and each piece's layers (its picture, its shadow, its
+// reflection) path traced by the build tool from one orthographic camera (tools/chess/web_layers.py), put together here on the GPU by
+// The build tool's own compositor (its C++ as WebAssembly, its shader in WGSL). Moving a piece moves its layers; nothing is traced.
 import { PIECES } from './pieces.js'
 import { createLayers, loadComposite } from '../../layers.js'
 import { mountWidget } from '../../ooidget.js'

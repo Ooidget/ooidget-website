@@ -5,7 +5,7 @@
 //   w.pointerMove(x, y, now) ...                               (true when something it shows changed)
 //   await core.plugins.add(bytes); core.plugins.start()      (plugins, each its own WebAssembly module: wasm/plugins.mjs)
 // Text is measured through a port: the browser's own, measure: false for the core's estimate (headless, as native's tests).
-import { createPlugins } from './plugins.mjs?v=f07b95cebc'
+import { createPlugins } from './plugins.mjs?v=e06d4778a4'
 
 const NAMED_KEYS = { Backspace: 0x08, Tab: 0x09, Enter: 0x0D, Escape: 0x1B, ' ': 0x20, PageUp: 0x21, PageDown: 0x22, End: 0x23, Home: 0x24, ArrowLeft: 0x25, ArrowUp: 0x26, ArrowRight: 0x27, ArrowDown: 0x28, Delete: 0x2E }
 export const vkOf = key => NAMED_KEYS[key] ?? (key.length === 1 && /[a-z0-9]/i.test(key) ? key.toUpperCase().charCodeAt(0) : /^F(\d+)$/.test(key) ? 0x6F + +key.slice(1) : 0)

@@ -1,4 +1,4 @@
-// The field playground: a description edited, compiled by the baker's C++ (fields.wasm) to WGSL as it is typed, rendered by
+// The field playground: a description edited, compiled by the build tool's C++ (fields.wasm) to WGSL as it is typed, rendered by
 // WebGPU. Presets by name; ?preset=<name> opens one (the documentation embeds it so); ?only=<name> shows just that one.
 import { createFields } from '../fields.js'
 

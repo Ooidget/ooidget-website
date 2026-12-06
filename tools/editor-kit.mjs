@@ -1,16 +1,15 @@
-// Copies the editor's properties panel - its components (and the menu its sections' options open), as the editor's kit
-// writes them, and its dark theme's tokens -
-// into examples/library/editor, where the examples' properties pane takes them from: the same components the editor shows,
-// on the web. Run from the website folder when the editor's kit changes:
-//   node tools/editor-kit.mjs <path to the editor's ui folder>
+// Copies a properties panel's components (and the menu its sections' options open) and its dark theme's tokens from a
+// folder of components (a `ui` folder with components/, params.js and tokens.json) into examples/library/editor, where the
+// examples' properties pane takes them from. Run from the website folder when the panel changes; the copies are committed:
+//   node tools/editor-kit.mjs <path to the panel's ui folder>
 
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const from = process.argv[2];
-if (!from) { console.error("usage: node tools/editor-kit.mjs <path to the editor's ui folder>"); process.exit(2); }
+if (!from) { console.error("usage: node tools/editor-kit.mjs <path to the panel's ui folder>"); process.exit(2); }
 const out = join(process.cwd(), "examples", "library", "editor");
-rmSync(out, { recursive: true, force: true });   // (afresh: nothing the editor no longer uses left behind)
+rmSync(out, { recursive: true, force: true });   // (afresh: nothing the panel no longer uses left behind)
 mkdirSync(out, { recursive: true });
 
 // (the panel and the colour picker's panel, and every component they use)
@@ -20,7 +19,7 @@ for (const queue = [...need]; queue.length; ) {
   for (const [, n] of text.matchAll(/"use":\s*"([\w]+)"/g)) if (!need.has(n)) { need.add(n); queue.push(n); }
 }
 for (const n of need) copyFileSync(join(from, "components", `${n}.json`), join(out, `${n}.json`));
-copyFileSync(join(from, "params.js"), join(out, "params.js"));   // (a widget's params as the panel's sections: the same code the editor runs)
+copyFileSync(join(from, "params.js"), join(out, "params.js"));   // (a widget's params as the panel's sections: the same code any host of the panel runs)
 
 // (its tokens: the primitives with the dark theme's meanings over them, one set)
 const tokens = JSON.parse(readFileSync(join(from, "tokens.json"), "utf8"));

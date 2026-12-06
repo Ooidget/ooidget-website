@@ -14,21 +14,21 @@ SPDX-License-Identifier = "MIT"
 
 # Stockfish 19 (stockfish.js), unmodified, a separate program in its own worker
 [[annotations]]
-path = ["demo/chess/host/stockfish/stockfish-19-lite-single.js", "demo/chess/host/stockfish/stockfish-19-lite-single.wasm", "demo/chess/host/stockfish/COPYING.txt", "examples/chess/host/stockfish/stockfish-19-lite-single.js", "examples/chess/host/stockfish/stockfish-19-lite-single.wasm", "examples/chess/host/stockfish/COPYING.txt"]
+path = ["examples/chess/host/stockfish/stockfish-19-lite-single.js", "examples/chess/host/stockfish/stockfish-19-lite-single.wasm", "examples/chess/host/stockfish/COPYING.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Chess.com, LLC", "T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other Stockfish contributors"]
 SPDX-License-Identifier = "GPL-3.0-only"
 
 # Chess sounds
 [[annotations]]
-path = ["demo/chess/host/sounds/*.mp3", "demo/chess/host/sounds/LICENSE.txt", "examples/chess/host/sounds/*.mp3", "examples/chess/host/sounds/LICENSE.txt"]
+path = ["examples/chess/host/sounds/*.mp3", "examples/chess/host/sounds/LICENSE.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = ["simone_ds", "Kenney (www.kenney.nl)"]
 SPDX-License-Identifier = "CC0-1.0"
 
 # Chess piece symbols (Wikimedia Commons)
 [[annotations]]
-path = ["demo/chess/host/pieces.js", "examples/chess/host/pieces.js"]
+path = ["examples/chess/host/pieces.js"]
 precedence = "override"
 SPDX-FileCopyrightText = "Colin M. L. Burnett"
 SPDX-License-Identifier = "BSD-3-Clause"

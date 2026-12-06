@@ -5,7 +5,7 @@
  * the marks (each level by its `strength`; `snap` off, held only across `microSnap`); let go, it settles on the nearest
  * mark that snaps (see detents.js for the settings).
  */
-import { detents } from "./detents.js?v=e2063876d7";
+import { detents } from "./detents.js?v=86fb0afe8a";
 
 export default (o) => {
   const d = detents(o);

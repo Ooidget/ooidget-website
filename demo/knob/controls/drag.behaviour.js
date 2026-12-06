@@ -11,7 +11,7 @@
  * less `inset`); `travelY`, the same for up and down alone (absent: `travel`). Let go, it reports the value as it is, for
  * what is composed with it to settle (controls/snap: on the nearest mark).
  */
-import { detents } from "./detents.js?v=e2063876d7";
+import { detents } from "./detents.js?v=86fb0afe8a";
 
 const AXES = ["x", "y", "both", "angle", "auto"];
 

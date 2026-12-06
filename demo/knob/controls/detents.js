@@ -6,7 +6,7 @@
  * state key that holds it. Pulls and holds are measured in marks - between one mark and the next a step - so a scale
  * whose marks are spaced unevenly feels the same at every mark.
  */
-import { scaleOf } from "./zones.js?v=0ea34e5c52";
+import { scaleOf } from "./zones.js?v=3985b97583";
 
 export function detents(o) {
   // a setting: its number, or the state's value under the name it gives

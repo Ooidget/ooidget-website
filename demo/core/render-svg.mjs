@@ -2,8 +2,8 @@
 // the last frame is all the core's; the markup is written there, one implementation with native's. A host's own slots, primitives
 // and uses are drawn here, into the places the core leaves for them.
 //   const r = new SvgRenderer(element, { drawSlot, primitives, drawUse }); r.draw(widget.frame(w, h))
-import { vkOf } from './core.mjs?v=152242cfce'
-import { callMethod, setChecked } from './interface.mjs?v=8861c1fd9e'
+import { vkOf } from './core.mjs?v=17dfcce166'
+import { callMethod, setChecked } from './interface.mjs?v=6770239766'
 export { vkOf }
 
 const NS = 'http://www.w3.org/2000/svg'

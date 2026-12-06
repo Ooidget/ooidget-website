@@ -1,13 +1,13 @@
 // Procedural fields on the web (the Ooidget Component Format's "Procedural fields"): a field description - gradient noise, its
 // sums, cellular noise, operations, ramps, and the author's own code in the field subset of ECMAScript, or WGSL - compiled to
-// WGSL by the baker's C++ (fields.wasm: the same compiler native runs), then run by WebGPU, which compiles it to the GPU's
+// WGSL by the build tool's C++ (fields.wasm: the same compiler native runs), then run by WebGPU, which compiles it to the GPU's
 // code. Pipelines kept by their source. Without WebGPU a field is unsupported, as the specification has it - not evaluated
 // more slowly some other way.
 //
 //   const F = await createFields()                       (null: no WebGPU)
 //   F.compile(description)  -> { wgsl, colour, error }   (error: what is wrong, with its line and column)
 //   await F.render(description, width, height, { x0, y0, step, z0 })  -> ImageData (sRGB, straight alpha) | { error }
-import { FIELDS } from './trace-shaders.js?v=c0f1c02f08'
+import { FIELDS } from './trace-shaders.js?v=6173a0d0d3'
 
 export async function loadFieldCompiler (url = new URL('./fields.wasm?v=19f53282ba', import.meta.url)) {
   const wasi = new Proxy({}, { get: () => () => 0 })

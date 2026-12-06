@@ -1,5 +1,5 @@
 {
  "name": "Chess",
- "about": "the chess example's set: its pieces, board and props as the baker components, one studio light; set.json places them and says what is baked",
+ "about": "the chess example's set: its pieces, board and props as the build tool components, one studio light; set.json places them and says what is baked",
  "unitsPerMm": 1
 }

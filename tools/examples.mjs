@@ -8,6 +8,7 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync, existsSyn
 import { readdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { stamp } from "./stamp.mjs";
+import { CHESS_ASSETS, copyDetailFiles, copyExampleAssets } from "./demo-assets.mjs";
 
 /** A project folder packed into a bundle: each name.json a component; each name.behaviour.js a shared behaviour (its
  * module, its leading doc comment as its about); each other name.js a code module, packed beside its component. */
@@ -61,14 +62,14 @@ mkdirSync(out, { recursive: true });
 copyFileSync(join(web, "src", "ooidget.js"), join(out, "ooidget.js"));
 cpSync(join(web, "src", "core"), join(out, "core"), { recursive: true });   // (the core it runs: its page modules and WebAssembly)
 copyFileSync(join(web, "src", "trace.js"), join(out, "trace.js"));   // (and its GPU path tracer, for a host that draws with it)
-copyFileSync(join(web, "src", "trace-shaders.js"), join(out, "trace-shaders.js"));   // (its shaders: the baker's, in WGSL)
-copyFileSync(join(web, "src", "qoi.js"), join(out, "qoi.js"));   // (and QOI, the pictures the baker writes)
-copyFileSync(join(web, "src", "layers.js"), join(out, "layers.js"));   // (and its compositor: layers the baker traced, put together)
-// (procedural fields: the compiler (the baker's C++ as WebAssembly), WebGPU's side, and the playground the documentation embeds)
+copyFileSync(join(web, "src", "trace-shaders.js"), join(out, "trace-shaders.js"));   // (its shaders: the build tool's, in WGSL)
+copyFileSync(join(web, "src", "qoi.js"), join(out, "qoi.js"));   // (and QOI, the pictures the build tool writes)
+copyFileSync(join(web, "src", "layers.js"), join(out, "layers.js"));   // (and its compositor: layers the build tool traced, put together)
+// (procedural fields: the compiler (the build tool's C++ as WebAssembly), WebGPU's side, and the playground the documentation embeds)
 copyFileSync(join(web, "src", "fields.js"), join(out, "fields.js"));
 copyFileSync(join(web, "src", "fields.wasm"), join(out, "fields.wasm"));
 cpSync(join(here, "examples", "fields"), join(out, "fields"), { recursive: true });
-copyFileSync(join(web, "src", "composite.wasm"), join(out, "composite.wasm"));   // (the baker's compositor, its C++ as WebAssembly)
+copyFileSync(join(web, "src", "composite.wasm"), join(out, "composite.wasm"));   // (the build tool's compositor, its C++ as WebAssembly)
 
 /** id: the page; bundle: its source; root: the component shown; scale; background; script: what the page does; states: a selector
  * that pins the widget's interaction state (rest, hover, active, focus) on its own page. */
@@ -81,7 +82,7 @@ export const EXAMPLES = [
   //  pictures its image layers name, served beside it)
   // (stage: the host draws the page - a full window of its own - and the component sits over it, at the foot)
   { id: "chess", title: "Chess", source: "examples/chess", root: "chess", scale: 1, credits: ["The pieces' symbols in the coach's hint: Colin M. L. Burnett's chess set, [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), BSD licence.", "The plant: \"Potted Plant 04\", [Poly Haven](https://polyhaven.com/a/potted_plant_04), CC0.", "The newspaper's photo: \"Magnus Carlsen-2007.jpg\" by Rorkhete, Wikimedia Commons, public domain.", "The engine: [Stockfish](https://stockfishchess.org), GPL.", "The pieces' sounds: \"chess pieces.wav\" by simone_ds, [Freesound](https://freesound.org/s/366065/), CC0; the chimes: Kenney's \"Interface Sounds\", [kenney.nl](https://kenney.nl), CC0."], bg: "#c9c8c4", stage: true, fonts: ["fonts/IBMPlexSans.ttf", "fonts/IBMPlexMono-Medium.ttf"], fontsFrom: "examples/chess",
-    host: "examples/chess/host", assets: "examples/chess/layers", detail: "examples/chess/layers4k" },
+    ...CHESS_ASSETS },
   { id: "acid", title: "The Ooidget Acid test", source: "../ooidget-spec/acid", root: "acid", scale: 1, bg: "#0b0d10", width: "560px" },
 ];
 
@@ -102,15 +103,15 @@ function tick (now) {
 requestAnimationFrame(tick)
 `;
 
-// (the properties pane, shared by every example whose widget declares params: the editor's own panel - its components and
+// (the properties pane, shared by every example whose widget declares params: the properties panel - its components and
 // tokens from examples/library/editor, copied there by tools/editor-kit.mjs - bundled once)
 copyFileSync(join(here, "tools", "props.js"), join(out, "props.js"));
-copyFileSync(join(here, "examples", "library", "editor", "params.js"), join(out, "params.js"));   // (the pane's sections and fields: the editor's own, copied by tools/editor-kit.mjs)
+copyFileSync(join(here, "examples", "library", "editor", "params.js"), join(out, "params.js"));   // (the pane's sections and fields: copied by tools/editor-kit.mjs)
 copyFileSync(join(here, "tools", "debug.js"), join(out, "debug.js"));   // (the debugger every example carries)
 copyFileSync(join(here, "tools", "states.js"), join(out, "states.js"));   // (and the state selector, an example with `states` set)
 {
   const kit = join(here, "examples", "library", "editor");
-  // (in black, white and grays: its accent a light gray, not the editor's amber, and every other colour - the tokens', the
+  // (in black, white and grays: its accent a light gray, not the panel's amber, and every other colour - the tokens', the
   // components' own - the gray of its lightness; but the colour picker's colours, which are what it is for)
   const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), gam = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
   const grayOf = (hex) => {
@@ -165,12 +166,12 @@ const STAGE_CSS = `
   main #widget svg { width: 100% !important; height: auto !important; }
   main output { display: none; }`;
 // (a finer level of an example's layers, streamed as a map is: its board cut into QOI tiles, fetched one by one as the view shows
-//  them - the bake itself kept whole. Cut by the baker's C++ (render/Tiles.cpp), the WebAssembly the page runs; again only when the
+//  them - the bake itself kept whole. Cut by the build tool's C++ (render/Tiles.cpp), the WebAssembly the page runs; again only when the
 //  bake is newer)
 async function cutDetail (from, to) {
   const TILE = 256, board = join(from, "board.qoi"), tiles = join(to, "tiles", "board"), mark = join(tiles, ".cut")
   mkdirSync(tiles, { recursive: true });
-  for (const f of ["layers.json", "colour.qoi", "cover.qoi", "reflect.qoi"]) copyFileSync(join(from, f), join(to, f));
+  copyDetailFiles(from, to);
   if (existsSync(mark) && statSync(mark).mtimeMs >= statSync(board).mtimeMs) return;
   const wasi = new Proxy({}, { get: () => () => 0 });
   const { instance } = await WebAssembly.instantiate(readFileSync(join(web, "src", "composite.wasm")), { wasi_snapshot_preview1: wasi });
@@ -195,8 +196,7 @@ for (const ex of EXAMPLES) {
   const libs = (ex.libraries ?? []).flatMap(libraryModules);
   const mods = [...modulesOf(join(here, ex.source)), ...libs];
   mkdirSync(join(out, ex.id), { recursive: true });
-  if (ex.host) cpSync(join(here, ex.host), join(out, ex.id, "host"), { recursive: true });
-  if (ex.assets) cpSync(join(here, ex.assets), join(out, ex.id, "assets"), { recursive: true });
+  copyExampleAssets(here, ex.id, ex);
   if (ex.detail) await cutDetail(join(here, ex.detail), join(out, ex.id, "detail"));
   for (const m of mods) {
     mkdirSync(dirname(join(out, ex.id, m.file)), { recursive: true });

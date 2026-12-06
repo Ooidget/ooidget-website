@@ -2,8 +2,14 @@
 node_modules/
 dist/
 
-# bake intermediates and the deferred 8K layers: not part of the site
+# build intermediates and the deferred 8K layers: not part of the site
 _work/
 examples/chess/layers8k/
 demo/_potion/
 examples/chess/set/.ooidget-ui/
+
+# the chess example's large assets live once, under examples/chess; tools/demo-assets.mjs copies them here
+demo/chess/assets/
+demo/chess/host/
+demo/chess/detail/*.json
+demo/chess/detail/*.qoi

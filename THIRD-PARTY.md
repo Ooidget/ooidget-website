@@ -5,9 +5,9 @@ its own licence. `REUSE.toml` says which file is under which, `LICENSES/` holds 
 
 | What | Where | Copyright | Licence |
 |---|---|---|---|
-| Stockfish 19 (stockfish.js), unmodified, a separate program in its own worker | `demo/chess/host/stockfish/stockfish-19-lite-single.js`, `demo/chess/host/stockfish/stockfish-19-lite-single.wasm`, `demo/chess/host/stockfish/COPYING.txt`, `examples/chess/host/stockfish/stockfish-19-lite-single.js` ... | 2026 Chess.com, LLC; T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other Stockfish contributors | GPL-3.0-only |
-| Chess sounds | `demo/chess/host/sounds/*.mp3`, `demo/chess/host/sounds/LICENSE.txt`, `examples/chess/host/sounds/*.mp3`, `examples/chess/host/sounds/LICENSE.txt` | simone_ds; Kenney (www.kenney.nl) | CC0-1.0 |
-| Chess piece symbols (Wikimedia Commons) | `demo/chess/host/pieces.js`, `examples/chess/host/pieces.js` | Colin M. L. Burnett | BSD-3-Clause |
+| Stockfish 19 (stockfish.js), unmodified, a separate program in its own worker | `examples/chess/host/stockfish/stockfish-19-lite-single.js` ... | 2026 Chess.com, LLC; T. Romstad, M. Costalba, J. Kiiski, G. Linscott and other Stockfish contributors | GPL-3.0-only |
+| Chess sounds | `examples/chess/host/sounds/*.mp3`, `examples/chess/host/sounds/LICENSE.txt` | simone_ds; Kenney (www.kenney.nl) | CC0-1.0 |
+| Chess piece symbols (Wikimedia Commons) | `examples/chess/host/pieces.js` | Colin M. L. Burnett | BSD-3-Clause |
 | Potted Plant 04 (polyhaven.com) | `examples/chess/props/potted_plant_04/**` | Poly Haven | CC0-1.0 |
 | "Magnus Carlsen-2007.jpg", Wikimedia Commons | `examples/chess/props/photo/carlsen2007.jpg` | Rorkhete | LicenseRef-PublicDomain |
 | Newspaper texture holding that photograph | `examples/chess/props/newspaper/newspaper.png` | Rorkhete (photograph) | MIT AND LicenseRef-PublicDomain |
@@ -19,7 +19,8 @@ its own licence. `REUSE.toml` says which file is under which, `LICENSES/` holds 
 
 ## Stockfish
 
-GPL-3.0: `demo/chess/host/stockfish/` and `examples/chess/host/stockfish/` (`COPYING.txt`, `README.md`). Whoever
+GPL-3.0: `examples/chess/host/stockfish/` (`COPYING.txt`, `README.md`), copied to `demo/chess/host/stockfish/` when the site is built. It
+runs as a separate program in its own web worker, unmodified; the chess page talks to it by messages (UCI) and links with it in no way. Whoever
 redistributes or serves these files owes the GPL's corresponding source: https://github.com/nmrugg/stockfish.js and
 https://github.com/official-stockfish/Stockfish.
 

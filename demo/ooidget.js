@@ -7,12 +7,12 @@
 //   const w = mountWidget(element, bundle, 'fl_transport', { state, scale: 2, onChange: s => ... })
 //   w.state; w.setState({ playing: true }); w.destroy()
 //
-// bundle: what the editor's web export writes - { components: { name: component }, styles?, tokens?, fonts?, modules? }; a
+// bundle: what an editor's web export writes - { components: { name: component }, styles?, tokens?, fonts?, modules? }; a
 // component's code module is its "module" (source), or the bundle's modules { name: source }.
 // The module waits for the core before it exports: an importer is ready when its import is.
-import { createCore } from './core/core.mjs?v=152242cfce'
-import { mountWidgetOn } from './core/render-svg.mjs?v=f0d7c9baaa'
-import * as iface from './core/interface.mjs?v=8861c1fd9e'
+import { createCore } from './core/core.mjs?v=17dfcce166'
+import { mountWidgetOn } from './core/render-svg.mjs?v=9344046b57'
+import * as iface from './core/interface.mjs?v=6770239766'
 
 // a procedural field's picture, made on the GPU (fields.js, WebGPU) the first time a field and a size are asked for: '' until it
 // lands, then its PNG; without WebGPU none, as the specification has it
@@ -22,7 +22,7 @@ function field (f, w, h, density, landed) {
   const key = `${JSON.stringify(f)}|${w}x${h}`, have = fieldPictures.get(key)
   if (have !== undefined) return have || ''
   fieldPictures.set(key, null)
-  fields ??= import('./fields.js?v=e20b0fcf27').then(m => m.createFields()).catch(err => { console.warn('fields:', err); return null })
+  fields ??= import('./fields.js?v=1b8841355f').then(m => m.createFields()).catch(err => { console.warn('fields:', err); return null })
   fields.then(F => F?.render(f, w, h, { x0: 0.5 / density, y0: 0.5 / density, step: 1 / density, z0: 0 })).then(img => {
     if (!img || img.error) { if (img?.error) console.warn('field:', img.error); return }
     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(img, 0, 0)
@@ -31,7 +31,7 @@ function field (f, w, h, density, landed) {
   return ''
 }
 
-export const core = await createCore({ moduleUrl: new URL('./core/ooidget-core.js?v=2fe5aaedfa', import.meta.url).href, field })
+export const core = await createCore({ moduleUrl: new URL('./core/ooidget-core.js?v=daca5ebe96', import.meta.url).href, field })
 
 /** A widget in an element: options { state, scale, fit, onChange, onCommand, onMenu, drawSlot, primitives, drawUse, fontBase,
  * assetBase, tokens, themes }; the handle { state, setState, set, call, forceState, slots, stats, profile, editCommand,

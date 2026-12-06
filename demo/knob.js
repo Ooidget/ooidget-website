@@ -1,22 +1,22 @@
 // The example "A knob": the runtime mounts its bundle; its code modules for the page's own use.
-import { mountWidget } from "./ooidget.js?v=c78d128748";
-import { debugPane } from "./debug.js?v=a91eff416f";
-import { statePane } from "./states.js?v=1ca3c493f4";
-import * as m0 from "./knob/temp_control.js?v=1886976d0f";
-import * as m1 from "./knob/controls/color.js?v=3db7f0648a";
-import * as m2 from "./knob/controls/detents.js?v=e2063876d7";
-import * as m3 from "./knob/controls/drag.behaviour.js?v=397c8ba3d2";
-import * as m4 from "./knob/controls/grip.js?v=42ce563745";
-import * as m5 from "./knob/controls/menu.js?v=80e3637cfc";
-import * as m6 from "./knob/controls/scale.js?v=5ed1857dad";
-import * as m7 from "./knob/controls/snap.behaviour.js?v=a54b1ecbda";
-import * as m8 from "./knob/controls/wheel.behaviour.js?v=6906f355a4";
-import * as m9 from "./knob/controls/zones.js?v=0ea34e5c52";
+import { mountWidget } from "./ooidget.js?v=1a5699384a";
+import { debugPane } from "./debug.js?v=7e6a30be13";
+import { statePane } from "./states.js?v=fb2a3bc699";
+import * as m0 from "./knob/temp_control.js?v=61ed2fc343";
+import * as m1 from "./knob/controls/color.js?v=879b4f46b6";
+import * as m2 from "./knob/controls/detents.js?v=86fb0afe8a";
+import * as m3 from "./knob/controls/drag.behaviour.js?v=90b7e4fa90";
+import * as m4 from "./knob/controls/grip.js?v=abb9f7caa8";
+import * as m5 from "./knob/controls/menu.js?v=c4143a6dae";
+import * as m6 from "./knob/controls/scale.js?v=adbbab2f21";
+import * as m7 from "./knob/controls/snap.behaviour.js?v=527120864e";
+import * as m8 from "./knob/controls/wheel.behaviour.js?v=07e3132bc2";
+import * as m9 from "./knob/controls/zones.js?v=3985b97583";
 const modules = { "temp_control": m0, "controls/color": m1, "controls/detents": m2, "controls/drag.behaviour": m3, "controls/grip": m4, "controls/menu": m5, "controls/scale": m6, "controls/snap.behaviour": m7, "controls/wheel.behaviour": m8, "controls/zones": m9 };
 const bundle = await (await fetch("./knob.json?v=883871e7e5")).json();
 const out = document.getElementById("out");
 const show = s => Math.round(s.capStyle) === 2 ? '' : m0.knobLabel(s);
-import { propsPane } from "./props.js?v=55730dd9f4";
+import { propsPane } from "./props.js?v=a4b03e7f73";
 let follow = null;
 const w = mountWidget(document.getElementById("widget"), bundle, "temp_control", { scale: 2, fontBase: "./", onChange: s => { if (show) out.textContent = show(s); if (follow) follow(s) } });
 

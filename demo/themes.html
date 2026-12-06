@@ -37,7 +37,7 @@
   <p class="note" id="note">One dialog, one set of components. Each platform style is a theme: the platform's own measurements as design tokens.</p>
 </main>
 <script type="module">
-import { mountWidget, resolveTokens } from "./ooidget.js?v=c78d128748";
+import { mountWidget, resolveTokens } from "./ooidget.js?v=1a5699384a";
 const bundle = await (await fetch("./themes.json?v=4c0bc11ee5")).json();
 let style = new URLSearchParams(location.search).get("style") || "fluent";
 let mode = new URLSearchParams(location.search).get("mode") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");

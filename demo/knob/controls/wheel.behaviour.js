@@ -3,7 +3,7 @@
  * marks snap, else a fiftieth of the range (see detents.js) - compose controls/snap with it to land on them. `reverse`:
  * true turns it the other way.
  */
-import { detents } from "./detents.js?v=e2063876d7";
+import { detents } from "./detents.js?v=86fb0afe8a";
 
 export default (o) => {
   const d = detents(o);

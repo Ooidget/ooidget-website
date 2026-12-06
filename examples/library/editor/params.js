@@ -1,5 +1,5 @@
-/** A widget's params as the editor's properties panel shows them - its sections, one a group, a field each - the same on the
- * web (the site's examples, tools/props.js) and in the editor (run by its script engine): one source, so both show the same
+/** A widget's params as the properties panel shows them - its sections, one a group, a field each - the same on the
+ * web (the site's examples, tools/props.js) and in other hosts of the panel (run by their script engines): one source, so all show the same
  * controls. No page, no runtime: plain data in, plain data out. scaleOf: controls/zones' (a param read through a
  * scale's zones), or none. */
 

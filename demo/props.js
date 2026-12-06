@@ -1,14 +1,14 @@
-// The examples' properties pane: the editor's own properties panel (editor_panel, its sections, fields, choices and
-// colour rows) and its colour picker (color_panel), mounted with the web runtime and driven as the editor drives them - a
+// The examples' properties pane: the properties panel (editor_panel, its sections, fields, choices and
+// colour rows) and its colour picker (color_panel), mounted with the web runtime and driven as a host drives them - a
 // section for each group of a widget's params, a field for each, setting the widget's state as it is changed and
 // following the widget when it changes itself. Copied beside the examples by tools/examples.mjs; any example whose
 // widget declares params gets it.
 
-import { mountWidget } from "./ooidget.js?v=c78d128748";
-// (the params as sections and fields: the editor's own, one source - the editor runs the same to show the same controls)
-import { back, groupsOf, sections as sectionsOf } from "./params.js?v=aed5145cde";
+import { mountWidget } from "./ooidget.js?v=1a5699384a";
+// (the params as sections and fields: one source, shared with any other host of the panel)
+import { back, groupsOf, sections as sectionsOf } from "./params.js?v=5877bf0346";
 
-// colours as the editor's picker keeps them: h (0..360), s, v, a (0..1); r, g, b (0..255); hex - #rrggbb, or #rrggbbaa
+// colours as the panel's picker keeps them: h (0..360), s, v, a (0..1); r, g, b (0..255); hex - #rrggbb, or #rrggbbaa
 // when it is not opaque (CSS Color 4's hex)
 const hexRgb = (h) => {
   h = String(h).replace("#", "");
@@ -32,7 +32,7 @@ const rgbHsv = (r, g, b) => {
 /** Fills el with the panel for params; resolves to update(state), which brings it in line with the widget's state.
  * modules: the page's code modules by name - a param read through a scale's zones uses controls/zones. */
 export async function propsPane(el, w, params, modules = {}) {
-  const kit = await (await fetch(new URL("./editor-panel.json?v=e3d11bd7b1", import.meta.url))).json();
+  const kit = await (await fetch(new URL("./editor-panel.json?v=1cbf983e7e", import.meta.url))).json();
   const initial = structuredClone(w.state);
   const shut = new Set();
   const scaleOf = modules["controls/zones"]?.scaleOf;
@@ -58,7 +58,7 @@ export async function propsPane(el, w, params, modules = {}) {
     return to;
   };
 
-  // the colour picker: the editor's panel, by the pointer, over the page; a press elsewhere, or Escape, closes it
+  // the colour picker: the panel, by the pointer, over the page; a press elsewhere, or Escape, closes it
   const pop = document.createElement("div");
   pop.style.cssText = "position: fixed; z-index: 10; display: none;";
   document.body.append(pop);
@@ -101,7 +101,7 @@ export async function propsPane(el, w, params, modules = {}) {
     pop.style.display = "block";
   };
 
-  // a section's options: the editor's menu, by the pointer, with the items the editor's has for a section; a press elsewhere,
+  // a section's options: the panel's menu, by the pointer, with the items its menu has for a section; a press elsewhere,
   // or Escape, closes it
   const menuEl = document.createElement("div");
   const itemsFor = (heading) => {
@@ -130,7 +130,7 @@ export async function propsPane(el, w, params, modules = {}) {
     menuEl.style.visibility = "visible";
   };
 
-  // what the panel and its menu ask for, as the editor does it
+  // what the panel and its menu ask for, as a host does it
   const set = (k, v) => { w.setState({ [k]: v }); update(w.state); };
   const fold = (heads, glide = true) => { shut.clear(); heads.forEach((h) => shut.add(h)); update(w.state, glide); };
   const command = (method, a = {}) => {

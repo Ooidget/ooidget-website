@@ -1,6 +1,6 @@
 // The interface a component declares, on the core: what it says of itself, its props checked (JSON Schema 2020-12's keywords, as the
 // core's set), the tests it carries run on a widget off the page. describe(bundle, name); schemaErrors(schema, value); runTests(core, bundle, name)
-import { vkOf } from './core.mjs?v=152242cfce'
+import { vkOf } from './core.mjs?v=17dfcce166'
 
 // the host's call of a method (interface.md): arguments that do not fit fail without effect
 export function callMethod (w, component, method, args = null) {

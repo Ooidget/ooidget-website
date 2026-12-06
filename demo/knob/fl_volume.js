@@ -1,6 +1,6 @@
 /** fl_volume's code: the functions fl_volume.json refers to by name, and its behaviour. */
-import { scaleOf } from "./controls/zones.js?v=0ea34e5c52";
-import { detents } from "./controls/detents.js?v=e2063876d7";
+import { scaleOf } from "./controls/zones.js?v=3985b97583";
+import { detents } from "./controls/detents.js?v=86fb0afe8a";
 
 // How deep the edge dips at f (0 to 1 across one knurl, its tip at 0.5): 0 at the tip, 1 in the valley. A cosine
 // squared toward a square wave by tanh - round 1 a plain cosine, less flattening tips and valleys alike

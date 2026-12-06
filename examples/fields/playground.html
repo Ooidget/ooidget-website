@@ -10,7 +10,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px; height: 100%; }
-  @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(160px, 1.2fr); } }   /* (stacked: both inside the frame - the editor gives up height first) */
+  @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(160px, 1.2fr); } }   /* (stacked: both inside the frame - the code editor gives up height first) */
   .side { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
   .bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .bar button { font: inherit; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }

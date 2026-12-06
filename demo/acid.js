@@ -1,7 +1,7 @@
 // The example "The Ooidget Acid test": the runtime mounts its bundle; its code modules for the page's own use.
-import { mountWidget } from "./ooidget.js?v=c78d128748";
-import { debugPane } from "./debug.js?v=a91eff416f";
-import * as m0 from "./acid/acid.js?v=f5704c6e20";
+import { mountWidget } from "./ooidget.js?v=1a5699384a";
+import { debugPane } from "./debug.js?v=7e6a30be13";
+import * as m0 from "./acid/acid.js?v=80a1456d1a";
 const modules = { "acid": m0 };
 const bundle = await (await fetch("./acid.json?v=91cb649def")).json();
 const out = document.getElementById("out");
