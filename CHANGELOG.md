@@ -10,6 +10,7 @@ to the specification text itself are listed on the site, in `routes/spec/changes
 - `tools/demo-assets.mjs`, `demo/SOURCE.json`, CONTRIBUTING, SECURITY, CI, formatter configuration.
 
 ### Changed
+- `routes/spec/host.md`, `routes/docs/index.md`: the core is the reference only in the sense of the code the other runtimes reuse; the specification text is normative, as in ARCHITECTURE.md.
 - The chess example's large assets are stored once, under `examples/chess`, and copied into `demo/` by `tools/demo-assets.mjs`;
   the duplicates in `demo/` and in `examples/chess/layers4k` are gone (about 100 MB less in the tree; history is unchanged).
 - `package.json`: removed sixteen unused `@sluurp-plugins/*` packages; the Twist package is pinned to a commit.

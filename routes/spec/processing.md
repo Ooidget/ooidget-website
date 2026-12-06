@@ -38,6 +38,6 @@ To deliver an input event, run these steps:
 
 ## Reference rendering
 
-The reference rendering of a document is the rendering produced by the reference web runtime in a browser that
+The reference rendering of a document is the rendering produced by the web runtime (the reference rendering) in a browser that
 conforms to the referenced CSS and SVG specifications. Conformance tests compare a runtime's output with reference
 renderings within a stated tolerance ([Conformance](/spec/conformance#tests)).
